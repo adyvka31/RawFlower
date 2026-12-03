@@ -106,20 +106,21 @@
 }
 
 .customBtn {
+  --btn-ripple: var(--color-accent-gold);
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
   background-color: var(--color-accent-rust);
   color: #ffffff;
-  padding: 0.65rem 1.25rem;
+  padding: 0.7rem 1.75rem;
   border-radius: var(--radius-sm);
   font-size: var(--text-sm);
   font-weight: 600;
-  transition: background-color var(--transition-fast);
+  transition: color 340ms ease;
 }
 
 .customBtn:hover {
-  background-color: var(--color-accent-hover);
+  color: var(--color-text-heading);
 }
 
 .searchWrap {

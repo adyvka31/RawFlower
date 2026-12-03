@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Plus_Jakarta_Sans } from 'next/font/google';
 import localFont from 'next/font/local';
-import type { ReactNode } from 'react';
+import { Suspense, type ReactNode } from 'react';
 import {
   SITE_CONFIG,
   buildLocalBusinessSchema,
@@ -13,6 +13,8 @@ import { AuthProvider } from '@/context/AuthContext';
 import { CartProvider } from '@/context/CartContext';
 import { WishlistProvider } from '@/context/WishlistContext';
 import { JsonLd } from '@/views/components/JsonLd';
+import { NavigationProgress } from '@/views/components/NavigationProgress';
+import { PositionAwareButtons } from '@/views/components/PositionAwareButtons';
 import '@/styles/globals.css';
 
 const veryVogue = localFont({
@@ -81,7 +83,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         />
         <AuthProvider>
           <WishlistProvider>
-            <CartProvider>{children}</CartProvider>
+            <CartProvider>
+              <Suspense fallback={null}>
+                <NavigationProgress />
+              </Suspense>
+              <PositionAwareButtons />
+              {children}
+            </CartProvider>
           </WishlistProvider>
         </AuthProvider>
       </body>

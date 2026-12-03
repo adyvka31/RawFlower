@@ -2,10 +2,10 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useState, type FormEvent } from 'react';
+import { usePathname } from 'next/navigation';
+import { useState, type FormEvent, type MouseEvent } from 'react';
 import {
   ArrowRight,
-  ArrowUp,
   Check,
   Copy,
   Flower2,
@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { ASSETS } from '@/config/assets';
 import { isValidEmail } from '@/lib/validators';
+import { PushPin3DIcon } from './PushPin3DIcon';
 import styles from './StoreFooter.module.css';
 
 const NAV_LINKS = [
@@ -26,11 +27,22 @@ const NAV_LINKS = [
 ] as const;
 
 export function StoreFooter() {
+  const pathname = usePathname();
   const [email, setEmail] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [subscribed, setSubscribed] = useState(false);
   const [error, setError] = useState('');
   const [copiedEmail, setCopiedEmail] = useState(false);
+
+  const handleHomeNavClick = (
+    e: MouseEvent<HTMLAnchorElement>,
+    href: string
+  ) => {
+    if (href === '/' && pathname === '/') {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
 
   const handleSubscribe = async (e: FormEvent) => {
     e.preventDefault();
@@ -74,13 +86,16 @@ export function StoreFooter() {
     }
   };
 
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
   return (
     <footer className={styles.footer}>
-      <div className="container">
+      <Image
+        src={ASSETS.textures.parchmentBg.image}
+        alt=""
+        aria-hidden="true"
+        sizes="100vw"
+        className={styles.footerPaperTexture}
+      />
+      <div className={`container ${styles.footerInner}`}>
         {/* Top Poetic Editorial Header */}
         <div className={styles.headlineWrap}>
           <p className={styles.eyebrow}>Raw Flower Atelier · Est. Jakarta</p>
@@ -127,7 +142,11 @@ export function StoreFooter() {
             <ul className={styles.linkList}>
               {NAV_LINKS.map((item) => (
                 <li key={item.href}>
-                  <Link href={item.href} className={styles.navLink}>
+                  <Link
+                    href={item.href}
+                    onClick={(e) => handleHomeNavClick(e, item.href)}
+                    className={styles.navLink}
+                  >
                     <span>{item.label}</span>
                   </Link>
                 </li>
@@ -180,66 +199,74 @@ export function StoreFooter() {
             </button>
           </div>
 
-          {/* 4. Newsletter Card */}
-          <div className={styles.newsletterCard}>
-            <h3 className={styles.colTitle}>Let&apos;s Talk Shop</h3>
-            <p className={styles.newsletterCopy}>
-              Dapatkan info koleksi bunga musiman, promo 20% spesial, dan tips
-              perawatan buket langsung di inbox Anda.
-            </p>
-            <form className={styles.newsletterForm} onSubmit={handleSubscribe}>
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => {
-                  setEmail(e.target.value);
-                  if (subscribed) setSubscribed(false);
-                }}
-                placeholder="Masukkan email Anda..."
-                aria-label="Email newsletter"
-                className={styles.newsletterInput}
+          {/* 4. Newsletter Newspaper Card */}
+          <div className={styles.newsletterCardWrap}>
+            <span className={styles.newsletterPin} aria-hidden="true">
+              <PushPin3DIcon
+                id="newsletter"
+                className={styles.newsletterPinSvg}
               />
-              <button
-                type="submit"
-                className={styles.newsletterSubmit}
-                aria-label="Daftar newsletter"
-                disabled={submitting}
-              >
-                <ArrowRight size={15} />
-              </button>
-            </form>
-            {error && <p className={styles.newsletterErr}>{error}</p>}
-            {subscribed && (
-              <p className={styles.newsletterMsg}>
-                <Check size={13} />
-                <span>Terima kasih! Anda sudah terdaftar.</span>
-              </p>
-            )}
+            </span>
+            <article className={styles.newsletterCard}>
+              <Image
+                src={ASSETS.landing.testimonialCards[1].image}
+                alt=""
+                aria-hidden="true"
+                sizes="(max-width: 960px) 92vw, 340px"
+                className={styles.newsletterBg}
+              />
+              <div className={styles.newsletterBody}>
+                <h3 className={styles.colTitle}>Let&apos;s Talk Shop</h3>
+                <p className={styles.newsletterCopy}>
+                  Dapatkan info koleksi bunga musiman, promo 20% spesial, dan
+                  tips perawatan buket langsung di inbox Anda.
+                </p>
+                <form className={styles.newsletterForm} onSubmit={handleSubscribe}>
+                  <input
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      if (subscribed) setSubscribed(false);
+                    }}
+                    placeholder="Masukkan email Anda..."
+                    aria-label="Email newsletter"
+                    className={styles.newsletterInput}
+                  />
+                  <button
+                    type="submit"
+                    className={styles.newsletterSubmit}
+                    aria-label="Daftar newsletter"
+                    disabled={submitting}
+                  >
+                    <ArrowRight size={15} />
+                  </button>
+                </form>
+                {error && <p className={styles.newsletterErr}>{error}</p>}
+                {subscribed && (
+                  <p className={styles.newsletterMsg}>
+                    <Check size={13} />
+                    <span>Terima kasih! Anda sudah terdaftar.</span>
+                  </p>
+                )}
+              </div>
+            </article>
           </div>
         </div>
       </div>
 
-      {/* Bottom Legal & Scroll-to-Top Bar */}
+      {/* Bottom Legal Bar */}
       <div className={styles.bottomBar}>
         <div className={`container ${styles.bottomInner}`}>
+          <span className={styles.copyright}>
+            © {new Date().getFullYear()} Raw Flower Atelier
+          </span>
+
           <div className={styles.legalLinks}>
             <Link href="/shop">Terms of Service</Link>
             <Link href="/blog">Privacy Policy</Link>
-            <span className={styles.copyright}>
-              © {new Date().getFullYear()} Raw Flower Atelier
-            </span>
           </div>
-
-          <button
-            type="button"
-            onClick={scrollToTop}
-            className={styles.backTopBtn}
-            aria-label="Kembali ke atas"
-          >
-            <span>Back to Top</span>
-            <ArrowUp size={13} />
-          </button>
         </div>
       </div>
     </footer>

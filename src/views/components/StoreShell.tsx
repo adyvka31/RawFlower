@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useState, type MouseEvent } from 'react';
 import {
   ChevronDown,
   Heart,
@@ -51,6 +51,14 @@ export function StoreNavbar() {
     setUserMenuOpen(false);
     await signOut();
     router.push('/');
+  };
+
+  const handleHomeClick = (e: MouseEvent<HTMLAnchorElement>) => {
+    setMobileOpen(false);
+    if (pathname === '/') {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   };
 
   return (
@@ -132,12 +140,13 @@ export function StoreNavbar() {
             <nav className={`${styles.navLeft} ${styles.desktopOnly}`} aria-label="Primary">
               <Link
                 href="/"
+                onClick={handleHomeClick}
                 className={`${styles.navLink} ${pathname === '/' ? styles.navLinkActive : ''}`}
               >
                 Home
               </Link>
               <Link href="/#about" className={styles.navLink}>
-                About Us
+                About
               </Link>
               <Link
                 href="/shop"
@@ -156,7 +165,12 @@ export function StoreNavbar() {
         </div>
 
         {/* Center: Circular Raw Flower Emblem */}
-        <Link href="/" className={styles.logoLink} aria-label="Raw Flower Home">
+        <Link
+          href="/"
+          onClick={handleHomeClick}
+          className={styles.logoLink}
+          aria-label="Raw Flower Home"
+        >
           <Image
             src={ASSETS.brand.logo.image}
             alt={ASSETS.brand.logo.alt}
@@ -199,7 +213,7 @@ export function StoreNavbar() {
               <Link href="/auth/signin" className={styles.signInBtn}>
                 Sign In
               </Link>
-              <Link href="/auth/signup" className={styles.navLink}>
+              <Link href="/auth/signup" className={styles.signUpBtn}>
                 Sign Up
               </Link>
             </div>
@@ -209,11 +223,11 @@ export function StoreNavbar() {
 
       {mobileOpen && (
         <nav className={styles.mobileNavDrawer} aria-label="Mobile menu">
-          <Link href="/" onClick={() => setMobileOpen(false)}>
+          <Link href="/" onClick={handleHomeClick}>
             Home
           </Link>
           <Link href="/#about" onClick={() => setMobileOpen(false)}>
-            About Us
+            About
           </Link>
           <Link href="/shop" onClick={() => setMobileOpen(false)}>
             Shop
@@ -247,12 +261,22 @@ export function StoreNavbar() {
             </>
           ) : (
             <>
-              <Link href="/auth/signin" onClick={() => setMobileOpen(false)}>
-                Sign In
-              </Link>
-              <Link href="/auth/signup" onClick={() => setMobileOpen(false)}>
-                Sign Up
-              </Link>
+              <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+                <Link
+                  href="/auth/signin"
+                  className={styles.signInBtn}
+                  onClick={() => setMobileOpen(false)}
+                >
+                  Sign In
+                </Link>
+                <Link
+                  href="/auth/signup"
+                  className={styles.signUpBtn}
+                  onClick={() => setMobileOpen(false)}
+                >
+                  Sign Up
+                </Link>
+              </div>
             </>
           )}
         </nav>

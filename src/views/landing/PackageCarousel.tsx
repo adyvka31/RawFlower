@@ -6,6 +6,7 @@ import { useRef, useState } from 'react';
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import bouquetRose from '@/assets/images/catalog/bouquet-rose.webp';
 import { ASSETS } from '@/config/assets';
+import { ScrollReveal } from '@/views/components/ScrollReveal';
 import styles from './PackageCarousel.module.css';
 
 const PACKAGES = [
@@ -82,118 +83,122 @@ export function PackageCarousel() {
 
   return (
     <div>
-      <h2 className={styles.heading}>
-        <span className={styles.exploreBold}>Explore</span> Our Package
-      </h2>
+      <ScrollReveal staggerIndex={0}>
+        <h2 className={styles.heading}>
+          <span className={styles.exploreBold}>Explore</span> Our Package
+        </h2>
+      </ScrollReveal>
 
-      <div
-        className={styles.stage}
-        tabIndex={0}
-        role="region"
-        aria-roledescription="carousel"
-        aria-label="Explore Our Package"
-        onKeyDown={(e) => {
-          if (e.key === 'ArrowLeft') {
-            e.preventDefault();
-            handlePrev();
-          } else if (e.key === 'ArrowRight') {
-            e.preventDefault();
-            handleNext();
-          }
-        }}
-        onPointerDown={(e) => {
-          pointerStartX.current = e.clientX;
-        }}
-        onPointerUp={(e) => {
-          if (pointerStartX.current === null) return;
-          const delta = e.clientX - pointerStartX.current;
-          pointerStartX.current = null;
-          if (delta < -42) handleNext();
-          else if (delta > 42) handlePrev();
-        }}
-      >
-        <button
-          type="button"
-          className={`${styles.arrowBtn} ${styles.arrowLeft}`}
-          aria-label="Previous package"
-          onClick={handlePrev}
+      <ScrollReveal staggerIndex={1}>
+        <div
+          className={styles.stage}
+          tabIndex={0}
+          role="region"
+          aria-roledescription="carousel"
+          aria-label="Explore Our Package"
+          onKeyDown={(e) => {
+            if (e.key === 'ArrowLeft') {
+              e.preventDefault();
+              handlePrev();
+            } else if (e.key === 'ArrowRight') {
+              e.preventDefault();
+              handleNext();
+            }
+          }}
+          onPointerDown={(e) => {
+            pointerStartX.current = e.clientX;
+          }}
+          onPointerUp={(e) => {
+            if (pointerStartX.current === null) return;
+            const delta = e.clientX - pointerStartX.current;
+            pointerStartX.current = null;
+            if (delta < -42) handleNext();
+            else if (delta > 42) handlePrev();
+          }}
         >
-          <ChevronLeft size={20} />
-        </button>
+          <button
+            type="button"
+            className={`${styles.arrowBtn} ${styles.arrowLeft}`}
+            aria-label="Previous package"
+            onClick={handlePrev}
+          >
+            <ChevronLeft size={20} />
+          </button>
 
-        {/* Every card uses the exact same <Link> element so React preserves DOM identity
-            and CSS transitions run smoothly on every slot change (-2 <-> -1 <-> 0 <-> +1 <-> +2). */}
-        <div className={styles.track3d}>
-          {VIRTUAL_OFFSETS.map((offset) => {
-            const virtualIdx = step + offset;
-            const pkg = PACKAGES[mod(virtualIdx, total)];
-            const slotClass = getSlotClassName(offset);
-            const isCenter = offset === 0;
+          {/* Every card uses the exact same <Link> element so React preserves DOM identity
+              and CSS transitions run smoothly on every slot change (-2 <-> -1 <-> 0 <-> +1 <-> +2). */}
+          <div className={styles.track3d}>
+            {VIRTUAL_OFFSETS.map((offset) => {
+              const virtualIdx = step + offset;
+              const pkg = PACKAGES[mod(virtualIdx, total)];
+              const slotClass = getSlotClassName(offset);
+              const isCenter = offset === 0;
 
-            return (
-              <Link
-                key={virtualIdx}
-                href={pkg.href}
-                onClick={(e) => {
-                  if (!isCenter) {
-                    e.preventDefault();
-                    setStep(virtualIdx);
-                  }
-                }}
-                aria-label={isCenter ? pkg.title : `Focus ${pkg.title}`}
-                className={`${styles.card3d} ${slotClass}`}
-              >
-                <div className={styles.frame}>
-                  <div className={styles.photoBox}>
-                    <Image
-                      src={pkg.image}
-                      alt={pkg.alt}
-                      className={styles.photo}
-                      sizes="(max-width: 720px) 72vw, 456px"
-                      placeholder="blur"
-                    />
-                    <div className={styles.photoVignette} />
+              return (
+                <Link
+                  key={virtualIdx}
+                  href={pkg.href}
+                  onClick={(e) => {
+                    if (!isCenter) {
+                      e.preventDefault();
+                      setStep(virtualIdx);
+                    }
+                  }}
+                  aria-label={isCenter ? pkg.title : `Focus ${pkg.title}`}
+                  className={`${styles.card3d} ${slotClass}`}
+                >
+                  <div className={styles.frame}>
+                    <div className={styles.photoBox}>
+                      <Image
+                        src={pkg.image}
+                        alt={pkg.alt}
+                        className={styles.photo}
+                        sizes="(max-width: 720px) 72vw, 456px"
+                        placeholder="blur"
+                      />
+                      <div className={styles.photoVignette} />
+                    </div>
                   </div>
-                </div>
-                <div className={styles.labelPlate}>
-                  <span className={styles.labelTitle}>{pkg.title}</span>
-                  <span
-                    className={`${styles.labelSub} ${
-                      isCenter ? '' : styles.labelSubHidden
-                    }`}
-                  >
-                    <span>{pkg.subtitle}</span>
-                    <ArrowRight size={11} />
-                  </span>
-                </div>
-              </Link>
-            );
-          })}
+                  <div className={styles.labelPlate}>
+                    <span className={styles.labelTitle}>{pkg.title}</span>
+                    <span
+                      className={`${styles.labelSub} ${
+                        isCenter ? '' : styles.labelSubHidden
+                      }`}
+                    >
+                      <span>{pkg.subtitle}</span>
+                      <ArrowRight size={11} />
+                    </span>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            className={`${styles.arrowBtn} ${styles.arrowRight}`}
+            aria-label="Next package"
+            onClick={handleNext}
+          >
+            <ChevronRight size={20} />
+          </button>
         </div>
 
-        <button
-          type="button"
-          className={`${styles.arrowBtn} ${styles.arrowRight}`}
-          aria-label="Next package"
-          onClick={handleNext}
-        >
-          <ChevronRight size={20} />
-        </button>
-      </div>
-
-      <div className={styles.dots} role="tablist" aria-label="Package selection">
-        {PACKAGES.map((pkg, idx) => (
-          <button
-            key={pkg.id}
-            type="button"
-            role="tab"
-            aria-selected={idx === activeIndex}
-            aria-label={pkg.title}
-            onClick={() => handleSelectDot(idx)}
-            className={`${styles.dot} ${idx === activeIndex ? styles.dotActive : ''}`}
-          />
-        ))}
-      </div>
+        <div className={styles.dots} role="tablist" aria-label="Package selection">
+          {PACKAGES.map((pkg, idx) => (
+            <button
+              key={pkg.id}
+              type="button"
+              role="tab"
+              aria-selected={idx === activeIndex}
+              aria-label={pkg.title}
+              onClick={() => handleSelectDot(idx)}
+              className={`${styles.dot} ${idx === activeIndex ? styles.dotActive : ''}`}
+            />
+          ))}
+        </div>
+      </ScrollReveal>
     </div>
   );
 }

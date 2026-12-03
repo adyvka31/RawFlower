@@ -8,6 +8,7 @@ import { useWishlist } from '@/context/WishlistContext';
 import { getOptimizedImageUrl } from '@/lib/storage';
 import type { Category, Product, Slider } from '@/models';
 import { ProductCard } from '@/views/components/ProductCard';
+import { ScrollReveal } from '@/views/components/ScrollReveal';
 import { StorefrontShell } from '@/views/components/StoreShell';
 import styles from './ShopView.module.css';
 
@@ -212,8 +213,10 @@ export function ShopView({
           </div>
         ) : (
           <div className={styles.productGrid}>
-            {filteredProducts.map((product) => (
-              <ProductCard key={product.id} product={product} />
+            {filteredProducts.map((product, idx) => (
+              <ScrollReveal key={product.id} staggerIndex={idx % 3}>
+                <ProductCard product={product} />
+              </ScrollReveal>
             ))}
           </div>
         )}

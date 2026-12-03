@@ -96,18 +96,29 @@
 }
 
 .chip {
-  padding: 0.45rem 1.05rem;
+  --btn-ripple: var(--color-accent-primary);
+  padding: 0.48rem 1.45rem;
   border-radius: 4px;
   border: 1px solid var(--color-border-dark);
   background-color: var(--color-bg-surface);
   font-size: var(--text-xs);
   font-weight: 600;
   color: var(--color-text-primary);
+  transition: color 320ms ease;
+}
+
+.chip:hover {
+  color: var(--color-text-inverse);
 }
 
 .chipActive {
+  --btn-ripple: var(--color-accent-gold);
   background-color: var(--color-accent-primary);
   color: var(--color-text-inverse);
+}
+
+.chipActive:hover {
+  color: var(--color-text-heading);
 }
 
 .searchWrap {

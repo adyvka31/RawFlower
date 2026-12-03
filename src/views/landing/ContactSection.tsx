@@ -13,6 +13,8 @@ import {
 } from 'lucide-react';
 import { ASSETS } from '@/config/assets';
 import { isNonEmpty, isValidEmail } from '@/lib/validators';
+import { PaperPlane3DIcon } from '@/views/components/PaperPlane3DIcon';
+import { ScrollReveal } from '@/views/components/ScrollReveal';
 import styles from './ContactSection.module.css';
 
 const TOPICS = [
@@ -80,39 +82,54 @@ export function ContactSection() {
   return (
     <section id="contact" className={styles.section}>
       <div className={`container ${styles.grid}`}>
-        {/* Left Atelier Photo & Glass Concierge Info */}
-        <div className={styles.mediaCol}>
-          <Image
-            src={ASSETS.landing.contactAtelier.image}
-            alt={ASSETS.landing.contactAtelier.alt}
-            className={styles.photo}
-            sizes="(max-width: 960px) 100vw, 42vw"
-            placeholder="blur"
-          />
-          <div className={styles.mediaOverlay}>
-            <div className={styles.atelierCard}>
-              <p className={styles.atelierTitle}>Raw Flower Atelier</p>
-              <div className={styles.atelierMetaList}>
-                <span className={styles.atelierMetaItem}>
-                  <MapPin size={14} className={styles.atelierIcon} />
-                  <span>Jl. Kemang Raya No. 12, Jakarta Selatan</span>
-                </span>
-                <span className={styles.atelierMetaItem}>
-                  <Clock size={14} className={styles.atelierIcon} />
-                  <span>Buka Setiap Hari · 09:00 – 20:00 WIB</span>
-                </span>
-                <span className={styles.atelierMetaItem}>
-                  <Mail size={14} className={styles.atelierIcon} />
-                  <span>hello@rawflower.id</span>
-                </span>
-              </div>
+        {/* Left Atelier Photo & Paper Concierge Card */}
+        <ScrollReveal staggerIndex={0} className={styles.revealFull}>
+          <div className={styles.mediaCol}>
+            <Image
+              src={ASSETS.landing.contactAtelier.image}
+              alt={ASSETS.landing.contactAtelier.alt}
+              className={styles.photo}
+              sizes="(max-width: 960px) 100vw, 42vw"
+              placeholder="blur"
+            />
+            <div className={styles.mediaOverlay}>
+              <article className={styles.atelierCard}>
+                <Image
+                  src={ASSETS.landing.testimonialCards[2].image}
+                  alt=""
+                  aria-hidden="true"
+                  sizes="(max-width: 960px) 90vw, 440px"
+                  className={styles.atelierPaperBg}
+                />
+                <div className={styles.atelierCardBody}>
+                  <p className={styles.atelierTitle}>Raw Flower Atelier</p>
+                  <div className={styles.atelierMetaList}>
+                    <span className={styles.atelierMetaItem}>
+                      <MapPin size={14} className={styles.atelierIcon} />
+                      <span>Jl. Kemang Raya No. 12, Jakarta Selatan</span>
+                    </span>
+                    <span className={styles.atelierMetaItem}>
+                      <Clock size={14} className={styles.atelierIcon} />
+                      <span>Buka Setiap Hari · 09:00 – 20:00 WIB</span>
+                    </span>
+                    <span className={styles.atelierMetaItem}>
+                      <Mail size={14} className={styles.atelierIcon} />
+                      <span>hello@rawflower.id</span>
+                    </span>
+                  </div>
+                </div>
+              </article>
             </div>
           </div>
-        </div>
+        </ScrollReveal>
 
-        {/* Right Luxury Form Panel */}
-        <div className={styles.formCol}>
-          <p className={styles.eyebrow}>Floral Concierge</p>
+        {/* Right Luxury Form Panel with 3D Paper Plane Icon */}
+        <ScrollReveal staggerIndex={1} className={styles.revealFull}>
+          <div className={styles.formCol}>
+            <span className={styles.formPlaneWrap} aria-hidden="true">
+              <PaperPlane3DIcon className={styles.formPlaneSvg} />
+            </span>
+            <p className={styles.eyebrow}>Floral Concierge</p>
           <h2 className={styles.title}>
             Get in <span className={styles.titleItalicBold}>touch</span>
           </h2>
@@ -262,7 +279,8 @@ export function ContactSection() {
               </form>
             </>
           )}
-        </div>
+          </div>
+        </ScrollReveal>
       </div>
     </section>
   );

@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Search } from 'lucide-react';
 import { getOptimizedImageUrl } from '@/lib/storage';
 import type { Blog, Slider } from '@/models';
+import { ScrollReveal } from '@/views/components/ScrollReveal';
 import { StorefrontShell } from '@/views/components/StoreShell';
 import styles from './BlogViews.module.css';
 
@@ -140,24 +141,25 @@ export function BlogListView({ blogs, sliders }: BlogListViewProps) {
         {/* 2 Large Featured */}
         {featuredTwo.length > 0 && (
           <section className={styles.topGrid}>
-            {featuredTwo.map((article) => (
-              <Link
-                key={article.id}
-                href={`/blog/${article.slug}`}
-                className={styles.featuredCard}
-              >
-                <div className={styles.featuredImgWrap}>
-                  <img
-                    src={getOptimizedImageUrl(article.imageUrl, { width: 900 })}
-                    alt={article.title}
-                    loading="lazy"
-                    decoding="async"
-                    className={styles.cardImg}
-                  />
-                </div>
-                <h2 className={styles.featuredTitle}>{article.title}</h2>
-                <p className={styles.cardSnippet}>{article.excerpt}</p>
-              </Link>
+            {featuredTwo.map((article, idx) => (
+              <ScrollReveal key={article.id} staggerIndex={idx % 2}>
+                <Link
+                  href={`/blog/${article.slug}`}
+                  className={styles.featuredCard}
+                >
+                  <div className={styles.featuredImgWrap}>
+                    <img
+                      src={getOptimizedImageUrl(article.imageUrl, { width: 900 })}
+                      alt={article.title}
+                      loading="lazy"
+                      decoding="async"
+                      className={styles.cardImg}
+                    />
+                  </div>
+                  <h2 className={styles.featuredTitle}>{article.title}</h2>
+                  <p className={styles.cardSnippet}>{article.excerpt}</p>
+                </Link>
+              </ScrollReveal>
             ))}
           </section>
         )}
@@ -165,24 +167,25 @@ export function BlogListView({ blogs, sliders }: BlogListViewProps) {
         {/* Remaining 3-column grid */}
         {restArticles.length > 0 && (
           <section className={styles.regularGrid}>
-            {restArticles.map((article) => (
-              <Link
-                key={article.id}
-                href={`/blog/${article.slug}`}
-                className={styles.regularCard}
-              >
-                <div className={styles.regularImgWrap}>
-                  <img
-                    src={getOptimizedImageUrl(article.imageUrl, { width: 700 })}
-                    alt={article.title}
-                    loading="lazy"
-                    decoding="async"
-                    className={styles.cardImg}
-                  />
-                </div>
-                <h2 className={styles.regularTitle}>{article.title}</h2>
-                <p className={styles.cardSnippet}>{article.excerpt}</p>
-              </Link>
+            {restArticles.map((article, idx) => (
+              <ScrollReveal key={article.id} staggerIndex={idx % 3}>
+                <Link
+                  href={`/blog/${article.slug}`}
+                  className={styles.regularCard}
+                >
+                  <div className={styles.regularImgWrap}>
+                    <img
+                      src={getOptimizedImageUrl(article.imageUrl, { width: 700 })}
+                      alt={article.title}
+                      loading="lazy"
+                      decoding="async"
+                      className={styles.cardImg}
+                    />
+                  </div>
+                  <h2 className={styles.regularTitle}>{article.title}</h2>
+                  <p className={styles.cardSnippet}>{article.excerpt}</p>
+                </Link>
+              </ScrollReveal>
             ))}
           </section>
         )}
