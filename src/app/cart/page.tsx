@@ -1,5 +1,5 @@
 import { buildMetadata } from '@/config/seo';
-import { RoutePlaceholder } from '@/views/components/RoutePlaceholder';
+import { CartPageView } from '@/views/checkout/CartPageView';
 
 export const metadata = buildMetadata({
   title: 'Keranjang Belanja',
@@ -8,17 +8,5 @@ export const metadata = buildMetadata({
 });
 
 export default function CartPage() {
-  return (
-    <RoutePlaceholder
-      title="Cart Page"
-      route="/cart"
-      flowchart="Storefront (Flowchart 1)"
-      description="Shopping cart showing standard bouquets and custom-built bouquets."
-      sections={[
-        'Product Table List (Product, Price, Quantity, Total)',
-        'Remove Item action',
-        'Checkout CTA -> /checkout',
-      ]}
-    />
-  );
+  return <CartPageView />;
 }

@@ -1,6 +1,11 @@
+import { isFirebaseConfigured } from '@/config/firebase';
 import { buildBreadcrumbSchema, buildMetadata } from '@/config/seo';
+import { BlogController, SliderController } from '@/controllers';
+import { FALLBACK_BLOGS, FALLBACK_SLIDERS } from '@/data/fallback';
+import { BlogListView } from '@/views/blog/BlogListView';
 import { JsonLd } from '@/views/components/JsonLd';
-import { RoutePlaceholder } from '@/views/components/RoutePlaceholder';
+
+export const revalidate = 60;
 
 export const metadata = buildMetadata({
   title: 'Blog & Jurnal Floral',
@@ -10,7 +15,23 @@ export const metadata = buildMetadata({
   keywords: ['blog bunga', 'perawatan buket bunga', 'makna bunga'],
 });
 
-export default function BlogPage() {
+export default async function BlogPage() {
+  let blogs = FALLBACK_BLOGS;
+  let sliders = FALLBACK_SLIDERS;
+
+  if (isFirebaseConfigured) {
+    try {
+      const [blogRes, slideRes] = await Promise.all([
+        BlogController.listBlogs(true),
+        SliderController.listActiveSliders(),
+      ]);
+      if (blogRes.success && blogRes.data?.length) blogs = blogRes.data;
+      if (slideRes.success && slideRes.data?.length) sliders = slideRes.data;
+    } catch {
+      // Fallback safely
+    }
+  }
+
   return (
     <>
       <JsonLd
@@ -19,17 +40,7 @@ export default function BlogPage() {
           { name: 'Blog', path: '/blog' },
         ])}
       />
-      <RoutePlaceholder
-        title="Blog Page"
-        route="/blog"
-        flowchart="Storefront (Flowchart 1)"
-        description="Editorial floral stories, care tips, and inspiration from Raw Flower."
-        sections={[
-          'Blog Menu & Article Grid',
-          'Powered by BlogController.listBlogs()',
-          'Navigates to /blog/[slug] on article click',
-        ]}
-      />
+      <BlogListView blogs={blogs} sliders={sliders} />
     </>
   );
 }

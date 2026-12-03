@@ -1,6 +1,19 @@
+import { isFirebaseConfigured } from '@/config/firebase';
 import { buildBreadcrumbSchema, buildMetadata } from '@/config/seo';
+import {
+  CategoryController,
+  ProductController,
+  SliderController,
+} from '@/controllers';
+import {
+  FALLBACK_CATEGORIES,
+  FALLBACK_PRODUCTS,
+  FALLBACK_SLIDERS,
+} from '@/data/fallback';
 import { JsonLd } from '@/views/components/JsonLd';
-import { RoutePlaceholder } from '@/views/components/RoutePlaceholder';
+import { ShopView } from '@/views/shop/ShopView';
+
+export const revalidate = 60;
 
 export const metadata = buildMetadata({
   title: 'Shop Buket Bunga & Kado Floral',
@@ -10,7 +23,32 @@ export const metadata = buildMetadata({
   keywords: ['katalog buket bunga', 'beli bunga online', 'hand bouquet'],
 });
 
-export default function ShopPage() {
+export default async function ShopPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ category?: string; search?: string; view?: string }>;
+}) {
+  const { category = '', search = '', view = '' } = await searchParams;
+
+  let products = FALLBACK_PRODUCTS;
+  let categories = FALLBACK_CATEGORIES;
+  let sliders = FALLBACK_SLIDERS;
+
+  if (isFirebaseConfigured) {
+    try {
+      const [prodRes, catRes, slideRes] = await Promise.all([
+        ProductController.listProducts(),
+        CategoryController.listCategories(),
+        SliderController.listActiveSliders(),
+      ]);
+      if (prodRes.success && prodRes.data?.length) products = prodRes.data;
+      if (catRes.success && catRes.data?.length) categories = catRes.data;
+      if (slideRes.success && slideRes.data?.length) sliders = slideRes.data;
+    } catch {
+      // Fallback to showcase catalog
+    }
+  }
+
   return (
     <>
       <JsonLd
@@ -19,18 +57,13 @@ export default function ShopPage() {
           { name: 'Shop', path: '/shop' },
         ])}
       />
-      <RoutePlaceholder
-        title="Shop Page"
-        route="/shop"
-        flowchart="Storefront (Flowchart 1)"
-        description="Product catalog with promotional slider, search, category filter, and custom bouquet entry."
-        sections={[
-          'Hero Slider (SliderController.listActiveSliders)',
-          'Search & Category Filter (CategoryController.listCategories)',
-          'Custom Bouquet CTA (Registered User -> /custom-bouquet)',
-          'Product Menu Grid (ProductController.listProducts)',
-          'Add to Cart (Registered User -> CartController)',
-        ]}
+      <ShopView
+        products={products}
+        categories={categories}
+        sliders={sliders}
+        initialCategory={category}
+        initialSearch={search}
+        initialView={view}
       />
     </>
   );

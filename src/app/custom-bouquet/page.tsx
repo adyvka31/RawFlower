@@ -1,10 +1,15 @@
+import { isFirebaseConfigured } from '@/config/firebase';
 import {
   buildBreadcrumbSchema,
   buildCustomBouquetServiceSchema,
   buildMetadata,
 } from '@/config/seo';
+import { CustomBouquetController } from '@/controllers';
+import { FALLBACK_CUSTOM_ITEMS } from '@/data/fallback';
 import { JsonLd } from '@/views/components/JsonLd';
-import { RoutePlaceholder } from '@/views/components/RoutePlaceholder';
+import { CustomBouquetView } from '@/views/custom-bouquet/CustomBouquetView';
+
+export const revalidate = 60;
 
 export const metadata = buildMetadata({
   title: 'Custom Bouquet Studio Interaktif',
@@ -14,7 +19,20 @@ export const metadata = buildMetadata({
   keywords: ['custom bouquet', 'rangkai bunga sendiri', 'desain buket online'],
 });
 
-export default function CustomBouquetPage() {
+export default async function CustomBouquetPage() {
+  let items = FALLBACK_CUSTOM_ITEMS;
+
+  if (isFirebaseConfigured) {
+    try {
+      const res = await CustomBouquetController.listAllCustomItems();
+      if (res.success && res.data?.length) {
+        items = res.data;
+      }
+    } catch {
+      // Fallback to showcase builder materials
+    }
+  }
+
   return (
     <>
       <JsonLd
@@ -26,19 +44,7 @@ export default function CustomBouquetPage() {
           buildCustomBouquetServiceSchema(),
         ]}
       />
-      <RoutePlaceholder
-        title="Custom Bouquet Builder"
-        route="/custom-bouquet"
-        flowchart="Storefront (Flowchart 1)"
-        description="Interactive drag-and-drop bouquet studio for registered users."
-        sections={[
-          'Draggable Item Palette (Paper, Flower, Bows, Additional)',
-          'Drop Area Canvas',
-          'Remove Item from Canvas',
-          'Live Price Total (CustomBouquetController.calculateBouquetTotal)',
-          'Checkout Action (Registered User -> /checkout)',
-        ]}
-      />
+      <CustomBouquetView items={items} />
     </>
   );
 }

@@ -6,13 +6,32 @@ import {
   buildMetadata,
 } from '@/config/seo';
 import { BlogController } from '@/controllers';
+import { FALLBACK_BLOGS } from '@/data/fallback';
+import { BlogDetailView } from '@/views/blog/BlogDetailView';
 import { JsonLd } from '@/views/components/JsonLd';
-import { RoutePlaceholder } from '@/views/components/RoutePlaceholder';
 
-async function loadArticle(slug: string) {
-  if (!isFirebaseConfigured) return null;
-  const res = await BlogController.getBlogDetail(slug);
-  return res.success && res.data ? res.data.article : null;
+export const revalidate = 60;
+
+async function resolveBlog(slug: string) {
+  if (isFirebaseConfigured) {
+    try {
+      const res = await BlogController.getBlogDetail(slug);
+      if (res.success && res.data) {
+        return res.data;
+      }
+    } catch {
+      // Fallback
+    }
+  }
+
+  const article =
+    FALLBACK_BLOGS.find((b) => b.slug === slug || b.id === slug) ??
+    FALLBACK_BLOGS[0];
+  const relatedArticles = FALLBACK_BLOGS.filter(
+    (b) => b.id !== article.id
+  ).slice(0, 3);
+
+  return { article, relatedArticles };
 }
 
 export async function generateMetadata({
@@ -21,21 +40,19 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const article = await loadArticle(slug);
+  const { article } = await resolveBlog(slug);
 
   return buildMetadata({
-    title: article ? article.title : slug.replace(/-/g, ' '),
-    description:
-      article?.excerpt ??
-      'Baca artikel editorial dan inspirasi floral terbaru dari Raw Flower.',
+    title: article.title,
+    description: article.excerpt,
     path: `/blog/${slug}`,
-    image: article?.imageUrl,
-    imageAlt: article?.title,
+    image: article.imageUrl,
+    imageAlt: article.title,
     type: 'article',
-    publishedTime: article?.createdAt,
-    modifiedTime: article?.updatedAt,
-    authors: article ? [article.author] : undefined,
-    keywords: article?.tags,
+    publishedTime: article.createdAt,
+    modifiedTime: article.updatedAt,
+    authors: [article.author],
+    keywords: article.tags,
   });
 }
 
@@ -45,7 +62,7 @@ export default async function BlogDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const article = await loadArticle(slug);
+  const { article, relatedArticles } = await resolveBlog(slug);
 
   return (
     <>
@@ -54,34 +71,20 @@ export default async function BlogDetailPage({
           buildBreadcrumbSchema([
             { name: 'Home', path: '/' },
             { name: 'Blog', path: '/blog' },
-            { name: article?.title ?? slug, path: `/blog/${slug}` },
+            { name: article.title, path: `/blog/${slug}` },
           ]),
-          ...(article
-            ? [
-                buildArticleSchema({
-                  slug: article.slug,
-                  title: article.title,
-                  excerpt: article.excerpt,
-                  imageUrl: article.imageUrl,
-                  author: article.author,
-                  publishedAt: article.createdAt,
-                  updatedAt: article.updatedAt,
-                }),
-              ]
-            : []),
+          buildArticleSchema({
+            slug: article.slug,
+            title: article.title,
+            excerpt: article.excerpt,
+            imageUrl: article.imageUrl,
+            author: article.author,
+            publishedAt: article.createdAt,
+            updatedAt: article.updatedAt,
+          }),
         ]}
       />
-      <RoutePlaceholder
-        title={`Detail Blog: ${article?.title ?? slug}`}
-        route={`/blog/${slug}`}
-        flowchart="Storefront (Flowchart 1)"
-        description="Full article view with related articles menu."
-        sections={[
-          'Blog Title, Picture, and Content',
-          'Related Articles Menu (loops back to /blog/[slug])',
-          'Powered by BlogController.getBlogDetail(slug)',
-        ]}
-      />
+      <BlogDetailView article={article} relatedArticles={relatedArticles} />
     </>
   );
 }

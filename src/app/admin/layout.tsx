@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { buildMetadata } from '@/config/seo';
+import { AdminLayoutShell } from '@/views/admin/AdminLayoutShell';
 
 export const metadata = buildMetadata({
   title: 'Admin Dashboard',
@@ -8,5 +9,5 @@ export const metadata = buildMetadata({
 });
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
-  return <>{children}</>;
+  return <AdminLayoutShell>{children}</AdminLayoutShell>;
 }

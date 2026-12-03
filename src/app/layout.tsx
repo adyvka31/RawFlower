@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { Plus_Jakarta_Sans } from 'next/font/google';
 import localFont from 'next/font/local';
 import type { ReactNode } from 'react';
 import {
@@ -10,6 +11,7 @@ import {
 } from '@/config/seo';
 import { AuthProvider } from '@/context/AuthContext';
 import { CartProvider } from '@/context/CartContext';
+import { WishlistProvider } from '@/context/WishlistContext';
 import { JsonLd } from '@/views/components/JsonLd';
 import '@/styles/globals.css';
 
@@ -30,10 +32,17 @@ const veryVogue = localFont({
   display: 'swap',
 });
 
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-jakarta',
+  display: 'swap',
+});
+
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#8c5a4a',
+  themeColor: '#4e2a1e',
 };
 
 export const metadata: Metadata = {
@@ -58,7 +67,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang={SITE_CONFIG.language} className={veryVogue.variable}>
+    <html
+      lang={SITE_CONFIG.language}
+      className={`${veryVogue.variable} ${plusJakarta.variable}`}
+    >
       <body>
         <JsonLd
           data={[
@@ -68,7 +80,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           ]}
         />
         <AuthProvider>
-          <CartProvider>{children}</CartProvider>
+          <WishlistProvider>
+            <CartProvider>{children}</CartProvider>
+          </WishlistProvider>
         </AuthProvider>
       </body>
     </html>

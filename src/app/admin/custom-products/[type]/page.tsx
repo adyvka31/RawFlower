@@ -1,11 +1,8 @@
-import { RoutePlaceholder } from '@/views/components/RoutePlaceholder';
+import { notFound } from 'next/navigation';
+import type { CustomItemType } from '@/models';
+import { AdminCustomItemsView } from '@/views/admin/AdminCustomItemsView';
 
-const TYPE_LABELS: Record<string, string> = {
-  paper: 'Paper Item',
-  flower: 'Flower Item',
-  bow: 'Bows Item',
-  additional: 'Additional Item',
-};
+const VALID_TYPES: CustomItemType[] = ['paper', 'flower', 'bow', 'additional'];
 
 export default async function AdminCustomProductTypePage({
   params,
@@ -13,20 +10,9 @@ export default async function AdminCustomProductTypePage({
   params: Promise<{ type: string }>;
 }) {
   const { type } = await params;
-  const label = TYPE_LABELS[type] ?? `Custom Item (${type})`;
+  if (!VALID_TYPES.includes(type as CustomItemType)) {
+    notFound();
+  }
 
-  return (
-    <RoutePlaceholder
-      title={`Admin · ${label}`}
-      route={`/admin/custom-products/${type}`}
-      flowchart="Admin Dashboard (Flowchart 2)"
-      description={`CRUD management for ${label} assets in the Custom Bouquet builder.`}
-      sections={[
-        `View ${label} (CustomBouquetController.listItemsByType('${type}'))`,
-        `Create ${label} (CustomBouquetController.createCustomItem)`,
-        `Edit ${label} (CustomBouquetController.updateCustomItem)`,
-        `Delete ${label} (CustomBouquetController.deleteCustomItem)`,
-      ]}
-    />
-  );
+  return <AdminCustomItemsView type={type as CustomItemType} />;
 }

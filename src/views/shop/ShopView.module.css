@@ -1,0 +1,219 @@
+.pageWrap {
+  padding-block: var(--space-8) var(--space-16);
+}
+
+/* Slider */
+.sliderSection {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-8);
+}
+
+.sliderArrow {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-full);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-secondary);
+  flex-shrink: 0;
+}
+
+.sliderArrow:hover {
+  background-color: var(--color-bg-secondary);
+  color: var(--color-text-primary);
+}
+
+.sliderViewport {
+  position: relative;
+  flex: 1;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  aspect-ratio: 16 / 6.2;
+  background-color: var(--color-bg-dark);
+  box-shadow: var(--shadow-md);
+}
+
+.sliderImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sliderOverlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(29, 21, 15, 0.72) 0%,
+    rgba(29, 21, 15, 0.35) 55%,
+    rgba(29, 21, 15, 0.15) 100%
+  );
+  padding: var(--space-8) var(--space-10);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: #ffffff;
+}
+
+.sliderTitle {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(1.85rem, 3.8vw, 3rem);
+  line-height: 1.08;
+  max-width: 440px;
+}
+
+.sliderSubtitle {
+  max-width: 460px;
+  font-size: var(--text-xs);
+  line-height: 1.6;
+  opacity: 0.92;
+}
+
+.sliderDots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-top: var(--space-3);
+  margin-bottom: var(--space-6);
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-border-strong);
+  transition: width var(--transition-fast), background-color var(--transition-fast);
+}
+
+.dotActive {
+  width: 18px;
+  background-color: var(--color-accent-primary);
+}
+
+/* Action Bar */
+.actionRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-5);
+}
+
+.customBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  background-color: var(--color-accent-rust);
+  color: #ffffff;
+  padding: 0.65rem 1.25rem;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  transition: background-color var(--transition-fast);
+}
+
+.customBtn:hover {
+  background-color: var(--color-accent-hover);
+}
+
+.searchWrap {
+  position: relative;
+  width: 100%;
+  max-width: 280px;
+}
+
+.searchIcon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+
+.searchInput {
+  width: 100%;
+  height: 36px;
+  padding: 0 12px 0 36px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border-subtle);
+  background-color: var(--color-bg-surface);
+  font-size: var(--text-xs);
+  color: var(--color-text-primary);
+}
+
+.collectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-8);
+}
+
+.collectionTitle {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(2rem, 3.4vw, 2.75rem);
+  color: var(--color-text-heading);
+}
+
+.sortControl {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--color-text-primary);
+}
+
+.categorySelect {
+  min-width: 210px;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border-strong);
+  background-color: var(--color-bg-surface);
+  font-size: var(--text-sm);
+  color: var(--color-text-primary);
+}
+
+.productGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-6);
+}
+
+.emptyState {
+  text-align: center;
+  padding: var(--space-12) var(--space-4);
+  background-color: var(--color-bg-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  color: var(--color-text-secondary);
+}
+
+@media (max-width: 960px) {
+  .productGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .sliderViewport {
+    aspect-ratio: 4 / 3;
+  }
+
+  .sliderOverlay {
+    padding: var(--space-5);
+  }
+
+  .productGrid {
+    grid-template-columns: 1fr;
+  }
+}

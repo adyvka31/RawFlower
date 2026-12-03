@@ -1,0 +1,152 @@
+.authScreen {
+  min-height: 100vh;
+  background-color: var(--color-bg-primary);
+  display: grid;
+  grid-template-columns: 1fr 1.05fr;
+  align-items: center;
+  padding: var(--space-6) var(--space-8);
+  gap: var(--space-8);
+}
+
+.formColumn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-inline: var(--space-4);
+}
+
+.formInner {
+  width: 100%;
+  max-width: 390px;
+}
+
+.logoWrap {
+  display: flex;
+  justify-content: center;
+  margin-bottom: var(--space-8);
+}
+
+.heading {
+  text-align: center;
+  font-size: clamp(1.7rem, 2.5vw, 2.15rem);
+  font-weight: 700;
+  color: var(--color-text-heading);
+  margin-bottom: var(--space-8);
+}
+
+.form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.outlinedField {
+  position: relative;
+}
+
+.floatingLabel {
+  position: absolute;
+  top: -8px;
+  left: 14px;
+  background-color: var(--color-bg-primary);
+  padding-inline: 6px;
+  font-size: 11px;
+  color: var(--color-text-muted);
+}
+
+.outlinedInput {
+  width: 100%;
+  height: 48px;
+  padding: 0 16px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--color-text-heading);
+  background-color: transparent;
+  font-size: var(--text-sm);
+  color: var(--color-text-primary);
+}
+
+.filledInput {
+  width: 100%;
+  height: 48px;
+  padding: 0 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  background-color: var(--color-bg-input);
+  font-size: var(--text-sm);
+  color: var(--color-text-primary);
+}
+
+.filledInput::placeholder {
+  color: var(--color-text-muted);
+}
+
+.filledInput:focus,
+.outlinedInput:focus {
+  outline: none;
+  border-color: var(--color-accent-primary);
+  background-color: var(--color-bg-primary);
+}
+
+.submitBtn {
+  height: 48px;
+  margin-top: var(--space-3);
+  border-radius: var(--radius-md);
+  background-color: var(--color-accent-primary);
+  color: var(--color-text-inverse);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  transition: background-color var(--transition-fast);
+}
+
+.submitBtn:hover {
+  background-color: var(--color-accent-hover);
+}
+
+.errorBox {
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  background-color: #f9e4e4;
+  color: var(--color-status-danger);
+  font-size: var(--text-xs);
+  text-align: center;
+}
+
+.switchText {
+  text-align: center;
+  margin-top: var(--space-4);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.switchLink {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: var(--text-sm);
+  color: var(--color-text-heading);
+  margin-left: 4px;
+}
+
+.photoColumn {
+  height: calc(100vh - 48px);
+  max-height: 820px;
+  border-radius: 26px;
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+}
+
+.showcasePhoto {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (max-width: 900px) {
+  .authScreen {
+    grid-template-columns: 1fr;
+    padding: var(--space-6) var(--space-4);
+  }
+
+  .photoColumn {
+    display: none;
+  }
+}

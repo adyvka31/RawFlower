@@ -1,0 +1,321 @@
+.workspace {
+  display: grid;
+  grid-template-columns: 1fr 410px;
+  min-height: calc(100vh - 114px);
+}
+
+/* Left Canvas Area */
+.canvasColumn {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--color-bg-surface);
+}
+
+.dropStage {
+  position: relative;
+  flex: 1;
+  min-height: 460px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background-color: #ffffff;
+  border-bottom: 1px solid var(--color-border-subtle);
+  transition: background-color var(--transition-fast);
+}
+
+.dropStageActive {
+  background-color: #fbf5eb;
+  outline: 2px dashed var(--color-accent-primary);
+  outline-offset: -12px;
+}
+
+.bouquetStageInner {
+  position: relative;
+  width: 460px;
+  height: 460px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform var(--transition-fast);
+}
+
+.basePaperImg {
+  width: 380px;
+  height: 380px;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+}
+
+.droppedNode {
+  position: absolute;
+  width: 112px;
+  height: 112px;
+  transform: translate(-50%, -50%);
+  cursor: grab;
+  user-select: none;
+}
+
+.droppedNodeImg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.12));
+  pointer-events: none;
+}
+
+.canvasHint {
+  position: absolute;
+  top: var(--space-4);
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: rgba(253, 246, 233, 0.92);
+  border: 1px solid var(--color-border-subtle);
+  padding: 6px 14px;
+  border-radius: var(--radius-full);
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+  pointer-events: none;
+}
+
+.zoomControls {
+  position: absolute;
+  left: var(--space-5);
+  bottom: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-sm);
+  background-color: #f7f4ef;
+  overflow: hidden;
+}
+
+.historyControls {
+  position: absolute;
+  right: var(--space-5);
+  bottom: var(--space-5);
+  display: flex;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-sm);
+  background-color: #f7f4ef;
+  overflow: hidden;
+}
+
+.canvasToolBtn {
+  width: 34px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-primary);
+  font-weight: 600;
+}
+
+.canvasToolBtn:hover {
+  background-color: var(--color-bg-secondary);
+}
+
+/* Bottom Tray */
+.trayBar {
+  background-color: var(--color-bg-primary);
+  padding: var(--space-4) var(--space-6);
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  overflow-x: auto;
+  min-height: 126px;
+}
+
+.trayEmpty {
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+}
+
+.trayCard {
+  position: relative;
+  min-width: 102px;
+  background-color: var(--color-bg-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  padding: var(--space-2);
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.trayCardSelected {
+  border-color: var(--color-accent-primary);
+}
+
+.trayRemoveBtn {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-accent-primary);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.trayThumb {
+  width: 60px;
+  height: 60px;
+  object-fit: contain;
+  margin-inline: auto;
+}
+
+.trayName {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin-top: 4px;
+}
+
+/* Right Sand Palette Panel */
+.paletteColumn {
+  background-color: var(--color-bg-sand);
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid var(--color-border-subtle);
+}
+
+.paletteTop {
+  padding: var(--space-8) var(--space-6) var(--space-4);
+  flex: 1;
+}
+
+.panelHeading {
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  color: var(--color-text-heading);
+  margin-bottom: var(--space-5);
+}
+
+.tabBar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-5);
+}
+
+.tabBtn {
+  padding: 0.4rem 0.9rem;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+
+.tabBtnActive {
+  background-color: var(--color-accent-primary);
+  color: var(--color-text-inverse);
+  font-weight: 600;
+}
+
+.itemGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+  max-height: 420px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.paletteCard {
+  background-color: var(--color-bg-surface);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  cursor: grab;
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.paletteCard:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.paletteImg {
+  width: 84px;
+  height: 84px;
+  object-fit: contain;
+  margin-bottom: var(--space-2);
+}
+
+.paletteName {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--color-text-heading);
+}
+
+.palettePrice {
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+  margin-top: 2px;
+}
+
+.summaryBar {
+  background-color: #d6c3a3;
+  padding: var(--space-5) var(--space-6);
+  border-top: 1px solid var(--color-border-strong);
+}
+
+.priceRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--text-lg);
+  font-weight: 700;
+  color: var(--color-text-heading);
+  margin-bottom: var(--space-4);
+}
+
+.actionBtns {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.addBtn {
+  width: 100%;
+  height: 44px;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-accent-primary);
+  color: var(--color-text-inverse);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.addBtn:hover {
+  background-color: var(--color-accent-hover);
+}
+
+.checkoutSubBtn {
+  width: 100%;
+  height: 38px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-accent-primary);
+  color: var(--color-accent-primary);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+.statusMsg {
+  font-size: var(--text-xs);
+  margin-top: var(--space-2);
+  color: var(--color-text-heading);
+}
+
+@media (max-width: 960px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+}

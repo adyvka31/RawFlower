@@ -21,6 +21,9 @@ interface CartContextValue {
   total: number;
   itemCount: number;
   loading: boolean;
+  isDrawerOpen: boolean;
+  openDrawer: () => void;
+  closeDrawer: () => void;
   addProduct: (payload: AddProductCartPayload) => Promise<ActionResult<Cart>>;
   addCustomBouquet: (
     customItems: DroppedCustomItem[],
@@ -37,6 +40,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   const [items, setItems] = useState<CartItem[]>([]);
   const [loading, setLoading] = useState(false);
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -59,6 +63,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
     };
   }, [user]);
 
+  const openDrawer = useCallback(() => setIsDrawerOpen(true), []);
+  const closeDrawer = useCallback(() => setIsDrawerOpen(false), []);
+
   const requireUserId = useCallback((): string | null => {
     return user?.uid ?? null;
   }, [user]);
@@ -67,10 +74,16 @@ export function CartProvider({ children }: { children: ReactNode }) {
     async (payload: AddProductCartPayload): Promise<ActionResult<Cart>> => {
       const uid = requireUserId();
       if (!uid) {
-        return { success: false, error: 'Please sign in to add items to your cart.' };
+        return {
+          success: false,
+          error: 'Silakan masuk terlebih dahulu untuk menambahkan ke keranjang.',
+        };
       }
       const res = await CartController.addProductToCart(uid, payload);
-      if (res.success && res.data) setItems(res.data.items);
+      if (res.success && res.data) {
+        setItems(res.data.items);
+        setIsDrawerOpen(true);
+      }
       return res;
     },
     [requireUserId]
@@ -83,14 +96,20 @@ export function CartProvider({ children }: { children: ReactNode }) {
     ): Promise<ActionResult<Cart>> => {
       const uid = requireUserId();
       if (!uid) {
-        return { success: false, error: 'Please sign in to save a custom bouquet.' };
+        return {
+          success: false,
+          error: 'Silakan masuk terlebih dahulu untuk menyimpan custom bouquet.',
+        };
       }
       const res = await CartController.addCustomBouquetToCart(
         uid,
         customItems,
         label
       );
-      if (res.success && res.data) setItems(res.data.items);
+      if (res.success && res.data) {
+        setItems(res.data.items);
+        setIsDrawerOpen(true);
+      }
       return res;
     },
     [requireUserId]
@@ -100,7 +119,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     async (itemId: string, qty: number): Promise<ActionResult<Cart>> => {
       const uid = requireUserId();
       if (!uid) {
-        return { success: false, error: 'Please sign in first.' };
+        return { success: false, error: 'Silakan masuk terlebih dahulu.' };
       }
       const res = await CartController.updateItemQuantity(uid, itemId, qty);
       if (res.success && res.data) setItems(res.data.items);
@@ -113,7 +132,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     async (itemId: string): Promise<ActionResult<Cart>> => {
       const uid = requireUserId();
       if (!uid) {
-        return { success: false, error: 'Please sign in first.' };
+        return { success: false, error: 'Silakan masuk terlebih dahulu.' };
       }
       const res = await CartController.removeItem(uid, itemId);
       if (res.success && res.data) setItems(res.data.items);
@@ -125,7 +144,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const clearCart = useCallback(async (): Promise<ActionResult> => {
     const uid = requireUserId();
     if (!uid) {
-      return { success: false, error: 'Please sign in first.' };
+      return { success: false, error: 'Silakan masuk terlebih dahulu.' };
     }
     const res = await CartController.clearCart(uid);
     if (res.success) setItems([]);
@@ -144,6 +163,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
       total,
       itemCount,
       loading,
+      isDrawerOpen,
+      openDrawer,
+      closeDrawer,
       addProduct,
       addCustomBouquet,
       updateQuantity,
@@ -155,6 +177,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
       total,
       itemCount,
       loading,
+      isDrawerOpen,
+      openDrawer,
+      closeDrawer,
       addProduct,
       addCustomBouquet,
       updateQuantity,

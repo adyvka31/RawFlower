@@ -30,3 +30,9 @@ body {
   white-space: nowrap;
   border: 0;
 }
+
+@media (max-width: 640px) {
+  .container {
+    padding-inline: var(--space-4);
+  }
+}

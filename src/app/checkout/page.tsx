@@ -1,5 +1,5 @@
 import { buildMetadata } from '@/config/seo';
-import { RoutePlaceholder } from '@/views/components/RoutePlaceholder';
+import { CheckoutView } from '@/views/checkout/CheckoutView';
 
 export const metadata = buildMetadata({
   title: 'Checkout Pesanan',
@@ -8,19 +8,5 @@ export const metadata = buildMetadata({
 });
 
 export default function CheckoutPage() {
-  return (
-    <RoutePlaceholder
-      title="Checkout Detail"
-      route="/checkout"
-      flowchart="Storefront (Flowchart 1)"
-      description="Shipping address, courier selection, payment method, and order summary."
-      sections={[
-        'Delivery Address Form',
-        'Checkout Product & Product Detail summary',
-        'Shipping Courier selector',
-        'Payment Method selector',
-        'Total in All & Submit Checkout -> /payment/[orderId]',
-      ]}
-    />
-  );
+  return <CheckoutView />;
 }
