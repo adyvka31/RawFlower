@@ -257,7 +257,7 @@ export function LandingView({
         <section className={styles.blogSection}>
           <div className="container">
             <div className={styles.blogHeader}>
-              <h2 className={styles.sectionTitleLeft}>Blog</h2>
+              <h2 className={styles.sectionTitleLeftBold}>Blog</h2>
               <p className={styles.blogIntro}>
                 Temukan tips merawat bunga potong segar, inspirasi padu padan warna
                 wrapping, dan cerita di balik setiap buket Raw Flower.

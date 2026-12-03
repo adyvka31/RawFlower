@@ -179,10 +179,10 @@
   margin-bottom: var(--space-6);
 }
 
-.aboutTitleFlowers {
+.flowerBold {
   font-style: italic;
   font-weight: 700;
-  -webkit-text-stroke: 0.4px currentColor;
+  -webkit-text-stroke: 0.2px currentColor;
 }
 
 .aboutText {
@@ -278,10 +278,19 @@
   color: var(--color-text-heading);
 }
 
+.sectionTitleLeftBold {
+  font-family: var(--font-display);
+  font-size: clamp(2.4rem, 4.2vw, 3.5rem);
+  color: var(--color-text-heading);
+  font-style: italic;
+  font-weight: 700;
+  -webkit-text-stroke: 0.2px currentColor;
+}
+
 .popularBold{
   font-style: italic;
   font-weight: 700;
-  -webkit-text-stroke: 0.4px currentColor;
+  -webkit-text-stroke: 0.2px currentColor;
 }
 
 .popularGrid {
@@ -397,7 +406,7 @@
 
 .blogIntro {
   max-width: 440px;
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   line-height: 1.6;
   color: var(--color-text-secondary);
 }
