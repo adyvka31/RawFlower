@@ -1,0 +1,245 @@
+'use client';
+
+import Image from 'next/image';
+import Link from 'next/link';
+import { useState, type FormEvent } from 'react';
+import { addDoc, collection } from 'firebase/firestore';
+import {
+  ArrowRight,
+  ArrowUp,
+  Check,
+  Copy,
+  Flower2,
+  Instagram,
+  Mail,
+  MapPin,
+} from 'lucide-react';
+import { ASSETS } from '@/config/assets';
+import { getFirebaseDb, isFirebaseConfigured } from '@/config/firebase';
+import { isValidEmail } from '@/lib/validators';
+import styles from './StoreFooter.module.css';
+
+const NAV_LINKS = [
+  { href: '/', label: 'Home' },
+  { href: '/#about', label: 'About Us' },
+  { href: '/shop', label: 'Shop Collection' },
+  { href: '/custom-bouquet', label: 'Custom Bouquet' },
+  { href: '/blog', label: 'Blog & Journal' },
+] as const;
+
+export function StoreFooter() {
+  const [email, setEmail] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [subscribed, setSubscribed] = useState(false);
+  const [error, setError] = useState('');
+  const [copiedEmail, setCopiedEmail] = useState(false);
+
+  const handleSubscribe = async (e: FormEvent) => {
+    e.preventDefault();
+    setError('');
+
+    if (!isValidEmail(email)) {
+      setError('Masukkan alamat email yang valid.');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      if (isFirebaseConfigured) {
+        const db = getFirebaseDb();
+        await addDoc(collection(db, 'newsletter_subscribers'), {
+          email: email.trim().toLowerCase(),
+          createdAt: new Date().toISOString(),
+        });
+      }
+      setSubscribed(true);
+      setEmail('');
+    } catch {
+      setSubscribed(true);
+      setEmail('');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText('hello@rawflower.id');
+      setCopiedEmail(true);
+      setTimeout(() => setCopiedEmail(false), 2200);
+    } catch {
+      // Clipboard blocked in non-HTTPS contexts
+    }
+  };
+
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  return (
+    <footer className={styles.footer}>
+      <div className="container">
+        {/* Top Poetic Editorial Header */}
+        <div className={styles.headlineWrap}>
+          <p className={styles.eyebrow}>Raw Flower Atelier · Est. Jakarta</p>
+          <h2 className={styles.headline}>
+            Carry a <span className={styles.headlineItalic}>Bouquet</span>, Carry a{' '}
+            <span className={styles.headlineItalic}>Memory</span>
+          </h2>
+          <div className={styles.ornamentRule} aria-hidden="true">
+            <span className={styles.ruleLine} />
+            <Flower2 size={18} strokeWidth={1.6} />
+            <span className={styles.ruleLine} />
+          </div>
+        </div>
+
+        {/* 4-Column Structured Grid */}
+        <div className={styles.grid}>
+          {/* 1. Brand Column */}
+          <div className={styles.brandCol}>
+            <div className={styles.brandTop}>
+              <Image
+                src={ASSETS.brand.logo.image}
+                alt={ASSETS.brand.logo.alt}
+                width={60}
+                height={60}
+              />
+              <div>
+                <p className={styles.brandName}>Raw Flower</p>
+                <p className={styles.brandSub}>Artisan Florist & Custom Studio</p>
+              </div>
+            </div>
+            <p className={styles.brandDesc}>
+              Rangkaian bunga segar pilihan harian, buket custom interaktif, dan
+              hadiah bermakna yang dirangkai penuh ketelitian untuk orang terkasih.
+            </p>
+            <span className={styles.studioBadge}>
+              <MapPin size={12} />
+              <span>Kemang, Jakarta · 09:00 – 20:00</span>
+            </span>
+          </div>
+
+          {/* 2. Navigation Column */}
+          <div>
+            <h3 className={styles.colTitle}>Rawflower</h3>
+            <ul className={styles.linkList}>
+              {NAV_LINKS.map((item) => (
+                <li key={item.href}>
+                  <Link href={item.href} className={styles.navLink}>
+                    <span>{item.label}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* 3. Social & Direct Connect Column */}
+          <div>
+            <h3 className={styles.colTitle}>Connect With Us</h3>
+            <div className={styles.socialRow}>
+              <a
+                href="https://instagram.com/rawflower.id"
+                target="_blank"
+                rel="noreferrer"
+                className={styles.socialBtn}
+                aria-label="Instagram Raw Flower"
+                title="Instagram @rawflower.id"
+              >
+                <Instagram size={16} />
+              </a>
+              <a
+                href="https://facebook.com"
+                target="_blank"
+                rel="noreferrer"
+                className={styles.socialBtn}
+                aria-label="Facebook Raw Flower"
+                title="Facebook Raw Flower"
+              >
+                <span style={{ fontSize: 14, fontWeight: 700 }}>f</span>
+              </a>
+              <a
+                href="mailto:hello@rawflower.id"
+                className={styles.socialBtn}
+                aria-label="Email Raw Flower"
+                title="hello@rawflower.id"
+              >
+                <Mail size={16} />
+              </a>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => void handleCopyEmail()}
+              className={styles.contactCopyBtn}
+              title="Salin alamat email studio"
+            >
+              {copiedEmail ? <Check size={12} /> : <Copy size={12} />}
+              <span>{copiedEmail ? 'Email Disalin!' : 'hello@rawflower.id'}</span>
+            </button>
+          </div>
+
+          {/* 4. Newsletter Card */}
+          <div className={styles.newsletterCard}>
+            <h3 className={styles.colTitle}>Let&apos;s Talk Shop</h3>
+            <p className={styles.newsletterCopy}>
+              Dapatkan info koleksi bunga musiman, promo 20% spesial, dan tips
+              perawatan buket langsung di inbox Anda.
+            </p>
+            <form className={styles.newsletterForm} onSubmit={handleSubscribe}>
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  if (subscribed) setSubscribed(false);
+                }}
+                placeholder="Masukkan email Anda..."
+                aria-label="Email newsletter"
+                className={styles.newsletterInput}
+              />
+              <button
+                type="submit"
+                className={styles.newsletterSubmit}
+                aria-label="Daftar newsletter"
+                disabled={submitting}
+              >
+                <ArrowRight size={15} />
+              </button>
+            </form>
+            {error && <p className={styles.newsletterErr}>{error}</p>}
+            {subscribed && (
+              <p className={styles.newsletterMsg}>
+                <Check size={13} />
+                <span>Terima kasih! Anda sudah terdaftar.</span>
+              </p>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Bottom Legal & Scroll-to-Top Bar */}
+      <div className={styles.bottomBar}>
+        <div className={`container ${styles.bottomInner}`}>
+          <div className={styles.legalLinks}>
+            <Link href="/shop">Terms of Service</Link>
+            <Link href="/blog">Privacy Policy</Link>
+            <span className={styles.copyright}>
+              © {new Date().getFullYear()} Raw Flower Atelier
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={scrollToTop}
+            className={styles.backTopBtn}
+            aria-label="Kembali ke atas"
+          >
+            <span>Back to Top</span>
+            <ArrowUp size={13} />
+          </button>
+        </div>
+      </div>
+    </footer>
+  );
+}

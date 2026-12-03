@@ -2,17 +2,15 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useState, type FormEvent } from 'react';
 import { ArrowRight, Heart } from 'lucide-react';
-import { addDoc, collection } from 'firebase/firestore';
 import { ASSETS } from '@/config/assets';
-import { getFirebaseDb, isFirebaseConfigured } from '@/config/firebase';
 import { useWishlist } from '@/context/WishlistContext';
 import { LANDING_TESTIMONIALS } from '@/data/fallback';
 import { formatCurrency, formatDate } from '@/lib/format';
 import { getOptimizedImageUrl } from '@/lib/storage';
 import type { Blog, Category, Product } from '@/models';
 import { StorefrontShell } from '@/views/components/StoreShell';
+import { ContactSection } from './ContactSection';
 import { PackageCarousel } from './PackageCarousel';
 import styles from './LandingView.module.css';
 
@@ -29,48 +27,10 @@ export function LandingView({
 }: LandingViewProps) {
   const { isWishlisted, toggleWishlist } = useWishlist();
 
-  const [contactForm, setContactForm] = useState({
-    firstName: '',
-    lastName: '',
-    email: '',
-    phone: '',
-    message: '',
-  });
-  const [sending, setSending] = useState(false);
-  const [sentMessage, setSentMessage] = useState('');
-
   const categoryNameById = new Map(categories.map((c) => [c.id, c.name]));
 
   const featuredBlog = blogs[0];
   const secondaryBlogs = blogs.slice(1, 4);
-
-  const handleContactSubmit = async (e: FormEvent) => {
-    e.preventDefault();
-    setSending(true);
-    setSentMessage('');
-
-    try {
-      if (isFirebaseConfigured) {
-        const db = getFirebaseDb();
-        await addDoc(collection(db, 'inquiries'), {
-          ...contactForm,
-          createdAt: new Date().toISOString(),
-        });
-      }
-      setSentMessage('Pesan Anda berhasil dikirim! Tim Raw Flower akan segera menghubungi Anda.');
-      setContactForm({
-        firstName: '',
-        lastName: '',
-        email: '',
-        phone: '',
-        message: '',
-      });
-    } catch {
-      setSentMessage('Terima kasih! Pesan Anda telah kami catat.');
-    } finally {
-      setSending(false);
-    }
-  };
 
   return (
     <StorefrontShell>
@@ -255,7 +215,15 @@ export function LandingView({
 
         {/* 6. Blog Preview */}
         <section className={styles.blogSection}>
-          <div className="container">
+          <div className={styles.blogBottomDecor} aria-hidden="true">
+            <Image
+              src={ASSETS.textures.kraftBg.image}
+              alt=""
+              className={styles.blogBottomTexture}
+            />
+          </div>
+
+          <div className={`container ${styles.blogContainer}`}>
             <div className={styles.blogHeader}>
               <h2 className={styles.sectionTitleLeftBold}>Blog</h2>
               <p className={styles.blogIntro}>
@@ -313,7 +281,7 @@ export function LandingView({
                     alt={article.title}
                     className={styles.blogPhoto}
                   />
-                  <div className={styles.blogOverlay}>
+                  <div className={styles.subBlogOverlay}>
                     <div>
                       <p className={styles.blogMetaDate}>
                         Blog | {formatDate(article.createdAt)}
@@ -351,9 +319,9 @@ export function LandingView({
 
           <div className="container" style={{ position: 'relative', zIndex: 2 }}>
             <h2 className={styles.sectionCenterHeading}>
-              Hear <span style={{ fontStyle: 'italic' }}>from</span> Our
+              Hear From Our
               <br />
-              Happy <span style={{ fontStyle: 'italic' }}>Customer</span>
+              Happy <span className={styles.customerBold}>Customer</span>
             </h2>
 
             <div className={styles.testimonialGrid}>
@@ -383,105 +351,7 @@ export function LandingView({
         </section>
 
         {/* 8. Contact Section */}
-        <section id="contact" className={styles.contactSection}>
-          <div className={`container ${styles.contactGrid}`}>
-            <div className={styles.contactPhotoWrap}>
-              <Image
-                src={ASSETS.landing.contactAtelier.image}
-                alt={ASSETS.landing.contactAtelier.alt}
-                className={styles.contactPhoto}
-                placeholder="blur"
-              />
-            </div>
-
-            <div>
-              <h2 className={styles.contactTitle}>
-                Get in <span style={{ fontStyle: 'italic' }}>touch</span>
-              </h2>
-              <p className={styles.contactSubtitle}>
-                Contact us to inquire about the beauty of Bouquet flowers
-              </p>
-
-              <form className={styles.contactForm} onSubmit={handleContactSubmit}>
-                <div className={styles.formRowTwo}>
-                  <label className={styles.fieldGroup}>
-                    <span className={styles.fieldLabel}>First Name</span>
-                    <input
-                      type="text"
-                      required
-                      value={contactForm.firstName}
-                      onChange={(e) =>
-                        setContactForm((p) => ({ ...p, firstName: e.target.value }))
-                      }
-                      className={styles.contactInput}
-                    />
-                  </label>
-                  <label className={styles.fieldGroup}>
-                    <span className={styles.fieldLabel}>Last Name</span>
-                    <input
-                      type="text"
-                      required
-                      value={contactForm.lastName}
-                      onChange={(e) =>
-                        setContactForm((p) => ({ ...p, lastName: e.target.value }))
-                      }
-                      className={styles.contactInput}
-                    />
-                  </label>
-                </div>
-
-                <div className={styles.formRowTwo}>
-                  <label className={styles.fieldGroup}>
-                    <span className={styles.fieldLabel}>Email</span>
-                    <input
-                      type="email"
-                      required
-                      value={contactForm.email}
-                      onChange={(e) =>
-                        setContactForm((p) => ({ ...p, email: e.target.value }))
-                      }
-                      className={styles.contactInput}
-                    />
-                  </label>
-                  <label className={styles.fieldGroup}>
-                    <span className={styles.fieldLabel}>Phone Number</span>
-                    <input
-                      type="tel"
-                      required
-                      value={contactForm.phone}
-                      onChange={(e) =>
-                        setContactForm((p) => ({ ...p, phone: e.target.value }))
-                      }
-                      className={styles.contactInput}
-                    />
-                  </label>
-                </div>
-
-                <label className={styles.fieldGroup}>
-                  <span className={styles.fieldLabel}>Message</span>
-                  <textarea
-                    required
-                    value={contactForm.message}
-                    onChange={(e) =>
-                      setContactForm((p) => ({ ...p, message: e.target.value }))
-                    }
-                    className={styles.contactTextarea}
-                  />
-                </label>
-
-                <button
-                  type="submit"
-                  className={styles.sendMessageBtn}
-                  disabled={sending}
-                >
-                  {sending ? 'Sending...' : 'Send Message'}
-                </button>
-
-                {sentMessage && <p className={styles.contactStatus}>{sentMessage}</p>}
-              </form>
-            </div>
-          </div>
-        </section>
+        <ContactSection />
       </main>
     </StorefrontShell>
   );

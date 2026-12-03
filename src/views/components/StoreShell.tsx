@@ -3,13 +3,10 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
+import { useState } from 'react';
 import {
-  ArrowRight,
   ChevronDown,
-  Flower2,
   Heart,
-  Instagram,
   Menu,
   ShoppingCart,
   X,
@@ -19,7 +16,10 @@ import { useAuth } from '@/context/AuthContext';
 import { useCart } from '@/context/CartContext';
 import { useWishlist } from '@/context/WishlistContext';
 import { formatCurrency } from '@/lib/format';
+import { StoreFooter } from './StoreFooter';
 import styles from './StoreChrome.module.css';
+
+export { StoreFooter };
 
 export function AnnouncementBar() {
   return (
@@ -381,120 +381,6 @@ export function CartDrawer() {
         </div>
       </aside>
     </div>
-  );
-}
-
-export function StoreFooter() {
-  const [email, setEmail] = useState('');
-  const [subscribed, setSubscribed] = useState(false);
-
-  const handleSubscribe = (e: FormEvent) => {
-    e.preventDefault();
-    if (!email.trim()) return;
-    setSubscribed(true);
-    setEmail('');
-  };
-
-  return (
-    <footer className={styles.footer}>
-      <div className="container">
-        <h2 className={styles.footerHeadline}>Carry a Bouquet, Carry a Memory</h2>
-
-        <div className={styles.footerGrid}>
-          <div>
-            <Image
-              src={ASSETS.brand.logo.image}
-              alt={ASSETS.brand.logo.alt}
-              width={72}
-              height={72}
-            />
-          </div>
-
-          <div>
-            <h3 className={styles.footerColTitle}>RAWFLOWER</h3>
-            <ul className={styles.footerLinks}>
-              <li>
-                <Link href="/">Home</Link>
-              </li>
-              <li>
-                <Link href="/#about">About Us</Link>
-              </li>
-              <li>
-                <Link href="/shop">Shop</Link>
-              </li>
-              <li>
-                <Link href="/blog">Blog</Link>
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 className={styles.footerColTitle}>OUR SOCIAL MEDIA</h3>
-            <div className={styles.socialRow}>
-              <a
-                href="https://instagram.com/rawflower.id"
-                target="_blank"
-                rel="noreferrer"
-                className={styles.socialIcon}
-                aria-label="Instagram Raw Flower"
-              >
-                <Instagram size={15} />
-              </a>
-              <a
-                href="https://facebook.com"
-                target="_blank"
-                rel="noreferrer"
-                className={styles.socialIcon}
-                aria-label="Facebook Raw Flower"
-              >
-                <span style={{ fontSize: 13, fontWeight: 700 }}>f</span>
-              </a>
-            </div>
-          </div>
-
-          <div>
-            <h3 className={styles.footerColTitle}>LET&apos;S TALK SHOP</h3>
-            <p className={styles.newsletterCopy}>
-              Question? Comments? Email Us!
-            </p>
-            <form className={styles.newsletterForm} onSubmit={handleSubscribe}>
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="Email"
-                aria-label="Email newsletter"
-                className={styles.newsletterInput}
-              />
-              <button
-                type="submit"
-                className={styles.newsletterSubmit}
-                aria-label="Submit email"
-              >
-                <ArrowRight size={14} />
-              </button>
-            </form>
-            {subscribed && (
-              <p className={styles.newsletterMsg}>
-                Terima kasih! Pesan Anda telah kami catat.
-              </p>
-            )}
-          </div>
-        </div>
-      </div>
-
-      <div className={styles.footerBottomBar}>
-        <div className={`container ${styles.footerBottomInner}`}>
-          <div className={styles.legalLinks}>
-            <Link href="/shop">TERMS OF SERVICE</Link>
-            <Link href="/blog">PRIVACY POLICY</Link>
-          </div>
-          <Flower2 size={18} strokeWidth={1.6} />
-          <span aria-hidden="true" />
-        </div>
-      </div>
-    </footer>
   );
 }
 

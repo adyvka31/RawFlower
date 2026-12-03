@@ -22,6 +22,7 @@ import testimonialCard3 from '@/assets/images/landing/testimonial-card-3.webp';
 import testimonialFloralLeft from '@/assets/images/landing/testimonial-floral-left.webp';
 import testimonialFloralRight from '@/assets/images/landing/testimonial-floral-right.webp';
 import floralHeaderStrip from '@/assets/images/textures/floral-header-strip.webp';
+import kraftBg from '@/assets/images/textures/kraft-cardboard-bg.webp';
 import parchmentBg from '@/assets/images/textures/parchment-paper-bg.webp';
 import popularCardFrame from '@/assets/images/textures/popular-card-frame.webp';
 
@@ -117,6 +118,10 @@ export const ASSETS = {
     },
   },
   textures: {
+    kraftBg: {
+      image: kraftBg,
+      alt: 'Tekstur kertas kraft hangat dekoratif Raw Flower',
+    },
     parchmentBg: {
       image: parchmentBg,
       alt: 'Tekstur kertas editorial latar belakang Raw Flower',
