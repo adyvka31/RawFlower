@@ -150,7 +150,7 @@ export function LandingView({
             <h2 className={styles.aboutTitle}>
               Made a Beauty
               <br />
-              <span className={styles.aboutTitleFlowers}>Flowers</span>
+              <span className={styles.flowerBold}>Flowers</span>
             </h2>
             <p className={styles.aboutText}>
               <strong>Rawflower.id</strong> is more than just a flower shop, it’s
@@ -187,7 +187,7 @@ export function LandingView({
           <div className="container">
             <div className={styles.sectionTopBar}>
               <h2 className={styles.sectionTitleLeft}>
-                a <span style={{ fontStyle: 'italic' }}>Popular</span> selection
+                a <span className={styles.popularBold}>Popular</span> selection
               </h2>
               <Link href="/shop" className={styles.ctaBtn}>
                 <span>See All Product</span>

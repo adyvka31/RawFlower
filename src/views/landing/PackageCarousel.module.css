@@ -1,6 +1,6 @@
 .heading {
   font-family: var(--font-display);
-  font-size: clamp(2.15rem, 3.8vw, 3rem);
+  font-size: clamp(2.4rem, 4.2vw, 3.5rem);
   text-align: center;
   color: var(--color-text-heading);
   margin-bottom: var(--space-8);
@@ -10,7 +10,7 @@
 .exploreBold {
   font-style: italic;
   font-weight: 700;
-  -webkit-text-stroke: 0.65px currentColor;
+  -webkit-text-stroke: 0.4px currentColor;
 }
 
 .stage {
