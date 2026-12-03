@@ -1,49 +1,72 @@
 /* 1. Hero Section */
 .heroSection {
   position: relative;
+  height: calc(100svh - var(--header-total-height));
+  min-height: 480px;
   overflow: hidden;
-  padding-top: var(--space-10);
-  padding-bottom: var(--space-12);
+  padding-top: var(--space-4);
+  padding-bottom: var(--space-5);
+  display: flex;
+  flex-direction: column;
+}
+
+.heroContainer {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
 }
 
 .heroHeader {
   position: relative;
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 180px;
-  margin-bottom: var(--space-6);
+  min-height: clamp(128px, 23svh, 195px);
 }
 
 .heroFlowerLeft {
   position: absolute;
-  left: -4%;
-  top: -12px;
-  width: clamp(110px, 16vw, 210px);
+  left: 0;
+  top: 50px;
+  width: clamp(140px, 23vw, 340px);
   height: auto;
-  transform: rotate(52deg);
+  z-index: 1;
+  mix-blend-mode: multiply;
   pointer-events: none;
 }
 
 .heroFlowerRight {
   position: absolute;
-  right: -4%;
-  top: -20px;
-  width: clamp(115px, 17vw, 220px);
+  right: 0;
+  top: -40px;
+  width: clamp(140px, 23vw, 340px);
   height: auto;
-  transform: rotate(-55deg);
+  z-index: 1;
+  mix-blend-mode: multiply;
   pointer-events: none;
 }
 
 .heroTitle {
   position: relative;
-  z-index: 2;
-  font-family: var(--font-display);
-  font-size: clamp(2.25rem, 4.8vw, 4rem);
-  line-height: 1.05;
+  z-index: 3;
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: clamp(2rem, 4.3vw, 3.65rem);
+  line-height: 1.12;
   text-align: center;
   color: var(--color-text-heading);
-  max-width: 520px;
+}
+
+.heroTitleSecondLine {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 4.8vw, 4.1rem);
+  line-height: 1.04;
+  white-space: nowrap;
 }
 
 .heroTitleEm {
@@ -58,9 +81,11 @@
 
 .heroImageFrame {
   position: relative;
+  z-index: 2;
+  flex: 1;
+  min-height: 0;
   border-radius: var(--radius-xl);
   overflow: hidden;
-  aspect-ratio: 16 / 7.2;
   box-shadow: var(--shadow-md);
   background-color: var(--color-bg-secondary);
 }
@@ -695,6 +720,20 @@
 }
 
 @media (max-width: 600px) {
+  .heroFlowerLeft {
+    left: -14px;
+    top: 6px;
+    width: 108px;
+    opacity: 0.78;
+  }
+
+  .heroFlowerRight {
+    right: -14px;
+    top: 2px;
+    width: 108px;
+    opacity: 0.78;
+  }
+
   .categoryStrip,
   .formRowTwo {
     grid-template-columns: 1fr;

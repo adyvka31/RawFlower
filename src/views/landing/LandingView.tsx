@@ -107,27 +107,30 @@ export function LandingView({
       <main>
         {/* 1. Hero Section */}
         <section className={styles.heroSection}>
-          <div className="container">
+          <Image
+            src={ASSETS.landing.heroRedBouquet.image}
+            alt={ASSETS.landing.heroRedBouquet.alt}
+            className={styles.heroFlowerLeft}
+            priority
+          />
+          <Image
+            src={ASSETS.landing.heroWhiteBouquet.image}
+            alt={ASSETS.landing.heroWhiteBouquet.alt}
+            className={styles.heroFlowerRight}
+            priority
+          />
+
+          <div className={`container ${styles.heroContainer}`}>
             <div className={styles.heroHeader}>
-              <Image
-                src={ASSETS.landing.heroRedBouquet.image}
-                alt={ASSETS.landing.heroRedBouquet.alt}
-                className={styles.heroFlowerLeft}
-                priority
-              />
               <h1 className={styles.heroTitle}>
-                A <strong style={{ fontWeight: 700 }}>bloom</strong> for{' '}
-                <span className={styles.heroTitleEm}>precious</span>{' '}
-                <span className={`${styles.heroTitleEm} ${styles.heroTitleUnderline}`}>
-                  person.
+                A <strong style={{ fontWeight: 700 }}>bloom</strong> for
+                <span className={styles.heroTitleSecondLine}>
+                  <span className={styles.heroTitleEm}>precious</span>{' '}
+                  <span className={`${styles.heroTitleEm} ${styles.heroTitleUnderline}`}>
+                    person.
+                  </span>
                 </span>
               </h1>
-              <Image
-                src={ASSETS.landing.heroWhiteBouquet.image}
-                alt={ASSETS.landing.heroWhiteBouquet.alt}
-                className={styles.heroFlowerRight}
-                priority
-              />
             </div>
 
             <div className={styles.heroImageFrame}>
