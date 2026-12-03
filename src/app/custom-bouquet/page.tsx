@@ -1,11 +1,9 @@
-import { isFirebaseConfigured } from '@/config/firebase';
 import {
   buildBreadcrumbSchema,
   buildCustomBouquetServiceSchema,
   buildMetadata,
 } from '@/config/seo';
-import { CustomBouquetController } from '@/controllers';
-import { FALLBACK_CUSTOM_ITEMS } from '@/data/fallback';
+import { getStorefrontCustomBouquetItems } from '@/services/storefrontCache';
 import { JsonLd } from '@/views/components/JsonLd';
 import { CustomBouquetView } from '@/views/custom-bouquet/CustomBouquetView';
 
@@ -20,18 +18,7 @@ export const metadata = buildMetadata({
 });
 
 export default async function CustomBouquetPage() {
-  let items = FALLBACK_CUSTOM_ITEMS;
-
-  if (isFirebaseConfigured) {
-    try {
-      const res = await CustomBouquetController.listAllCustomItems();
-      if (res.success && res.data?.length) {
-        items = res.data;
-      }
-    } catch {
-      // Fallback to showcase builder materials
-    }
-  }
+  const items = await getStorefrontCustomBouquetItems();
 
   return (
     <>

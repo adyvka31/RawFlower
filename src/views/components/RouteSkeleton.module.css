@@ -1,0 +1,80 @@
+.page {
+  min-height: 75svh;
+  background-color: var(--color-bg-primary);
+  padding-block: var(--space-10);
+}
+
+.bar {
+  height: 18px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(
+    90deg,
+    rgba(223, 208, 181, 0.45) 0%,
+    rgba(234, 218, 192, 0.9) 50%,
+    rgba(223, 208, 181, 0.45) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.3s ease-in-out infinite;
+}
+
+.heroBlock {
+  height: clamp(220px, 34svh, 360px);
+  border-radius: var(--radius-lg);
+  margin-bottom: var(--space-8);
+}
+
+.headerRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+.titleBar {
+  width: min(280px, 60%);
+  height: 36px;
+}
+
+.chipBar {
+  width: 140px;
+  height: 34px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-6);
+}
+
+.card {
+  height: 300px;
+  border-radius: var(--radius-lg);
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@media (max-width: 960px) {
+  .grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar {
+    animation: none;
+  }
+}

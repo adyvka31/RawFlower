@@ -10,8 +10,6 @@ import {
   type ReactNode,
 } from 'react';
 import type { User as FirebaseUser } from 'firebase/auth';
-import { getFirebaseAnalytics } from '@/config/firebase';
-import { AuthController } from '@/controllers';
 import type { ActionResult, User } from '@/models';
 
 interface AuthContextValue {
@@ -30,29 +28,48 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
+const loadAuthController = () =>
+  import('@/controllers/Auth.controller').then((m) => m.AuthController);
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<FirebaseUser | null>(null);
   const [profile, setProfile] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    void getFirebaseAnalytics();
+    let active = true;
+    let unsubscribe: (() => void) | undefined;
 
-    const unsubscribe = AuthController.subscribeAuthState(async (firebaseUser) => {
-      setUser(firebaseUser);
-      if (firebaseUser) {
-        const res = await AuthController.getCurrentUserProfile(firebaseUser.uid);
-        setProfile(res.success ? (res.data ?? null) : null);
-      } else {
-        setProfile(null);
-      }
-      setLoading(false);
+    void loadAuthController().then((AuthController) => {
+      if (!active) return;
+      unsubscribe = AuthController.subscribeAuthState(async (firebaseUser) => {
+        if (!active) return;
+        setUser(firebaseUser);
+        if (firebaseUser) {
+          const res = await AuthController.getCurrentUserProfile(firebaseUser.uid);
+          if (active) {
+            setProfile(res.success ? (res.data ?? null) : null);
+          }
+        } else {
+          setProfile(null);
+        }
+        if (active) setLoading(false);
+      });
     });
 
-    return () => unsubscribe();
+    const analyticsTimer = window.setTimeout(() => {
+      void import('@/config/firebase').then((m) => m.getFirebaseAnalytics());
+    }, 1500);
+
+    return () => {
+      active = false;
+      window.clearTimeout(analyticsTimer);
+      unsubscribe?.();
+    };
   }, []);
 
   const signIn = useCallback(async (email: string, password: string) => {
+    const AuthController = await loadAuthController();
     const res = await AuthController.signIn(email, password);
     if (res.success && res.data) {
       setProfile(res.data);
@@ -62,6 +79,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signUp = useCallback(
     async (name: string, email: string, password: string) => {
+      const AuthController = await loadAuthController();
       const res = await AuthController.signUp(name, email, password);
       if (res.success && res.data) {
         setProfile(res.data);
@@ -72,6 +90,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const signOut = useCallback(async () => {
+    const AuthController = await loadAuthController();
     const res = await AuthController.signOut();
     if (res.success) {
       setUser(null);

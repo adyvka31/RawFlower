@@ -70,6 +70,7 @@ export function BlogListView({ blogs, sliders }: BlogListViewProps) {
                 <img
                   src={getOptimizedImageUrl(activeSlide.imageUrl, { width: 1400 })}
                   alt={activeSlide.title}
+                  decoding="async"
                   className={styles.sliderImg}
                 />
                 <div className={styles.sliderOverlay}>
@@ -149,6 +150,8 @@ export function BlogListView({ blogs, sliders }: BlogListViewProps) {
                   <img
                     src={getOptimizedImageUrl(article.imageUrl, { width: 900 })}
                     alt={article.title}
+                    loading="lazy"
+                    decoding="async"
                     className={styles.cardImg}
                   />
                 </div>
@@ -172,6 +175,8 @@ export function BlogListView({ blogs, sliders }: BlogListViewProps) {
                   <img
                     src={getOptimizedImageUrl(article.imageUrl, { width: 700 })}
                     alt={article.title}
+                    loading="lazy"
+                    decoding="async"
                     className={styles.cardImg}
                   />
                 </div>

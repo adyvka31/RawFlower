@@ -6,7 +6,7 @@ import type { CSSProperties } from 'react';
 import { ArrowRight, Heart } from 'lucide-react';
 import { ASSETS } from '@/config/assets';
 import { useWishlist } from '@/context/WishlistContext';
-import { LANDING_TESTIMONIALS } from '@/data/fallback';
+import { LANDING_TESTIMONIALS } from '@/data/testimonials';
 import { formatCurrency, formatDate } from '@/lib/format';
 import { getOptimizedImageUrl } from '@/lib/storage';
 import type { Blog, Category, Product } from '@/models';
@@ -158,12 +158,14 @@ export function LandingView({
             src={ASSETS.landing.heroRedBouquet.image}
             alt={ASSETS.landing.heroRedBouquet.alt}
             className={styles.heroFlowerLeft}
+            sizes="(max-width: 600px) 108px, 23vw"
             priority
           />
           <Image
             src={ASSETS.landing.heroWhiteBouquet.image}
             alt={ASSETS.landing.heroWhiteBouquet.alt}
             className={styles.heroFlowerRight}
+            sizes="(max-width: 600px) 108px, 23vw"
             priority
           />
 
@@ -185,6 +187,7 @@ export function LandingView({
                 src={ASSETS.landing.heroFloralArrangement.image}
                 alt={ASSETS.landing.heroFloralArrangement.alt}
                 className={styles.heroImage}
+                sizes="(max-width: 640px) 94vw, (max-width: 1200px) 92vw, 1152px"
                 placeholder="blur"
                 priority
               />
@@ -198,6 +201,7 @@ export function LandingView({
             src={ASSETS.textures.headerStrip.image}
             alt={ASSETS.textures.headerStrip.alt}
             className={styles.categoryStripBg}
+            sizes="100vw"
           />
           <Link href="/shop?category=cat-fresh-flower" className={styles.categoryStripItem}>
             Fresh Flower
@@ -220,6 +224,7 @@ export function LandingView({
               src={ASSETS.landing.aboutStudio.image}
               alt={ASSETS.landing.aboutStudio.alt}
               className={styles.aboutImage}
+              sizes="(max-width: 960px) 100vw, 50vw"
               placeholder="blur"
             />
           </div>
@@ -253,6 +258,7 @@ export function LandingView({
             src={ASSETS.textures.parchmentBg.image}
             alt={ASSETS.textures.parchmentBg.alt}
             className={styles.parchmentLayer}
+            sizes="100vw"
           />
           <div className={`container ${styles.packageInner}`}>
             <PackageCarousel />
@@ -281,6 +287,7 @@ export function LandingView({
                       src={ASSETS.textures.popularCardFrame.image}
                       alt={ASSETS.textures.popularCardFrame.alt}
                       className={styles.popularFrameBg}
+                      sizes="(max-width: 960px) 92vw, 360px"
                     />
                     <div className={styles.popularCardContent}>
                       <div className={styles.popularPhotoWrap}>
@@ -294,6 +301,8 @@ export function LandingView({
                               { width: 700 }
                             )}
                             alt={product.name}
+                            loading="lazy"
+                            decoding="async"
                             className={styles.popularPhoto}
                           />
                         </Link>
@@ -343,6 +352,7 @@ export function LandingView({
               src={ASSETS.textures.kraftBg.image}
               alt=""
               className={styles.blogBottomTexture}
+              sizes="100vw"
             />
           </div>
 
@@ -367,6 +377,8 @@ export function LandingView({
                 <img
                   src={getOptimizedImageUrl(featuredBlog.imageUrl, { width: 1200 })}
                   alt={featuredBlog.title}
+                  loading="lazy"
+                  decoding="async"
                   className={styles.blogPhoto}
                 />
                 <div className={styles.blogOverlay}>
@@ -402,6 +414,8 @@ export function LandingView({
                   <img
                     src={getOptimizedImageUrl(article.imageUrl, { width: 700 })}
                     alt={article.title}
+                    loading="lazy"
+                    decoding="async"
                     className={styles.blogPhoto}
                   />
                   <div className={styles.subBlogOverlay}>
@@ -428,16 +442,19 @@ export function LandingView({
             src={ASSETS.textures.parchmentBg.image}
             alt={ASSETS.textures.parchmentBg.alt}
             className={styles.parchmentLayer}
+            sizes="100vw"
           />
           <Image
             src={ASSETS.landing.testimonialFloralLeft.image}
             alt={ASSETS.landing.testimonialFloralLeft.alt}
             className={styles.floralCornerLeft}
+            sizes="(max-width: 600px) 110px, 20vw"
           />
           <Image
             src={ASSETS.landing.testimonialFloralRight.image}
             alt={ASSETS.landing.testimonialFloralRight.alt}
             className={styles.floralCornerRight}
+            sizes="(max-width: 600px) 110px, 20vw"
           />
 
           <div className="container" style={{ position: 'relative', zIndex: 2 }}>
@@ -475,6 +492,7 @@ export function LandingView({
                         src={bgCard.image}
                         alt={bgCard.alt}
                         className={styles.testimonialCardBg}
+                        sizes="(max-width: 960px) 92vw, 360px"
                       />
                       <div className={styles.testimonialCardBody}>
                         <p className={styles.testimonialQuote}>{item.quote}</p>

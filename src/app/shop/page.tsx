@@ -1,15 +1,6 @@
-import { isFirebaseConfigured } from '@/config/firebase';
+import { Suspense } from 'react';
 import { buildBreadcrumbSchema, buildMetadata } from '@/config/seo';
-import {
-  CategoryController,
-  ProductController,
-  SliderController,
-} from '@/controllers';
-import {
-  FALLBACK_CATEGORIES,
-  FALLBACK_PRODUCTS,
-  FALLBACK_SLIDERS,
-} from '@/data/fallback';
+import { getStorefrontShopData } from '@/services/storefrontCache';
 import { JsonLd } from '@/views/components/JsonLd';
 import { ShopView } from '@/views/shop/ShopView';
 
@@ -23,31 +14,8 @@ export const metadata = buildMetadata({
   keywords: ['katalog buket bunga', 'beli bunga online', 'hand bouquet'],
 });
 
-export default async function ShopPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ category?: string; search?: string; view?: string }>;
-}) {
-  const { category = '', search = '', view = '' } = await searchParams;
-
-  let products = FALLBACK_PRODUCTS;
-  let categories = FALLBACK_CATEGORIES;
-  let sliders = FALLBACK_SLIDERS;
-
-  if (isFirebaseConfigured) {
-    try {
-      const [prodRes, catRes, slideRes] = await Promise.all([
-        ProductController.listProducts(),
-        CategoryController.listCategories(),
-        SliderController.listActiveSliders(),
-      ]);
-      if (prodRes.success && prodRes.data?.length) products = prodRes.data;
-      if (catRes.success && catRes.data?.length) categories = catRes.data;
-      if (slideRes.success && slideRes.data?.length) sliders = slideRes.data;
-    } catch {
-      // Fallback to showcase catalog
-    }
-  }
+export default async function ShopPage() {
+  const { products, categories, sliders } = await getStorefrontShopData();
 
   return (
     <>
@@ -57,14 +25,13 @@ export default async function ShopPage({
           { name: 'Shop', path: '/shop' },
         ])}
       />
-      <ShopView
-        products={products}
-        categories={categories}
-        sliders={sliders}
-        initialCategory={category}
-        initialSearch={search}
-        initialView={view}
-      />
+      <Suspense fallback={null}>
+        <ShopView
+          products={products}
+          categories={categories}
+          sliders={sliders}
+        />
+      </Suspense>
     </>
   );
 }

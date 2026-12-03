@@ -9,10 +9,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import {
-  CartController,
-  type AddProductCartPayload,
-} from '@/controllers';
+import type { AddProductCartPayload } from '@/controllers/Cart.controller';
 import type { ActionResult, Cart, CartItem, DroppedCustomItem } from '@/models';
 import { useAuth } from './AuthContext';
 
@@ -36,6 +33,9 @@ interface CartContextValue {
 
 const CartContext = createContext<CartContextValue | undefined>(undefined);
 
+const loadCartController = () =>
+  import('@/controllers/Cart.controller').then((m) => m.CartController);
+
 export function CartProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   const [items, setItems] = useState<CartItem[]>([]);
@@ -50,7 +50,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }
 
     setLoading(true);
-    CartController.getCart(user.uid).then((res) => {
+    void loadCartController().then(async (CartController) => {
+      const res = await CartController.getCart(user.uid);
       if (!active) return;
       if (res.success && res.data) {
         setItems(res.data.items);
@@ -79,6 +80,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
           error: 'Silakan masuk terlebih dahulu untuk menambahkan ke keranjang.',
         };
       }
+      const CartController = await loadCartController();
       const res = await CartController.addProductToCart(uid, payload);
       if (res.success && res.data) {
         setItems(res.data.items);
@@ -101,6 +103,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
           error: 'Silakan masuk terlebih dahulu untuk menyimpan custom bouquet.',
         };
       }
+      const CartController = await loadCartController();
       const res = await CartController.addCustomBouquetToCart(
         uid,
         customItems,
@@ -121,6 +124,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       if (!uid) {
         return { success: false, error: 'Silakan masuk terlebih dahulu.' };
       }
+      const CartController = await loadCartController();
       const res = await CartController.updateItemQuantity(uid, itemId, qty);
       if (res.success && res.data) setItems(res.data.items);
       return res;
@@ -134,6 +138,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       if (!uid) {
         return { success: false, error: 'Silakan masuk terlebih dahulu.' };
       }
+      const CartController = await loadCartController();
       const res = await CartController.removeItem(uid, itemId);
       if (res.success && res.data) setItems(res.data.items);
       return res;
@@ -146,12 +151,16 @@ export function CartProvider({ children }: { children: ReactNode }) {
     if (!uid) {
       return { success: false, error: 'Silakan masuk terlebih dahulu.' };
     }
+    const CartController = await loadCartController();
     const res = await CartController.clearCart(uid);
     if (res.success) setItems([]);
     return res;
   }, [requireUserId]);
 
-  const total = useMemo(() => CartController.calculateCartTotal(items), [items]);
+  const total = useMemo(
+    () => items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0),
+    [items]
+  );
   const itemCount = useMemo(
     () => items.reduce((sum, item) => sum + item.quantity, 0),
     [items]

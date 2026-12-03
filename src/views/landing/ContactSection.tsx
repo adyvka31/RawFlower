@@ -2,7 +2,6 @@
 
 import Image from 'next/image';
 import { useState, type FormEvent } from 'react';
-import { addDoc, collection } from 'firebase/firestore';
 import {
   ArrowRight,
   Check,
@@ -13,7 +12,6 @@ import {
   User,
 } from 'lucide-react';
 import { ASSETS } from '@/config/assets';
-import { getFirebaseDb, isFirebaseConfigured } from '@/config/firebase';
 import { isNonEmpty, isValidEmail } from '@/lib/validators';
 import styles from './ContactSection.module.css';
 
@@ -58,7 +56,11 @@ export function ContactSection() {
 
     setSending(true);
     try {
+      const { isFirebaseConfigured, getFirebaseDb } = await import(
+        '@/config/firebase'
+      );
       if (isFirebaseConfigured) {
+        const { addDoc, collection } = await import('firebase/firestore');
         const db = getFirebaseDb();
         await addDoc(collection(db, 'inquiries'), {
           topic,
@@ -84,6 +86,7 @@ export function ContactSection() {
             src={ASSETS.landing.contactAtelier.image}
             alt={ASSETS.landing.contactAtelier.alt}
             className={styles.photo}
+            sizes="(max-width: 960px) 100vw, 42vw"
             placeholder="blur"
           />
           <div className={styles.mediaOverlay}>

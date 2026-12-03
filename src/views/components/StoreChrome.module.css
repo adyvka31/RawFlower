@@ -16,9 +16,7 @@
   position: sticky;
   top: 0;
   z-index: var(--z-navbar);
-  background-color: rgba(253, 246, 233, 0.92);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background-color: rgba(253, 246, 233, 0.98);
   border-bottom: 1px solid rgba(220, 203, 178, 0.55);
   box-shadow: 0 2px 14px rgba(78, 42, 30, 0.04);
 }

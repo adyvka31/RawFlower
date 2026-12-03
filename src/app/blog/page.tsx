@@ -1,7 +1,5 @@
-import { isFirebaseConfigured } from '@/config/firebase';
 import { buildBreadcrumbSchema, buildMetadata } from '@/config/seo';
-import { BlogController, SliderController } from '@/controllers';
-import { FALLBACK_BLOGS, FALLBACK_SLIDERS } from '@/data/fallback';
+import { getStorefrontBlogListData } from '@/services/storefrontCache';
 import { BlogListView } from '@/views/blog/BlogListView';
 import { JsonLd } from '@/views/components/JsonLd';
 
@@ -16,21 +14,7 @@ export const metadata = buildMetadata({
 });
 
 export default async function BlogPage() {
-  let blogs = FALLBACK_BLOGS;
-  let sliders = FALLBACK_SLIDERS;
-
-  if (isFirebaseConfigured) {
-    try {
-      const [blogRes, slideRes] = await Promise.all([
-        BlogController.listBlogs(true),
-        SliderController.listActiveSliders(),
-      ]);
-      if (blogRes.success && blogRes.data?.length) blogs = blogRes.data;
-      if (slideRes.success && slideRes.data?.length) sliders = slideRes.data;
-    } catch {
-      // Fallback safely
-    }
-  }
+  const { blogs, sliders } = await getStorefrontBlogListData();
 
   return (
     <>

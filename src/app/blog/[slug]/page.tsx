@@ -1,38 +1,14 @@
 import type { Metadata } from 'next';
-import { isFirebaseConfigured } from '@/config/firebase';
 import {
   buildArticleSchema,
   buildBreadcrumbSchema,
   buildMetadata,
 } from '@/config/seo';
-import { BlogController } from '@/controllers';
-import { FALLBACK_BLOGS } from '@/data/fallback';
+import { getStorefrontBlogDetail } from '@/services/storefrontCache';
 import { BlogDetailView } from '@/views/blog/BlogDetailView';
 import { JsonLd } from '@/views/components/JsonLd';
 
 export const revalidate = 60;
-
-async function resolveBlog(slug: string) {
-  if (isFirebaseConfigured) {
-    try {
-      const res = await BlogController.getBlogDetail(slug);
-      if (res.success && res.data) {
-        return res.data;
-      }
-    } catch {
-      // Fallback
-    }
-  }
-
-  const article =
-    FALLBACK_BLOGS.find((b) => b.slug === slug || b.id === slug) ??
-    FALLBACK_BLOGS[0];
-  const relatedArticles = FALLBACK_BLOGS.filter(
-    (b) => b.id !== article.id
-  ).slice(0, 3);
-
-  return { article, relatedArticles };
-}
 
 export async function generateMetadata({
   params,
@@ -40,7 +16,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const { article } = await resolveBlog(slug);
+  const { article } = await getStorefrontBlogDetail(slug);
 
   return buildMetadata({
     title: article.title,
@@ -62,7 +38,7 @@ export default async function BlogDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const { article, relatedArticles } = await resolveBlog(slug);
+  const { article, relatedArticles } = await getStorefrontBlogDetail(slug);
 
   return (
     <>

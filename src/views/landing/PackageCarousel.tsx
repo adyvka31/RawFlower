@@ -149,6 +149,7 @@ export function PackageCarousel() {
                       src={pkg.image}
                       alt={pkg.alt}
                       className={styles.photo}
+                      sizes="(max-width: 720px) 72vw, 456px"
                       placeholder="blur"
                     />
                     <div className={styles.photoVignette} />

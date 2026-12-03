@@ -37,6 +37,7 @@ export function BlogDetailView({
         <img
           src={getOptimizedImageUrl(article.imageUrl, { width: 1200 })}
           alt={article.title}
+          decoding="async"
           className={styles.articleHero}
         />
 
@@ -60,6 +61,8 @@ export function BlogDetailView({
                     <img
                       src={getOptimizedImageUrl(related.imageUrl, { width: 700 })}
                       alt={related.title}
+                      loading="lazy"
+                      decoding="async"
                       className={styles.cardImg}
                     />
                   </div>

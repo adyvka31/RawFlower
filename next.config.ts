@@ -31,6 +31,9 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   compress: true,
   assetPrefix: process.env.NEXT_PUBLIC_ASSET_PREFIX || undefined,
+  experimental: {
+    optimizePackageImports: ['lucide-react', 'firebase/firestore', 'firebase/auth'],
+  },
   images: {
     formats: ['image/avif', 'image/webp'],
     deviceSizes: [640, 750, 828, 1080, 1200, 1920],

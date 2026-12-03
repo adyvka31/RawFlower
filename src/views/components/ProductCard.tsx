@@ -47,7 +47,13 @@ export function ProductCard({ product }: ProductCardProps) {
   return (
     <article className={styles.card}>
       <Link href={`/shop/${product.id}`} className={styles.imageLink}>
-        <img src={imgSrc} alt={product.name} className={styles.image} />
+        <img
+          src={imgSrc}
+          alt={product.name}
+          loading="lazy"
+          decoding="async"
+          className={styles.image}
+        />
       </Link>
 
       <div className={styles.body}>

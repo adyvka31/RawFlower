@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Plus, Search } from 'lucide-react';
 import { useWishlist } from '@/context/WishlistContext';
@@ -27,15 +28,28 @@ export function ShopView({
   initialSearch = '',
   initialView = '',
 }: ShopViewProps) {
+  const searchParams = useSearchParams();
+  const queryCategory = searchParams.get('category') ?? initialCategory;
+  const querySearch = searchParams.get('search') ?? initialSearch;
+  const queryView = searchParams.get('view') ?? initialView;
+
   const { wishlistIds } = useWishlist();
   const [slideIdx, setSlideIdx] = useState(0);
-  const [search, setSearch] = useState(initialSearch);
-  const [selectedCategory, setSelectedCategory] = useState(initialCategory);
-  const [wishlistOnly, setWishlistOnly] = useState(initialView === 'wishlist');
+  const [search, setSearch] = useState(querySearch);
+  const [selectedCategory, setSelectedCategory] = useState(queryCategory);
+  const [wishlistOnly, setWishlistOnly] = useState(queryView === 'wishlist');
 
   useEffect(() => {
-    setWishlistOnly(initialView === 'wishlist');
-  }, [initialView]);
+    setSelectedCategory(queryCategory);
+  }, [queryCategory]);
+
+  useEffect(() => {
+    setSearch(querySearch);
+  }, [querySearch]);
+
+  useEffect(() => {
+    setWishlistOnly(queryView === 'wishlist');
+  }, [queryView]);
 
   useEffect(() => {
     if (sliders.length <= 1) return;
@@ -96,6 +110,7 @@ export function ShopView({
                 <img
                   src={getOptimizedImageUrl(activeSlide.imageUrl, { width: 1400 })}
                   alt={activeSlide.title}
+                  decoding="async"
                   className={styles.sliderImage}
                 />
                 <div className={styles.sliderOverlay}>

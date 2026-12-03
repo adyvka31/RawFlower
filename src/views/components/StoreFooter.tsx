@@ -3,7 +3,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
-import { addDoc, collection } from 'firebase/firestore';
 import {
   ArrowRight,
   ArrowUp,
@@ -15,7 +14,6 @@ import {
   MapPin,
 } from 'lucide-react';
 import { ASSETS } from '@/config/assets';
-import { getFirebaseDb, isFirebaseConfigured } from '@/config/firebase';
 import { isValidEmail } from '@/lib/validators';
 import styles from './StoreFooter.module.css';
 
@@ -45,7 +43,11 @@ export function StoreFooter() {
 
     setSubmitting(true);
     try {
+      const { isFirebaseConfigured, getFirebaseDb } = await import(
+        '@/config/firebase'
+      );
       if (isFirebaseConfigured) {
+        const { addDoc, collection } = await import('firebase/firestore');
         const db = getFirebaseDb();
         await addDoc(collection(db, 'newsletter_subscribers'), {
           email: email.trim().toLowerCase(),
