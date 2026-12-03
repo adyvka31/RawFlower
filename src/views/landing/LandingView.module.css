@@ -98,21 +98,35 @@
 
 /* 2. Category Strip */
 .categoryStrip {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   background-color: var(--color-bg-secondary);
   border-top: 1px solid var(--color-border-dark);
   border-bottom: 1px solid var(--color-border-dark);
+  overflow: hidden;
+}
+
+.categoryStripBg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.32;
+  pointer-events: none;
 }
 
 .categoryStripItem {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: var(--space-4) var(--space-3);
+  padding: var(--space-5) var(--space-3);
   font-family: var(--font-display);
   font-style: italic;
-  font-size: var(--text-lg);
+  font-size: var(--text-xl);
   color: var(--color-text-heading);
   border-right: 1px solid var(--color-border-dark);
   transition: background-color var(--transition-fast);
@@ -123,7 +137,7 @@
 }
 
 .categoryStripItem:hover {
-  background-color: var(--color-bg-sand);
+  background-color: rgba(223, 208, 181, 0.55);
 }
 
 /* 3. About Section */
@@ -131,13 +145,15 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   align-items: stretch;
+  min-height: clamp(680px, 86svh, 820px);
   background-color: var(--color-bg-primary);
 }
 
 .aboutImageWrap {
   position: relative;
-  min-height: 440px;
+  min-height: clamp(680px, 86svh, 820px);
   background-color: var(--color-bg-dark);
+  border-right: 1px solid var(--color-border-dark);
 }
 
 .aboutImage {
@@ -152,23 +168,29 @@
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: var(--space-12) var(--space-10);
+  padding: var(--space-16) var(--space-12) calc(var(--space-16) + 56px);
 }
 
 .aboutTitle {
   font-family: var(--font-display);
-  font-size: clamp(2.1rem, 3.6vw, 3rem);
-  line-height: 1.08;
+  font-size: clamp(2.4rem, 4.2vw, 3.5rem);
+  line-height: 1.06;
   color: var(--color-text-heading);
-  margin-bottom: var(--space-5);
+  margin-bottom: var(--space-6);
+}
+
+.aboutTitleFlowers {
+  font-style: italic;
+  font-weight: 700;
+  -webkit-text-stroke: 0.65px currentColor;
 }
 
 .aboutText {
-  max-width: 440px;
+  max-width: 460px;
   font-size: var(--text-sm);
-  line-height: 1.7;
+  line-height: 1.75;
   color: var(--color-text-secondary);
-  margin-bottom: var(--space-6);
+  margin-bottom: var(--space-4);
 }
 
 .ctaBtn {
@@ -177,10 +199,11 @@
   gap: var(--space-2);
   background-color: var(--color-accent-primary);
   color: var(--color-text-inverse);
-  padding: 0.7rem 1.5rem;
+  padding: 0.75rem 1.6rem;
   border-radius: var(--radius-sm);
   font-size: var(--text-xs);
   font-weight: 600;
+  margin-top: var(--space-3);
   transition: background-color var(--transition-fast);
 }
 
@@ -188,12 +211,29 @@
   background-color: var(--color-accent-hover);
 }
 
-/* 4. Explore Our Package */
+/* 4. Explore Our Package (Smooth organic flowing wave top & bottom) */
 .packageSection {
   position: relative;
-  padding-block: var(--space-16);
+  z-index: 3;
+  margin-top: -58px;
+  padding-top: calc(var(--space-16) + 68px);
+  padding-bottom: calc(var(--space-16) + 68px);
   background-color: var(--color-bg-secondary);
   overflow: hidden;
+  -webkit-mask-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 64' preserveAspectRatio='none'%3E%3Cpath fill='%23000' d='M0,34 C120,4 240,4 360,32 C480,60 600,60 720,30 C840,0 960,4 1080,32 C1200,60 1320,56 1440,26 L1440,64 L0,64 Z'/%3E%3C/svg%3E"),
+    linear-gradient(#000, #000),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 64' preserveAspectRatio='none'%3E%3Cpath fill='%23000' d='M0,0 L1440,0 L1440,34 C1320,60 1200,60 1080,32 C960,4 840,4 720,34 C600,64 480,60 360,32 C240,4 120,8 0,38 Z'/%3E%3C/svg%3E");
+  -webkit-mask-position: top center, center, bottom center;
+  -webkit-mask-size: 100% 64px, 100% calc(100% - 124px), 100% 64px;
+  -webkit-mask-repeat: no-repeat, no-repeat, no-repeat;
+  mask-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 64' preserveAspectRatio='none'%3E%3Cpath fill='%23000' d='M0,34 C120,4 240,4 360,32 C480,60 600,60 720,30 C840,0 960,4 1080,32 C1200,60 1320,56 1440,26 L1440,64 L0,64 Z'/%3E%3C/svg%3E"),
+    linear-gradient(#000, #000),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 64' preserveAspectRatio='none'%3E%3Cpath fill='%23000' d='M0,0 L1440,0 L1440,34 C1320,60 1200,60 1080,32 C960,4 840,4 720,34 C600,64 480,60 360,32 C240,4 120,8 0,38 Z'/%3E%3C/svg%3E");
+  mask-position: top center, center, bottom center;
+  mask-size: 100% 64px, 100% calc(100% - 124px), 100% 64px;
+  mask-repeat: no-repeat, no-repeat, no-repeat;
 }
 
 .parchmentLayer {
@@ -217,66 +257,6 @@
   text-align: center;
   color: var(--color-text-heading);
   margin-bottom: var(--space-10);
-}
-
-.packageCarousel {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  gap: var(--space-4);
-}
-
-.carouselArrow {
-  width: 36px;
-  height: 36px;
-  border-radius: var(--radius-full);
-  background-color: rgba(253, 246, 233, 0.85);
-  border: 1px solid var(--color-border-strong);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--color-text-primary);
-}
-
-.packageCards {
-  display: grid;
-  grid-template-columns: 0.82fr 1.25fr 0.82fr;
-  align-items: center;
-  gap: var(--space-6);
-}
-
-.packageCard {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-}
-
-.packagePhotoWrap {
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  border-radius: var(--radius-md);
-  overflow: hidden;
-  box-shadow: var(--shadow-md);
-  background-color: var(--color-bg-surface);
-}
-
-.packagePhoto {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.packageLabel {
-  margin-top: var(--space-3);
-  background-color: var(--color-bg-primary);
-  padding: 0.45rem 1.35rem;
-  border-radius: var(--radius-sm);
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: var(--text-lg);
-  color: var(--color-text-heading);
-  box-shadow: var(--shadow-sm);
 }
 
 /* 5. Popular Selection */

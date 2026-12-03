@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
-import { ArrowRight, ChevronLeft, ChevronRight, Heart } from 'lucide-react';
+import { ArrowRight, Heart } from 'lucide-react';
 import { addDoc, collection } from 'firebase/firestore';
 import { ASSETS } from '@/config/assets';
 import { getFirebaseDb, isFirebaseConfigured } from '@/config/firebase';
@@ -13,6 +13,7 @@ import { formatCurrency, formatDate } from '@/lib/format';
 import { getOptimizedImageUrl } from '@/lib/storage';
 import type { Blog, Category, Product } from '@/models';
 import { StorefrontShell } from '@/views/components/StoreShell';
+import { PackageCarousel } from './PackageCarousel';
 import styles from './LandingView.module.css';
 
 interface LandingViewProps {
@@ -21,37 +22,12 @@ interface LandingViewProps {
   blogs: Blog[];
 }
 
-const PACKAGES = [
-  {
-    id: 'spring-1',
-    title: 'Spring Flowers',
-    image: ASSETS.landing.packageSpring.image,
-    alt: ASSETS.landing.packageSpring.alt,
-    href: '/shop?category=cat-fresh-flower',
-  },
-  {
-    id: 'graduation',
-    title: 'Graduation',
-    image: ASSETS.landing.packageGraduation.image,
-    alt: ASSETS.landing.packageGraduation.alt,
-    href: '/shop?category=cat-snack-bouquet',
-  },
-  {
-    id: 'spring-2',
-    title: 'Spring Flowers',
-    image: ASSETS.landing.packageSpring.image,
-    alt: ASSETS.landing.packageSpring.alt,
-    href: '/shop?category=cat-letterbox',
-  },
-];
-
 export function LandingView({
   categories,
   popularProducts,
   blogs,
 }: LandingViewProps) {
   const { isWishlisted, toggleWishlist } = useWishlist();
-  const [pkgIndex, setPkgIndex] = useState(1);
 
   const [contactForm, setContactForm] = useState({
     firstName: '',
@@ -64,12 +40,6 @@ export function LandingView({
   const [sentMessage, setSentMessage] = useState('');
 
   const categoryNameById = new Map(categories.map((c) => [c.id, c.name]));
-
-  const rotatedPackages = [
-    PACKAGES[(pkgIndex + 2) % PACKAGES.length],
-    PACKAGES[pkgIndex % PACKAGES.length],
-    PACKAGES[(pkgIndex + 1) % PACKAGES.length],
-  ];
 
   const featuredBlog = blogs[0];
   const secondaryBlogs = blogs.slice(1, 4);
@@ -147,6 +117,11 @@ export function LandingView({
 
         {/* 2. Quick Category Navigation Bar */}
         <section className={styles.categoryStrip} aria-label="Product Categories">
+          <Image
+            src={ASSETS.textures.headerStrip.image}
+            alt={ASSETS.textures.headerStrip.alt}
+            className={styles.categoryStripBg}
+          />
           <Link href="/shop?category=cat-fresh-flower" className={styles.categoryStripItem}>
             Fresh Flower
           </Link>
@@ -175,13 +150,18 @@ export function LandingView({
             <h2 className={styles.aboutTitle}>
               Made a Beauty
               <br />
-              <span style={{ fontStyle: 'italic' }}>Flowers</span>
+              <span className={styles.aboutTitleFlowers}>Flowers</span>
             </h2>
             <p className={styles.aboutText}>
-              Raw Flower menghadirkan rangkaian bunga segar dan artifisial yang
-              dirangkai dengan penuh ketelitian di setiap helainya. Mulai dari
-              hadiah harian hingga perayaan paling bermakna, kami percaya setiap
-              buket membawa cerita yang abadi.
+              <strong>Rawflower.id</strong> is more than just a flower shop, it’s
+              a place where emotion meets artistry. Every bouquet is handcrafted
+              with care, combining natural beauty with a modern aesthetic to
+              create meaningful floral experiences.
+            </p>
+            <p className={styles.aboutText}>
+              Rooted in local creativity, Raw Flower aims to make beautiful blooms
+              accessible for everyone, from close friends to distant hearts. We
+              believe flowers hold stories, and we’re here to help you tell yours.
             </p>
             <a href="#contact" className={styles.ctaBtn}>
               <span>Contact Us</span>
@@ -198,47 +178,7 @@ export function LandingView({
             className={styles.parchmentLayer}
           />
           <div className={`container ${styles.packageInner}`}>
-            <h2 className={styles.sectionCenterHeading}>
-              <span style={{ fontStyle: 'italic' }}>Explore</span> Our Package
-            </h2>
-
-            <div className={styles.packageCarousel}>
-              <button
-                type="button"
-                className={styles.carouselArrow}
-                aria-label="Previous package"
-                onClick={() =>
-                  setPkgIndex((prev) => (prev === 0 ? PACKAGES.length - 1 : prev - 1))
-                }
-              >
-                <ChevronLeft size={18} />
-              </button>
-
-              <div className={styles.packageCards}>
-                {rotatedPackages.map((pkg) => (
-                  <Link key={pkg.id} href={pkg.href} className={styles.packageCard}>
-                    <div className={styles.packagePhotoWrap}>
-                      <Image
-                        src={pkg.image}
-                        alt={pkg.alt}
-                        className={styles.packagePhoto}
-                        placeholder="blur"
-                      />
-                    </div>
-                    <span className={styles.packageLabel}>{pkg.title}</span>
-                  </Link>
-                ))}
-              </div>
-
-              <button
-                type="button"
-                className={styles.carouselArrow}
-                aria-label="Next package"
-                onClick={() => setPkgIndex((prev) => (prev + 1) % PACKAGES.length)}
-              >
-                <ChevronRight size={18} />
-              </button>
-            </div>
+            <PackageCarousel />
           </div>
         </section>
 

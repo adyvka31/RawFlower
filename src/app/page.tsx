@@ -15,7 +15,7 @@ import { LandingView } from '@/views/landing/LandingView';
 export const revalidate = 60;
 
 export const metadata = buildMetadata({
-  title: 'Raw Flower — Florist Company Profile & Artisan Bouquet Store',
+  title: 'Raw Flower - Florist Company Profile & Artisan Bouquet Store',
   description:
     'Temukan rangkaian buket bunga artisan, layanan custom bouquet interaktif, paket wisuda & perayaan, serta inspirasi floral modern dari Raw Flower.',
   path: '/',

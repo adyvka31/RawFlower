@@ -160,8 +160,8 @@ export function StoreNavbar() {
           <Image
             src={ASSETS.brand.logo.image}
             alt={ASSETS.brand.logo.alt}
-            width={56}
-            height={56}
+            width={60}
+            height={60}
             className={styles.logoImage}
             priority
           />
