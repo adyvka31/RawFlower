@@ -197,11 +197,16 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   border-radius: var(--radius-full);
+  overflow: visible;
   color: var(--color-text-primary);
   transition: background-color var(--transition-fast);
+}
+
+.iconBtn::before {
+  display: none;
 }
 
 .iconBtn:hover {
@@ -210,16 +215,18 @@
 
 .badgeCount {
   position: absolute;
-  top: 1px;
-  right: 1px;
-  min-width: 16px;
-  height: 16px;
+  top: -2px;
+  right: -2px;
+  min-width: 18px;
+  height: 18px;
   padding: 0 4px;
   border-radius: var(--radius-full);
+  border: 1.5px solid #fdf6e9;
   background-color: var(--color-accent-primary);
   color: var(--color-text-inverse);
   font-size: 10px;
   font-weight: 700;
+  line-height: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;

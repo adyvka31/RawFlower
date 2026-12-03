@@ -45,8 +45,10 @@ export const CartController = {
         (item) =>
           item.kind === 'product' &&
           item.productId === payload.productId &&
-          item.selectedColorId === payload.selectedColorId &&
-          (item.selectedAdditionalIds ?? []).slice().sort().join(',') === additionalKey
+          (item.selectedColorId ?? '') === (payload.selectedColorId ?? '') &&
+          (item.selectedColorName ?? '') === (payload.selectedColorName ?? '') &&
+          (item.selectedAdditionalIds ?? []).slice().sort().join(',') ===
+            additionalKey
       );
 
       const nextItems = [...cart.items];
@@ -57,19 +59,24 @@ export const CartController = {
           quantity: current.quantity + quantity,
         };
       } else {
-        nextItems.push({
+        const newItem: CartItem = {
           id: `${payload.productId}-${Date.now()}`,
           kind: 'product',
           productId: payload.productId,
           name: payload.name,
-          imageUrl: payload.imageUrl,
           unitPrice: payload.unitPrice,
           quantity,
-          selectedColorId: payload.selectedColorId,
-          selectedColorName: payload.selectedColorName,
           selectedAdditionalIds: payload.selectedAdditionalIds ?? [],
           selectedAdditionalNames: payload.selectedAdditionalNames ?? [],
-        });
+          ...(payload.imageUrl ? { imageUrl: payload.imageUrl } : {}),
+          ...(payload.selectedColorId
+            ? { selectedColorId: payload.selectedColorId }
+            : {}),
+          ...(payload.selectedColorName
+            ? { selectedColorName: payload.selectedColorName }
+            : {}),
+        };
+        nextItems.push(newItem);
       }
 
       const saved = await CartModel.save(userId, nextItems);

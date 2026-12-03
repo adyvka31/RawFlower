@@ -33,8 +33,14 @@ export default async function ProductDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const { product, categoryName, colors, additionals } =
-    await getStorefrontProductDetail(id);
+  const {
+    product,
+    categoryName,
+    colors,
+    additionals,
+    relatedProducts,
+    categoryNameById,
+  } = await getStorefrontProductDetail(id);
 
   return (
     <>
@@ -60,6 +66,8 @@ export default async function ProductDetailPage({
         categoryName={categoryName}
         colors={colors}
         additionals={additionals}
+        relatedProducts={relatedProducts}
+        categoryNameById={categoryNameById}
       />
     </>
   );

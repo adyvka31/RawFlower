@@ -36,6 +36,34 @@ export interface Cart {
   updatedAt: string;
 }
 
+function omitUndefinedFields(item: CartItem): CartItem {
+  const sanitized: CartItem = {
+    id: item.id,
+    kind: item.kind,
+    name: item.name,
+    unitPrice: item.unitPrice,
+    quantity: item.quantity,
+  };
+  if (item.productId !== undefined) sanitized.productId = item.productId;
+  if (item.imageUrl !== undefined) sanitized.imageUrl = item.imageUrl;
+  if (item.selectedColorId !== undefined) {
+    sanitized.selectedColorId = item.selectedColorId;
+  }
+  if (item.selectedColorName !== undefined) {
+    sanitized.selectedColorName = item.selectedColorName;
+  }
+  if (item.selectedAdditionalIds !== undefined) {
+    sanitized.selectedAdditionalIds = item.selectedAdditionalIds;
+  }
+  if (item.selectedAdditionalNames !== undefined) {
+    sanitized.selectedAdditionalNames = item.selectedAdditionalNames;
+  }
+  if (item.customItems !== undefined) {
+    sanitized.customItems = item.customItems;
+  }
+  return sanitized;
+}
+
 export const CartModel = {
   async getByUserId(userId: string): Promise<Cart> {
     const db = getFirebaseDb();
@@ -52,9 +80,10 @@ export const CartModel = {
 
   async save(userId: string, items: CartItem[]): Promise<Cart> {
     const db = getFirebaseDb();
+    const sanitizedItems = items.map(omitUndefinedFields);
     const cart: Cart = {
       userId,
-      items,
+      items: sanitizedItems,
       updatedAt: new Date().toISOString(),
     };
     await setDoc(doc(db, COLLECTIONS.CARTS, userId), cart);

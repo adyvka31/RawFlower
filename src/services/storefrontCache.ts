@@ -166,6 +166,19 @@ export const getStorefrontProductDetail = cache(async (id: string) => {
     fetchCustomItemsCached(),
   ]);
 
+  const categoryNameById = Object.fromEntries(
+    categories.map((cat) => [cat.id, cat.name])
+  );
+
+  const pickRelatedProducts = (current: Product): Product[] => {
+    const others = products.filter((p) => p.id !== current.id);
+    const sameCategory = others.filter((p) => p.categoryId === current.categoryId);
+    const otherCategories = others.filter(
+      (p) => p.categoryId !== current.categoryId
+    );
+    return [...sameCategory, ...otherCategories].slice(0, 3);
+  };
+
   let product = products.find((p) => p.id === id || p.slug === id);
 
   if (!product && isFirebaseConfigured) {
@@ -173,24 +186,24 @@ export const getStorefrontProductDetail = cache(async (id: string) => {
       success: false,
     });
     if (directRes.success && directRes.data) {
-      const cat = categories.find(
-        (c) => c.id === directRes.data!.product.categoryId
-      );
+      const resolvedProduct = directRes.data.product;
       return {
-        product: directRes.data.product,
-        categoryName: cat?.name ?? 'Fresh Flower',
+        product: resolvedProduct,
+        categoryName:
+          categoryNameById[resolvedProduct.categoryId] ?? 'Fresh Flower',
         colors: directRes.data.availableColors.length
           ? directRes.data.availableColors
           : FALLBACK_COLORS,
         additionals: directRes.data.additionalOptions.length
           ? directRes.data.additionalOptions
           : FALLBACK_CUSTOM_ITEMS.filter((i) => i.type === 'additional'),
+        relatedProducts: pickRelatedProducts(resolvedProduct),
+        categoryNameById,
       };
     }
   }
 
   product = product ?? FALLBACK_PRODUCTS[0];
-  const cat = categories.find((c) => c.id === product.categoryId);
 
   const matchedColors = colors.filter((c) =>
     product.availableColorIds.includes(c.id)
@@ -202,13 +215,15 @@ export const getStorefrontProductDetail = cache(async (id: string) => {
 
   return {
     product,
-    categoryName: cat?.name ?? 'Fresh Flower',
+    categoryName: categoryNameById[product.categoryId] ?? 'Fresh Flower',
     colors: matchedColors.length ? matchedColors : FALLBACK_COLORS,
     additionals: matchedAdditionals.length
       ? matchedAdditionals
       : allAdditionals.length
         ? allAdditionals
         : FALLBACK_CUSTOM_ITEMS.filter((i) => i.type === 'additional'),
+    relatedProducts: pickRelatedProducts(product),
+    categoryNameById,
   };
 });
 
