@@ -9,7 +9,7 @@ export function AdminBlogsView() {
   const [blogs, setBlogs] = useState<Blog[]>([]);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [title, setTitle] = useState('');
-  const [author, setAuthor] = useState('Raw Flower Atelier');
+  const [author, setAuthor] = useState('RawFlower Atelier');
   const [excerpt, setExcerpt] = useState('');
   const [content, setContent] = useState('');
   const [tagsRaw, setTagsRaw] = useState('Popular, Fresh Flower');
@@ -29,7 +29,7 @@ export function AdminBlogsView() {
   const reset = () => {
     setEditingId(null);
     setTitle('');
-    setAuthor('Raw Flower Atelier');
+    setAuthor('RawFlower Atelier');
     setExcerpt('');
     setContent('');
     setTagsRaw('Popular, Fresh Flower');

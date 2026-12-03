@@ -12,7 +12,7 @@ export const revalidate = 60;
 export const metadata = buildMetadata({
   title: 'Custom Bouquet Studio Interaktif',
   description:
-    'Rancang buket bunga sesuai selera Anda di studio interaktif Raw Flower: pilih kertas pembungkus, bunga segar, pita, dan aksesori tambahan.',
+    'Rancang buket bunga sesuai selera Anda di studio interaktif RawFlower: pilih kertas pembungkus, bunga segar, pita, dan aksesori tambahan.',
   path: '/custom-bouquet',
   keywords: ['custom bouquet', 'rangkai bunga sendiri', 'desain buket online'],
 });

@@ -39,7 +39,7 @@ const PACKAGES = [
     title: 'Romantic Roses',
     subtitle: 'Velvet Roses & Dried Accents',
     image: bouquetRose,
-    alt: 'Buket mawar merah romantis paket spesial Raw Flower',
+    alt: 'Buket mawar merah romantis paket spesial RawFlower',
     href: '/shop?category=cat-dummy-flower',
   },
   {

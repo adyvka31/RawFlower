@@ -7,7 +7,7 @@ export const revalidate = 60;
 export const metadata = buildMetadata({
   title: 'RawFlower - Flower Bouqet',
   description:
-    'Temukan rangkaian buket bunga artisan, layanan custom bouquet interaktif, paket wisuda & perayaan, serta inspirasi floral modern dari Raw Flower.',
+    'Temukan rangkaian buket bunga artisan, layanan custom bouquet interaktif, paket wisuda & perayaan, serta inspirasi floral modern dari RawFlower.',
   path: '/',
 });
 

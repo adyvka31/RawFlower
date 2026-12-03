@@ -52,7 +52,7 @@ export function BlogListView({ blogs, sliders }: BlogListViewProps) {
       <main className={`container ${styles.pageWrap}`}>
         {/* Hero Slider */}
         {activeSlide && (
-          <div>
+          <ScrollReveal staggerIndex={0}>
             <div className={styles.sliderRow}>
               <button
                 type="button"
@@ -105,11 +105,12 @@ export function BlogListView({ blogs, sliders }: BlogListViewProps) {
                 />
               ))}
             </div>
-          </div>
+          </ScrollReveal>
         )}
 
         {/* Filter Chips & Search */}
-        <div className={styles.filterRow}>
+        <ScrollReveal staggerIndex={1}>
+          <div className={styles.filterRow}>
           <div className={styles.chipGroup}>
             {BLOG_FILTERS.map((tag) => (
               <button
@@ -136,13 +137,14 @@ export function BlogListView({ blogs, sliders }: BlogListViewProps) {
               className={styles.searchInput}
             />
           </div>
-        </div>
+          </div>
+        </ScrollReveal>
 
         {/* 2 Large Featured */}
         {featuredTwo.length > 0 && (
           <section className={styles.topGrid}>
             {featuredTwo.map((article, idx) => (
-              <ScrollReveal key={article.id} staggerIndex={idx % 2}>
+              <ScrollReveal key={`${activeTag}-${article.id}`} staggerIndex={idx % 2}>
                 <Link
                   href={`/blog/${article.slug}`}
                   className={styles.featuredCard}
@@ -168,7 +170,7 @@ export function BlogListView({ blogs, sliders }: BlogListViewProps) {
         {restArticles.length > 0 && (
           <section className={styles.regularGrid}>
             {restArticles.map((article, idx) => (
-              <ScrollReveal key={article.id} staggerIndex={idx % 3}>
+              <ScrollReveal key={`${activeTag}-${article.id}`} staggerIndex={idx % 3}>
                 <Link
                   href={`/blog/${article.slug}`}
                   className={styles.regularCard}

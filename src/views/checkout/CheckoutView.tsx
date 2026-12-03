@@ -15,7 +15,7 @@ import styles from './CheckoutView.module.css';
 
 const COURIER_OPTIONS: ShippingOption[] = [
   {
-    courier: 'Raw Flower Express',
+    courier: 'RawFlower Express',
     service: 'Same-Day Hand Delivery',
     cost: 10000,
     estimatedDays: 'Hari ini (2-4 jam)',
@@ -43,7 +43,7 @@ export function CheckoutView() {
 
   const [editingAddress, setEditingAddress] = useState(false);
   const [address, setAddress] = useState<ShippingAddress>({
-    recipientName: profile?.name || user?.displayName || 'Pelanggan Raw Flower',
+    recipientName: profile?.name || user?.displayName || 'Pelanggan RawFlower',
     phone: profile?.phone || '+62 812-3456-7890',
     street: profile?.address || 'Jl. Kemang Raya No. 12, Jakarta Selatan',
     city: 'Jakarta Selatan',
@@ -219,7 +219,7 @@ export function CheckoutView() {
             <h2 className={styles.cardSectionTitle}>Produk Dipesan</h2>
             <img
               src={items[0]?.imageUrl || '/logo.webp'}
-              alt={items[0]?.name || 'Produk Raw Flower'}
+              alt={items[0]?.name || 'Produk RawFlower'}
               className={styles.mainProductImg}
             />
           </div>

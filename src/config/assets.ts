@@ -40,115 +40,115 @@ export const ASSETS = {
   brand: {
     logo: {
       image: rawFlowerLogo,
-      alt: 'Logo Raw Flower Atelier Florist',
+      alt: 'Logo RawFlower Atelier Florist',
     },
   },
   landing: {
     heroRedBouquet: {
       image: heroRedBouquet,
-      alt: 'Buket mawar merah segar koleksi Raw Flower',
+      alt: 'Buket mawar merah segar koleksi RawFlower',
     },
     heroWhiteBouquet: {
       image: heroWhiteBouquet,
-      alt: 'Buket bunga putih elegan koleksi Raw Flower',
+      alt: 'Buket bunga putih elegan koleksi RawFlower',
     },
     heroFloralArrangement: {
       image: heroFloralArrangement,
-      alt: 'Rangkaian bunga artisan khas Raw Flower',
+      alt: 'Rangkaian bunga artisan khas RawFlower',
     },
     heroPetals: [
       {
         image: heroPetal1,
-        alt: 'Aksen kelopak bunga dekoratif Raw Flower',
+        alt: 'Aksen kelopak bunga dekoratif RawFlower',
       },
       {
         image: heroPetal2,
-        alt: 'Aksen daun dan kelopak dekoratif Raw Flower',
+        alt: 'Aksen daun dan kelopak dekoratif RawFlower',
       },
       {
         image: heroPetal3,
-        alt: 'Aksen bunga musiman Raw Flower',
+        alt: 'Aksen bunga musiman RawFlower',
       },
       {
         image: heroPetal4,
-        alt: 'Aksen rangkaian kelopak pastel Raw Flower',
+        alt: 'Aksen rangkaian kelopak pastel RawFlower',
       },
       {
         image: heroPetal5,
-        alt: 'Aksen kelopak bunga artistik Raw Flower',
+        alt: 'Aksen kelopak bunga artistik RawFlower',
       },
     ],
     aboutStudio: {
       image: aboutStudio,
-      alt: 'Studio florist dan perangkai bunga Raw Flower',
+      alt: 'Studio florist dan perangkai bunga RawFlower',
     },
     packageSpring: {
       image: packageSpring,
-      alt: 'Paket buket bunga Spring Collection Raw Flower',
+      alt: 'Paket buket bunga Spring Collection RawFlower',
     },
     packageGraduation: {
       image: packageGraduation,
-      alt: 'Paket buket bunga wisuda Graduation Collection Raw Flower',
+      alt: 'Paket buket bunga wisuda Graduation Collection RawFlower',
     },
     testimonialFloralLeft: {
       image: testimonialFloralLeft,
-      alt: 'Ornamen bunga kiri ulasan pelanggan Raw Flower',
+      alt: 'Ornamen bunga kiri ulasan pelanggan RawFlower',
     },
     testimonialFloralRight: {
       image: testimonialFloralRight,
-      alt: 'Ornamen bunga kanan ulasan pelanggan Raw Flower',
+      alt: 'Ornamen bunga kanan ulasan pelanggan RawFlower',
     },
     testimonialCards: [
       {
         image: testimonialCard1,
-        alt: 'Kartu testimoni pelanggan Raw Flower 1',
+        alt: 'Kartu testimoni pelanggan RawFlower 1',
       },
       {
         image: testimonialCard2,
-        alt: 'Kartu testimoni pelanggan Raw Flower 2',
+        alt: 'Kartu testimoni pelanggan RawFlower 2',
       },
       {
         image: testimonialCard3,
-        alt: 'Kartu testimoni pelanggan Raw Flower 3',
+        alt: 'Kartu testimoni pelanggan RawFlower 3',
       },
     ],
     contactAtelier: {
       image: contactAtelier,
-      alt: 'Hubungi Raw Flower Atelier untuk pemesanan buket bunga',
+      alt: 'Hubungi RawFlower Atelier untuk pemesanan buket bunga',
     },
   },
   textures: {
     kraftBg: {
       image: kraftBg,
-      alt: 'Tekstur kertas kraft hangat dekoratif Raw Flower',
+      alt: 'Tekstur kertas kraft hangat dekoratif RawFlower',
     },
     parchmentBg: {
       image: parchmentBg,
-      alt: 'Tekstur kertas editorial latar belakang Raw Flower',
+      alt: 'Tekstur kertas editorial latar belakang RawFlower',
     },
     headerStrip: {
       image: floralHeaderStrip,
-      alt: 'Tekstur banner navigasi Raw Flower',
+      alt: 'Tekstur banner navigasi RawFlower',
     },
     popularCardFrame: {
       image: popularCardFrame,
-      alt: 'Bingkai kartu produk populer Raw Flower',
+      alt: 'Bingkai kartu produk populer RawFlower',
     },
   },
   auth: {
     signInShowcase: {
       image: signInShowcase,
-      alt: 'Buket bunga Raw Flower halaman masuk akun',
+      alt: 'Buket bunga RawFlower halaman masuk akun',
     },
     signUpShowcase: {
       image: signUpShowcase,
-      alt: 'Buket bunga Raw Flower halaman pendaftaran akun',
+      alt: 'Buket bunga RawFlower halaman pendaftaran akun',
     },
   },
   builder: {
     wrappingBase: {
       image: wrappingBase,
-      alt: 'Kanvas kertas pembungkus dasar Custom Bouquet Raw Flower',
+      alt: 'Kanvas kertas pembungkus dasar Custom Bouquet RawFlower',
     },
   },
 } as const;

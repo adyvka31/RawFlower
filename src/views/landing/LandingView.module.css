@@ -37,7 +37,7 @@
   min-height: 480px;
   overflow: hidden;
   padding-top: var(--space-4);
-  padding-bottom: var(--space-5);
+  padding-bottom: clamp(24px, 3.2svh, 36px);
   display: flex;
   flex-direction: column;
 }
@@ -140,6 +140,93 @@
 
 .heroImageFrame:hover .heroImage {
   transform: scale(1.02);
+}
+
+/* Bottom Planted Botanical Border in Hero */
+@keyframes sproutRise {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.heroBottomGarden {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 185px;
+  z-index: 3;
+  pointer-events: none;
+  animation: sproutRise 900ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
+}
+
+.heroBottomSproutLeft {
+  position: absolute;
+  left: -8px;
+  bottom: -4px;
+  width: clamp(135px, 15.5vw, 224px);
+  height: auto;
+  transform-origin: bottom left;
+}
+
+.heroBottomSproutRight {
+  position: absolute;
+  right: -8px;
+  bottom: -4px;
+  width: clamp(135px, 15.5vw, 224px);
+  height: auto;
+  transform: scaleX(-1);
+  transform-origin: center bottom;
+}
+
+.heroBottomBloomLeftPrimary {
+  position: absolute;
+  left: clamp(58px, 7.6vw, 128px);
+  bottom: -14px;
+  width: clamp(52px, 5.8vw, 86px);
+  height: auto;
+  transform: rotate(-10deg);
+}
+
+.heroBottomBloomLeftSecondary {
+  position: absolute;
+  left: clamp(104px, 12vw, 194px);
+  bottom: -16px;
+  width: clamp(44px, 4.8vw, 72px);
+  height: auto;
+  transform: rotate(12deg);
+}
+
+.heroBottomBloomRightPrimary {
+  position: absolute;
+  right: clamp(58px, 7.6vw, 128px);
+  bottom: -14px;
+  width: clamp(52px, 5.8vw, 86px);
+  height: auto;
+  transform: rotate(10deg);
+}
+
+.heroBottomBloomRightSecondary {
+  position: absolute;
+  right: clamp(104px, 12vw, 194px);
+  bottom: -16px;
+  width: clamp(44px, 4.8vw, 72px);
+  height: auto;
+  transform: rotate(-12deg);
+}
+
+.heroBottomStemsSvg {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 96px;
 }
 
 /* 2. Category Strip */
@@ -954,6 +1041,32 @@
     aspect-ratio: 4 / 3;
   }
 
+  .heroBottomGarden {
+    height: 110px;
+  }
+
+  .heroBottomSproutLeft,
+  .heroBottomSproutRight {
+    width: 78px;
+    bottom: -8px;
+  }
+
+  .heroBottomBloomLeftPrimary,
+  .heroBottomBloomRightPrimary {
+    width: 44px;
+    bottom: -10px;
+  }
+
+  .heroBottomBloomLeftSecondary,
+  .heroBottomBloomRightSecondary {
+    width: 36px;
+    bottom: -12px;
+  }
+
+  .heroBottomStemsSvg {
+    height: 54px;
+  }
+
   .categoryStrip {
     grid-template-columns: 1fr;
   }
@@ -988,7 +1101,8 @@
   .heroHeader,
   .heroImageFrame,
   .heroFlowerLeft,
-  .heroFlowerRight {
+  .heroFlowerRight,
+  .heroBottomGarden {
     animation: none;
   }
 

@@ -65,9 +65,16 @@ export function ScrollReveal({
     }
 
     const rect = el.getBoundingClientRect();
+    let raf1 = 0;
+    let raf2 = 0;
     if (rect.top < window.innerHeight * 0.96) {
-      reveal();
-      return;
+      raf1 = window.requestAnimationFrame(() => {
+        raf2 = window.requestAnimationFrame(reveal);
+      });
+      return () => {
+        window.cancelAnimationFrame(raf1);
+        window.cancelAnimationFrame(raf2);
+      };
     }
 
     listeners.set(el, reveal);

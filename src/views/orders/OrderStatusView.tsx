@@ -117,7 +117,7 @@ export function OrderStatusView({ orderId }: { orderId: string }) {
               <div>
                 <h3 className={styles.middleHeading}>Shipping Address</h3>
                 <p className={styles.addressLines}>
-                  {order?.address.recipientName ?? 'Customer Raw Flower'}
+                  {order?.address.recipientName ?? 'Customer RawFlower'}
                   <br />
                   {order?.address.street ?? 'Jl. Kemang Raya No. 12'}
                   <br />

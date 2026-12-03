@@ -232,7 +232,7 @@ export function ProductDetailView({
                 {additionals.map((a) => a.name).join(', ') || 'Ribbon, Thanks card'}
               </p>
               <p>
-                <strong>Notes :</strong> Dirangkai segar sesuai pesanan harian Raw Flower
+                <strong>Notes :</strong> Dirangkai segar sesuai pesanan harian RawFlower
               </p>
             </div>
           </div>

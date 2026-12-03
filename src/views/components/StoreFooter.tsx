@@ -98,7 +98,7 @@ export function StoreFooter() {
       <div className={`container ${styles.footerInner}`}>
         {/* Top Poetic Editorial Header */}
         <div className={styles.headlineWrap}>
-          <p className={styles.eyebrow}>Raw Flower Atelier · Est. Jakarta</p>
+          <p className={styles.eyebrow}>RawFlower Atelier · Est. Jakarta</p>
           <h2 className={styles.headline}>
             Carry a <span className={styles.headlineItalic}>Bouquet</span>, Carry a{' '}
             <span className={styles.headlineItalic}>Memory</span>
@@ -122,7 +122,7 @@ export function StoreFooter() {
                 height={60}
               />
               <div>
-                <p className={styles.brandName}>Raw Flower</p>
+                <p className={styles.brandName}>RawFlower</p>
                 <p className={styles.brandSub}>Artisan Florist & Custom Studio</p>
               </div>
             </div>
@@ -163,7 +163,7 @@ export function StoreFooter() {
                 target="_blank"
                 rel="noreferrer"
                 className={styles.socialBtn}
-                aria-label="Instagram Raw Flower"
+                aria-label="Instagram RawFlower"
                 title="Instagram @rawflower.id"
               >
                 <Instagram size={16} />
@@ -173,15 +173,15 @@ export function StoreFooter() {
                 target="_blank"
                 rel="noreferrer"
                 className={styles.socialBtn}
-                aria-label="Facebook Raw Flower"
-                title="Facebook Raw Flower"
+                aria-label="Facebook RawFlower"
+                title="Facebook RawFlower"
               >
                 <span style={{ fontSize: 14, fontWeight: 700 }}>f</span>
               </a>
               <a
                 href="mailto:hello@rawflower.id"
                 className={styles.socialBtn}
-                aria-label="Email Raw Flower"
+                aria-label="Email RawFlower"
                 title="hello@rawflower.id"
               >
                 <Mail size={16} />
@@ -260,7 +260,7 @@ export function StoreFooter() {
       <div className={styles.bottomBar}>
         <div className={`container ${styles.bottomInner}`}>
           <span className={styles.copyright}>
-            © {new Date().getFullYear()} Raw Flower Atelier
+            © {new Date().getFullYear()} RawFlower Atelier
           </span>
 
           <div className={styles.legalLinks}>

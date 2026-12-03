@@ -85,7 +85,7 @@ export function AdminDashboardOverview() {
         <div>
           <h1 className={styles.pageTitle}>Admin Dashboard</h1>
           <p className={styles.pageSubtitle}>
-            Ringkasan katalog, konten blog, custom product, dan pesanan Raw Flower
+            Ringkasan katalog, konten blog, custom product, dan pesanan RawFlower
           </p>
         </div>
         <Link href="/admin/products" className={styles.primaryBtn}>

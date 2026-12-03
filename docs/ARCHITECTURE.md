@@ -1,4 +1,4 @@
-# Raw Flower — Architecture & Project Setup
+# RawFlower — Architecture & Project Setup
 
 ## 1. Overview & Tech Stack
 - **Framework**: Next.js (App Router, TypeScript)

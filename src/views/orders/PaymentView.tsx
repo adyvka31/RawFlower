@@ -70,7 +70,7 @@ export function PaymentView({ orderId }: { orderId: string }) {
                 </p>
                 <p style={{ marginTop: 8, fontSize: '0.8rem', color: '#755b4d' }}>
                   No. Virtual Account / Rekening: <strong>8801 2345 6789 012</strong>{' '}
-                  a.n. Raw Flower Atelier
+                  a.n. RawFlower Atelier
                 </p>
               </div>
 

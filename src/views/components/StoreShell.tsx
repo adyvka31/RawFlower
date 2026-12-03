@@ -164,12 +164,12 @@ export function StoreNavbar() {
           )}
         </div>
 
-        {/* Center: Circular Raw Flower Emblem */}
+        {/* Center: Circular RawFlower Emblem */}
         <Link
           href="/"
           onClick={handleHomeClick}
           className={styles.logoLink}
-          aria-label="Raw Flower Home"
+          aria-label="RawFlower Home"
         >
           <Image
             src={ASSETS.brand.logo.image}

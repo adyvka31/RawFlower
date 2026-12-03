@@ -102,7 +102,7 @@ export function ContactSection() {
                   className={styles.atelierPaperBg}
                 />
                 <div className={styles.atelierCardBody}>
-                  <p className={styles.atelierTitle}>Raw Flower Atelier</p>
+                  <p className={styles.atelierTitle}>RawFlower Atelier</p>
                   <div className={styles.atelierMetaList}>
                     <span className={styles.atelierMetaItem}>
                       <MapPin size={14} className={styles.atelierIcon} />
@@ -145,7 +145,7 @@ export function ContactSection() {
               </span>
               <h3 className={styles.successTitle}>Pesan Anda Telah Diterima</h3>
               <p className={styles.successCopy}>
-                Terima kasih telah menghubungi Raw Flower untuk topik{' '}
+                Terima kasih telah menghubungi RawFlower untuk topik{' '}
                 <strong>{topic}</strong>. Tim florist kami akan merespons ke email
                 atau WhatsApp Anda dalam waktu maksimal 1×24 jam.
               </p>

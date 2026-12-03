@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
 
 export const SITE_CONFIG = {
-  name: 'Raw Flower',
-  legalName: 'Raw Flower Atelier',
+  name: 'RawFlower',
+  legalName: 'RawFlower Atelier',
   tagline: 'Handcrafted Floral Bouquets & Custom Bouquet Studio',
   description:
-    'Raw Flower menghadirkan buket bunga artisan, rangkaian custom bouquet interaktif, paket bunga wisuda & perayaan, serta inspirasi floral modern dengan pengiriman cepat.',
+    'RawFlower menghadirkan buket bunga artisan, rangkaian custom bouquet interaktif, paket bunga wisuda & perayaan, serta inspirasi floral modern dengan pengiriman cepat.',
   url: process.env.NEXT_PUBLIC_SITE_URL ?? 'https://rawflower.id',
   locale: 'id_ID',
   language: 'id',
@@ -25,7 +25,7 @@ export const SITE_CONFIG = {
     'https://www.tiktok.com/@rawflower.id',
   ],
   keywords: [
-    'Raw Flower',
+    'RawFlower',
     'toko bunga online',
     'buket bunga artisan',
     'custom bouquet',

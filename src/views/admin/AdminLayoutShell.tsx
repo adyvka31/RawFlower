@@ -60,7 +60,7 @@ export function AdminLayoutShell({ children }: { children: ReactNode }) {
             style={{ background: '#fdf6e9', borderRadius: '50%', padding: 2 }}
           />
           <div>
-            <p className={styles.brandTitle}>Raw Flower</p>
+            <p className={styles.brandTitle}>RawFlower</p>
             <p className={styles.brandSub}>Admin Portal</p>
           </div>
         </Link>

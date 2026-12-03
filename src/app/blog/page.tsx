@@ -8,7 +8,7 @@ export const revalidate = 60;
 export const metadata = buildMetadata({
   title: 'Blog & Jurnal Floral',
   description:
-    'Artikel seputar perawatan bunga segar, makna warna bunga, tips memilih buket hadiah, dan cerita studio Raw Flower.',
+    'Artikel seputar perawatan bunga segar, makna warna bunga, tips memilih buket hadiah, dan cerita studio RawFlower.',
   path: '/blog',
   keywords: ['blog bunga', 'perawatan buket bunga', 'makna bunga'],
 });

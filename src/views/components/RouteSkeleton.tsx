@@ -4,7 +4,7 @@ export function RouteSkeleton({ variant = 'grid' }: { variant?: 'grid' | 'studio
   const message =
     variant === 'studio'
       ? 'Menyiapkan Custom Bouquet Studio...'
-      : 'Memuat koleksi Raw Flower...';
+      : 'Memuat koleksi RawFlower...';
 
   return (
     <main className={styles.page} aria-busy="true" aria-live="polite">
@@ -13,7 +13,7 @@ export function RouteSkeleton({ variant = 'grid' }: { variant?: 'grid' | 'studio
       </div>
 
       <div className={styles.statusCard}>
-        <p className={styles.statusTitle}>Raw Flower</p>
+        <p className={styles.statusTitle}>RawFlower</p>
         <div className={styles.statusBar} aria-hidden="true">
           <div className={styles.statusBarInner} />
         </div>

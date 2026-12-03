@@ -41,7 +41,7 @@ export function SignInView() {
     <main className={styles.authScreen}>
       <section className={styles.formColumn}>
         <div className={styles.formInner}>
-          <Link href="/" className={styles.logoWrap} aria-label="Raw Flower Home">
+          <Link href="/" className={styles.logoWrap} aria-label="RawFlower Home">
             <Image
               src={ASSETS.brand.logo.image}
               alt={ASSETS.brand.logo.alt}
@@ -144,7 +144,7 @@ export function SignUpView() {
     <main className={styles.authScreen}>
       <section className={styles.formColumn}>
         <div className={styles.formInner}>
-          <Link href="/" className={styles.logoWrap} aria-label="Raw Flower Home">
+          <Link href="/" className={styles.logoWrap} aria-label="RawFlower Home">
             <Image
               src={ASSETS.brand.logo.image}
               alt={ASSETS.brand.logo.alt}

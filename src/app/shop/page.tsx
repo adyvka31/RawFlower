@@ -9,7 +9,7 @@ export const revalidate = 60;
 export const metadata = buildMetadata({
   title: 'Shop Buket Bunga & Kado Floral',
   description:
-    'Jelajahi katalog buket bunga segar, paket hadiah spesial, pilihan warna wrapping paper, dan tambahan personalisasi dari Raw Flower.',
+    'Jelajahi katalog buket bunga segar, paket hadiah spesial, pilihan warna wrapping paper, dan tambahan personalisasi dari RawFlower.',
   path: '/shop',
   keywords: ['katalog buket bunga', 'beli bunga online', 'hand bouquet'],
 });
