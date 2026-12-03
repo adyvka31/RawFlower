@@ -13,12 +13,12 @@ export default function manifest(): MetadataRoute.Manifest {
     lang: 'id',
     icons: [
       {
-        src: '/images/brand/raw-flower-icon-192.png',
+        src: '/icon-192.png',
         sizes: '192x192',
         type: 'image/png',
       },
       {
-        src: '/images/brand/raw-flower-icon-512.png',
+        src: '/icon-512.png',
         sizes: '512x512',
         type: 'image/png',
       },

@@ -30,6 +30,7 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   compress: true,
+  assetPrefix: process.env.NEXT_PUBLIC_ASSET_PREFIX || undefined,
   images: {
     formats: ['image/avif', 'image/webp'],
     deviceSizes: [640, 750, 828, 1080, 1200, 1920],
@@ -54,16 +55,7 @@ const nextConfig: NextConfig = {
         headers: securityHeaders,
       },
       {
-        source: '/images/:path*',
-        headers: [
-          {
-            key: 'Cache-Control',
-            value: 'public, max-age=31536000, immutable',
-          },
-        ],
-      },
-      {
-        source: '/fonts/:path*',
+        source: '/:file(og-image\\.webp|logo\\.webp|icon-192\\.png|icon-512\\.png)',
         headers: [
           {
             key: 'Cache-Control',

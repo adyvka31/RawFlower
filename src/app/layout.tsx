@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import localFont from 'next/font/local';
 import type { ReactNode } from 'react';
 import {
   SITE_CONFIG,
@@ -11,6 +12,23 @@ import { AuthProvider } from '@/context/AuthContext';
 import { CartProvider } from '@/context/CartContext';
 import { JsonLd } from '@/views/components/JsonLd';
 import '@/styles/globals.css';
+
+const veryVogue = localFont({
+  src: [
+    {
+      path: '../assets/fonts/very-vogue-display.otf',
+      weight: '400',
+      style: 'normal',
+    },
+    {
+      path: '../assets/fonts/very-vogue-display-italic.otf',
+      weight: '400',
+      style: 'italic',
+    },
+  ],
+  variable: '--font-very-vogue',
+  display: 'swap',
+});
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -30,28 +48,17 @@ export const metadata: Metadata = {
   }),
   icons: {
     icon: [
-      { url: '/images/brand/raw-flower-icon-192.png', sizes: '192x192', type: 'image/png' },
-      { url: '/images/brand/raw-flower-icon-512.png', sizes: '512x512', type: 'image/png' },
+      { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { url: '/icon-512.png', sizes: '512x512', type: 'image/png' },
     ],
-    apple: [
-      { url: '/images/brand/raw-flower-icon-192.png', sizes: '192x192', type: 'image/png' },
-    ],
+    apple: [{ url: '/icon-192.png', sizes: '192x192', type: 'image/png' }],
   },
   manifest: '/manifest.webmanifest',
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang={SITE_CONFIG.language}>
-      <head>
-        <link
-          rel="preload"
-          href="/fonts/very-vogue-display.otf"
-          as="font"
-          type="font/otf"
-          crossOrigin="anonymous"
-        />
-      </head>
+    <html lang={SITE_CONFIG.language} className={veryVogue.variable}>
       <body>
         <JsonLd
           data={[

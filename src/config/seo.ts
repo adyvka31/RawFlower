@@ -9,8 +9,8 @@ export const SITE_CONFIG = {
   url: process.env.NEXT_PUBLIC_SITE_URL ?? 'https://rawflower.id',
   locale: 'id_ID',
   language: 'id',
-  defaultOgImage: '/images/brand/raw-flower-og-banner.webp',
-  logo: '/images/brand/raw-flower-logo.webp',
+  defaultOgImage: '/og-image.webp',
+  logo: '/logo.webp',
   email: 'hello@rawflower.id',
   phone: '+62-812-0000-0000',
   address: {

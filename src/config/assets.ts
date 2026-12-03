@@ -1,178 +1,149 @@
-export interface StaticImageAsset {
-  readonly src: string;
-  readonly width: number;
-  readonly height: number;
+import type { StaticImageData } from 'next/image';
+
+import signInShowcase from '@/assets/images/auth/signin-floral-showcase.webp';
+import signUpShowcase from '@/assets/images/auth/signup-floral-showcase.webp';
+import rawFlowerLogo from '@/assets/images/brand/raw-flower-logo.webp';
+import wrappingBase from '@/assets/images/builder/bouquet-wrapping-base.webp';
+import aboutStudio from '@/assets/images/landing/about-raw-flower-studio.webp';
+import contactAtelier from '@/assets/images/landing/contact-raw-flower-atelier.webp';
+import heroFloralArrangement from '@/assets/images/landing/hero-floral-arrangement.webp';
+import heroPetal1 from '@/assets/images/landing/hero-petal-1.webp';
+import heroPetal2 from '@/assets/images/landing/hero-petal-2.webp';
+import heroPetal3 from '@/assets/images/landing/hero-petal-3.webp';
+import heroPetal4 from '@/assets/images/landing/hero-petal-4.webp';
+import heroPetal5 from '@/assets/images/landing/hero-petal-5.webp';
+import heroRedBouquet from '@/assets/images/landing/hero-red-bouquet.webp';
+import heroWhiteBouquet from '@/assets/images/landing/hero-white-bouquet.webp';
+import packageGraduation from '@/assets/images/landing/package-graduation-bouquet.webp';
+import packageSpring from '@/assets/images/landing/package-spring-bouquet.webp';
+import testimonialCard1 from '@/assets/images/landing/testimonial-card-1.webp';
+import testimonialCard2 from '@/assets/images/landing/testimonial-card-2.webp';
+import testimonialCard3 from '@/assets/images/landing/testimonial-card-3.webp';
+import testimonialFloralLeft from '@/assets/images/landing/testimonial-floral-left.webp';
+import testimonialFloralRight from '@/assets/images/landing/testimonial-floral-right.webp';
+import floralHeaderStrip from '@/assets/images/textures/floral-header-strip.webp';
+import parchmentBg from '@/assets/images/textures/parchment-paper-bg.webp';
+import popularCardFrame from '@/assets/images/textures/popular-card-frame.webp';
+
+export interface BundledImageAsset {
+  readonly image: StaticImageData;
   readonly alt: string;
 }
 
 /**
- * Curated public static assets with exact dimensions (zero CLS) and SEO alt text.
- * Dynamic catalog, blog, slider, and custom-item images live in `storage-seed/`
- * and are served from Firebase Storage in production.
+ * Bundled static UI assets imported directly via ES modules (`src/assets/images/`).
+ * Next.js automatically hashes, optimizes (AVIF/WebP), preserves dimensions (zero CLS),
+ * and generates blur placeholders for `<Image placeholder="blur" />`.
  */
 export const ASSETS = {
   brand: {
     logo: {
-      src: '/images/brand/raw-flower-logo.webp',
-      width: 512,
-      height: 512,
+      image: rawFlowerLogo,
       alt: 'Logo Raw Flower Atelier Florist',
-    },
-    ogBanner: {
-      src: '/images/brand/raw-flower-og-banner.webp',
-      width: 1200,
-      height: 630,
-      alt: 'Raw Flower — Handcrafted Floral Bouquets & Custom Bouquet Studio',
     },
   },
   landing: {
     heroRedBouquet: {
-      src: '/images/landing/hero-red-bouquet.webp',
-      width: 293,
-      height: 900,
+      image: heroRedBouquet,
       alt: 'Buket mawar merah segar koleksi Raw Flower',
     },
     heroWhiteBouquet: {
-      src: '/images/landing/hero-white-bouquet.webp',
-      width: 376,
-      height: 900,
+      image: heroWhiteBouquet,
       alt: 'Buket bunga putih elegan koleksi Raw Flower',
     },
     heroFloralArrangement: {
-      src: '/images/landing/hero-floral-arrangement.webp',
-      width: 736,
-      height: 732,
+      image: heroFloralArrangement,
       alt: 'Rangkaian bunga artisan khas Raw Flower',
     },
     heroPetals: [
       {
-        src: '/images/landing/hero-petal-1.webp',
-        width: 500,
-        height: 402,
+        image: heroPetal1,
         alt: 'Aksen kelopak bunga dekoratif Raw Flower',
       },
       {
-        src: '/images/landing/hero-petal-2.webp',
-        width: 289,
-        height: 380,
+        image: heroPetal2,
         alt: 'Aksen daun dan kelopak dekoratif Raw Flower',
       },
       {
-        src: '/images/landing/hero-petal-3.webp',
-        width: 371,
-        height: 460,
+        image: heroPetal3,
         alt: 'Aksen bunga musiman Raw Flower',
       },
       {
-        src: '/images/landing/hero-petal-4.webp',
-        width: 478,
-        height: 417,
+        image: heroPetal4,
         alt: 'Aksen rangkaian kelopak pastel Raw Flower',
       },
       {
-        src: '/images/landing/hero-petal-5.webp',
-        width: 452,
-        height: 429,
+        image: heroPetal5,
         alt: 'Aksen kelopak bunga artistik Raw Flower',
       },
     ],
     aboutStudio: {
-      src: '/images/landing/about-raw-flower-studio.webp',
-      width: 1200,
-      height: 800,
+      image: aboutStudio,
       alt: 'Studio florist dan perangkai bunga Raw Flower',
     },
     packageSpring: {
-      src: '/images/landing/package-spring-bouquet.webp',
-      width: 666,
-      height: 1000,
+      image: packageSpring,
       alt: 'Paket buket bunga Spring Collection Raw Flower',
     },
     packageGraduation: {
-      src: '/images/landing/package-graduation-bouquet.webp',
-      width: 1000,
-      height: 750,
+      image: packageGraduation,
       alt: 'Paket buket bunga wisuda Graduation Collection Raw Flower',
     },
     testimonialFloralLeft: {
-      src: '/images/landing/testimonial-floral-left.webp',
-      width: 411,
-      height: 475,
+      image: testimonialFloralLeft,
       alt: 'Ornamen bunga kiri ulasan pelanggan Raw Flower',
     },
     testimonialFloralRight: {
-      src: '/images/landing/testimonial-floral-right.webp',
-      width: 411,
-      height: 475,
+      image: testimonialFloralRight,
       alt: 'Ornamen bunga kanan ulasan pelanggan Raw Flower',
     },
     testimonialCards: [
       {
-        src: '/images/landing/testimonial-card-1.webp',
-        width: 900,
-        height: 507,
+        image: testimonialCard1,
         alt: 'Kartu testimoni pelanggan Raw Flower 1',
       },
       {
-        src: '/images/landing/testimonial-card-2.webp',
-        width: 900,
-        height: 505,
+        image: testimonialCard2,
         alt: 'Kartu testimoni pelanggan Raw Flower 2',
       },
       {
-        src: '/images/landing/testimonial-card-3.webp',
-        width: 900,
-        height: 530,
+        image: testimonialCard3,
         alt: 'Kartu testimoni pelanggan Raw Flower 3',
       },
     ],
     contactAtelier: {
-      src: '/images/landing/contact-raw-flower-atelier.webp',
-      width: 736,
-      height: 981,
+      image: contactAtelier,
       alt: 'Hubungi Raw Flower Atelier untuk pemesanan buket bunga',
     },
   },
   textures: {
     parchmentBg: {
-      src: '/images/textures/parchment-paper-bg.webp',
-      width: 1400,
-      height: 910,
+      image: parchmentBg,
       alt: 'Tekstur kertas editorial latar belakang Raw Flower',
     },
     headerStrip: {
-      src: '/images/textures/floral-header-strip.webp',
-      width: 1039,
-      height: 661,
+      image: floralHeaderStrip,
       alt: 'Tekstur banner navigasi Raw Flower',
     },
     popularCardFrame: {
-      src: '/images/textures/popular-card-frame.webp',
-      width: 885,
-      height: 590,
+      image: popularCardFrame,
       alt: 'Bingkai kartu produk populer Raw Flower',
     },
   },
   auth: {
     signInShowcase: {
-      src: '/images/auth/signin-floral-showcase.webp',
-      width: 736,
-      height: 981,
+      image: signInShowcase,
       alt: 'Buket bunga Raw Flower halaman masuk akun',
     },
     signUpShowcase: {
-      src: '/images/auth/signup-floral-showcase.webp',
-      width: 663,
-      height: 1000,
+      image: signUpShowcase,
       alt: 'Buket bunga Raw Flower halaman pendaftaran akun',
     },
   },
   builder: {
     wrappingBase: {
-      src: '/images/builder/bouquet-wrapping-base.webp',
-      width: 900,
-      height: 900,
+      image: wrappingBase,
       alt: 'Kanvas kertas pembungkus dasar Custom Bouquet Raw Flower',
     },
   },
-} as const satisfies Record<string, unknown>;
+} as const;

@@ -80,14 +80,17 @@ Security rules are defined in `firestore.rules` and `storage.rules`.
 
 ---
 
-## 5. Assets Inventory
-- **Fonts** (`public/fonts/`):
-  - `very-vogue-display.otf`
-  - `very-vogue-display-italic.otf`
-- **Static Public Images** (`public/images/`, ~1.5 MB total, WebP + PNG icons):
-  - `brand/`, `landing/`, `textures/`, `auth/`, `builder/` — registered with exact dimensions and SEO `alt` text in `src/config/assets.ts`.
-- **Non-Public Seed Assets** (`storage-seed/`, ~1.9 MB total, WebP):
-  - `blogs/`, `sliders/`, `products/`, `custom-items/` — separated outside `public/` for upload to Firebase Storage.
+## 5. Assets Inventory (3-Tier Next.js Strategy)
+- **Root URL Static Assets (`public/`, ~142 KB total)**:
+  - `og-image.webp` (1200x630 Open Graph / Twitter share card)
+  - `logo.webp` (512x512 logo URL for JSON-LD `Organization.logo`)
+  - `icon-192.png`, `icon-512.png` (PWA manifest & browser icons)
+- **Bundled Local Assets (`src/assets/`, ~1.5 MB total)**:
+  - `fonts/`: `very-vogue-display.otf`, `very-vogue-display-italic.otf` (self-hosted & preloaded via `next/font/local` in `src/app/layout.tsx`)
+  - `images/`: `brand/`, `landing/`, `textures/`, `auth/`, `builder/` — imported via ES modules in `src/config/assets.ts` for automatic bundler hashing, `next/image` optimization, zero CLS, and automatic blur placeholders.
+- **Object Storage / CDN Seed (`storage-seed/`, ~1.9 MB total)**:
+  - `blogs/`, `sliders/`, `products/`, `custom-items/` — kept outside `public/` and `src/` for upload to Firebase Storage.
+- **CDN Build Prefix**: Optional `NEXT_PUBLIC_ASSET_PREFIX` wired to `assetPrefix` in `next.config.ts`.
 
 ---
 

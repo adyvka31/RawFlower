@@ -2,28 +2,27 @@
 
 ## 1. Web Performance & Core Web Vitals
 - **LCP (Largest Contentful Paint < 2.5s)**:
-  - All static raster assets converted from multi-megabyte SVG wrappers to **WebP** (`public/images/` reduced from ~200 MB to ~1.5 MB total).
-  - Use Next.js `<Image>` with `priority` for above-the-fold hero images and `loading="lazy"` for below-the-fold sections.
-  - Serve AVIF/WebP automatically via `next.config.ts` (`images.formats: ['image/avif', 'image/webp']`).
-  - Preload display font (`/fonts/very-vogue-display.otf`) with `font-display: swap`.
+  - All static raster assets converted from multi-megabyte SVG wrappers to **WebP** (~200 MB -> ~1.5 MB static UI + ~1.9 MB seed).
+  - Use Next.js `<Image placeholder="blur">` with `priority` for above-the-fold hero images and `loading="lazy"` for below-the-fold sections.
+  - Serve AVIF/WebP automatically via `next.config.ts` (`images.formats: ['image/avif', 'image/webp']`) with optional `assetPrefix` (`NEXT_PUBLIC_ASSET_PREFIX`) for CDN JS/CSS delivery.
+  - Display font (`Very Vogue Display`) self-hosted and preloaded automatically via `next/font/local` (`display: 'swap'`).
 - **CLS (Cumulative Layout Shift < 0.1)**:
-  - Every static image in `src/config/assets.ts` carries exact `width` and `height` dimensions so browsers reserve layout space before paint.
+  - Static UI images are imported via ES modules in `src/config/assets.ts` (`StaticImageData`), giving `next/image` automatic intrinsic `width`/`height` and blur placeholders.
 - **INP (Interaction to Next Paint < 200ms)**:
   - Keep pages Server Components by default; isolate `'use client'` strictly to interactive leaves (forms, cart actions, drag-and-drop builder).
   - Pure CSS + CSS Modules produce zero runtime styling overhead.
 - **HTTP Caching**:
-  - Static `/images/*` and `/fonts/*` ship with `Cache-Control: public, max-age=31536000, immutable`.
+  - Bundled `src/assets/*` & `next/font/local` files are content-hashed automatically in `/_next/static/`.
+  - Root URL files in `public/` (`og-image.webp`, `logo.webp`, `icon-192.png`, `icon-512.png`) ship with `Cache-Control: public, max-age=31536000, immutable`.
 
-## 2. Asset Governance (Public vs Non-Public Separation)
-- **`public/images/`** (Static storefront UI only, ~1.5 MB):
-  - `brand/` — Logo, PWA icons (`192x192`, `512x512`), `1200x630` Open Graph share banner.
-  - `landing/` — Hero, About, Packages, Testimonials, Contact illustrations.
-  - `textures/` — Paper & card textures.
-  - `auth/` — Sign In & Sign Up visual showcases.
-  - `builder/` — Base wrapping paper canvas for Custom Bouquet.
-- **`storage-seed/`** (Non-public, ~1.9 MB):
-  - Dynamic catalog products, blog covers/details, shop sliders, and custom-builder materials (`blogs/`, `sliders/`, `products/`, `custom-items/`).
-  - Excluded from `public/` so dynamic content is managed via Firebase Storage & Firestore rather than exposed as static public bloat.
+## 2. Asset Governance (3-Tier Next.js Placement)
+- **`public/`** (Root-URL files ONLY, ~142 KB total):
+  - Strictly files accessed directly via root URL: `og-image.webp`, `logo.webp`, `icon-192.png`, `icon-512.png` (plus generated `robots.txt`, `sitemap.xml`, `manifest.webmanifest`).
+- **`src/assets/`** (Bundled static UI images & fonts, ~1.5 MB):
+  - `fonts/` — loaded via `next/font/local`.
+  - `images/brand/`, `landing/`, `textures/`, `auth/`, `builder/` — imported directly in TypeScript via `src/config/assets.ts` so Next.js hashes, optimizes, and detects broken paths at compile time.
+- **`storage-seed/` -> Firebase Storage (Object Storage / CDN)** (~1.9 MB):
+  - Dynamic catalog products, blog covers/details, shop sliders, custom-builder materials, and user-uploaded content (`products/`, `blogs/`, `sliders/`, `custom-items/`, `paymentProofs/`). Never stored in `public/` in production.
 
 ## 3. Clean Code & Architectural Standards
 - **Strict TypeScript**: `strict: true` enabled across all models, controllers, and views.
