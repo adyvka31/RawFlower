@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from 'react';
 import type { User as FirebaseUser } from 'firebase/auth';
+import { getFirebaseAnalytics } from '@/config/firebase';
 import { AuthController } from '@/controllers';
 import type { ActionResult, User } from '@/models';
 
@@ -35,6 +36,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    void getFirebaseAnalytics();
+
     const unsubscribe = AuthController.subscribeAuthState(async (firebaseUser) => {
       setUser(firebaseUser);
       if (firebaseUser) {

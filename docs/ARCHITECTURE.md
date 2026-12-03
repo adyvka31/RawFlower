@@ -4,7 +4,7 @@
 - **Framework**: Next.js (App Router, TypeScript)
 - **Styling**: Pure CSS (`reset.css`, `tokens.css`, `globals.css`, CSS Modules) — zero utility CSS frameworks
 - **Architecture**: MVC (`models/`, `controllers/`, `views/`, thin `app/` routes)
-- **Backend & Database**: Firebase (Authentication, Cloud Firestore, Cloud Storage)
+- **Backend & Database**: Firebase Spark Free Plan (Authentication, Cloud Firestore, Analytics) + **Cloudinary Free Tier** (Media Storage & CDN, 100% gratis tanpa kartu kredit)
 
 ---
 
@@ -51,10 +51,10 @@
 ```text
 src/
 ├── app/                   # Thin Next.js App Router pages & layouts
-├── config/                # Firebase client SDK & Firestore/Storage collection constants
+├── config/                # Firebase SDK, Cloudinary config, SEO & Asset registries
 ├── context/               # Client state providers (AuthContext, CartContext)
-├── controllers/           # Business logic, validation, Storage + Model orchestration
-├── lib/                   # Shared utilities (format, storage, validators)
+├── controllers/           # Business logic, validation, Media + Model orchestration
+├── lib/                   # Shared utilities (format, Cloudinary storage, validators)
 ├── models/                # TypeScript entities & Firestore CRUD repositories
 ├── styles/                # Pure CSS reset, @font-face & design tokens, globals
 └── views/                 # Reusable UI views & CSS Modules (ready for page designs)
@@ -76,7 +76,7 @@ src/
 | `carts` | `userId`, `items[]` (supports standard `product` & `custom_bouquet`), `updatedAt` |
 | `orders` | `id`, `userId`, `items[]`, `address`, `shipping`, `paymentMethod`, `subtotal`, `shippingCost`, `totalAmount`, `status`, `paymentProofUrl?` |
 
-Security rules are defined in `firestore.rules` and `storage.rules`.
+Security rules for Firestore are defined in `firestore.rules`. Media files are stored in Cloudinary (`rawflower/<folder>`).
 
 ---
 
@@ -89,19 +89,22 @@ Security rules are defined in `firestore.rules` and `storage.rules`.
   - `fonts/`: `very-vogue-display.otf`, `very-vogue-display-italic.otf` (self-hosted & preloaded via `next/font/local` in `src/app/layout.tsx`)
   - `images/`: `brand/`, `landing/`, `textures/`, `auth/`, `builder/` — imported via ES modules in `src/config/assets.ts` for automatic bundler hashing, `next/image` optimization, zero CLS, and automatic blur placeholders.
 - **Object Storage / CDN Seed (`storage-seed/`, ~1.9 MB total)**:
-  - `blogs/`, `sliders/`, `products/`, `custom-items/` — kept outside `public/` and `src/` for upload to Firebase Storage.
+  - `blogs/`, `sliders/`, `products/`, `custom-items/` — kept outside `public/` and `src/` for upload to Cloudinary Free Tier.
 - **CDN Build Prefix**: Optional `NEXT_PUBLIC_ASSET_PREFIX` wired to `assetPrefix` in `next.config.ts`.
 
 ---
 
-## 6. Firebase Environment Setup
+## 6. Firebase & Cloudinary Environment Setup (100% Gratis)
 1. Copy `.env.example` to `.env.local`.
-2. Fill in your Firebase Web App credentials:
+2. Fill in your Firebase Web App credentials (Spark Free Plan — Auth, Firestore, Analytics):
    - `NEXT_PUBLIC_FIREBASE_API_KEY`
    - `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`
    - `NEXT_PUBLIC_FIREBASE_PROJECT_ID`
-   - `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET`
    - `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID`
    - `NEXT_PUBLIC_FIREBASE_APP_ID`
-3. Deploy `firestore.rules` and `storage.rules` to your Firebase project.
-4. Run `npm run dev` to start the development server.
+   - `NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID`
+3. Fill in your Cloudinary Free Tier credentials (no credit card required):
+   - `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`
+   - `NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET` (unsigned preset in Cloudinary Settings -> Upload)
+4. Deploy `firestore.rules` to your Firebase project.
+5. Run `npm run dev` to start the development server.

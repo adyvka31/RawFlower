@@ -21,18 +21,18 @@
 - **`src/assets/`** (Bundled static UI images & fonts, ~1.5 MB):
   - `fonts/` — loaded via `next/font/local`.
   - `images/brand/`, `landing/`, `textures/`, `auth/`, `builder/` — imported directly in TypeScript via `src/config/assets.ts` so Next.js hashes, optimizes, and detects broken paths at compile time.
-- **`storage-seed/` -> Firebase Storage (Object Storage / CDN)** (~1.9 MB):
-  - Dynamic catalog products, blog covers/details, shop sliders, custom-builder materials, and user-uploaded content (`products/`, `blogs/`, `sliders/`, `custom-items/`, `paymentProofs/`). Never stored in `public/` in production.
+- **`storage-seed/` -> Cloudinary Free Tier (Object Storage / CDN)** (~1.9 MB):
+  - Dynamic catalog products, blog covers/details, shop sliders, custom-builder materials, and user-uploaded content (`products/`, `blogs/`, `sliders/`, `custom-items/`, `paymentProofs/`). Never stored in `public/` in production, and 100% free (no credit card / Firebase Blaze required).
 
 ## 3. Clean Code & Architectural Standards
 - **Strict TypeScript**: `strict: true` enabled across all models, controllers, and views.
 - **MVC Boundaries**:
   - `models/` owns Firestore schemas & data-access methods.
-  - `controllers/` owns input validation, business rules, and Storage orchestration returning `ActionResult<T>`.
+  - `controllers/` owns input validation, business rules, and Cloudinary + Model orchestration returning `ActionResult<T>`.
   - `views/` & `app/` never call Firestore directly—only controllers/contexts.
 - **Security Hardening**:
   - HTTP headers (`Strict-Transport-Security`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, `poweredByHeader: false`).
-  - Least-privilege `firestore.rules` & `storage.rules` enforcing owner-scoped writes and admin role verification.
+  - Least-privilege `firestore.rules` enforcing owner-scoped writes and admin role verification, plus server-only Cloudinary delete signing in `/api/storage/delete`.
 
 ## 4. Complete Technical & Semantic SEO
 - **Metadata**: Centralized `buildMetadata()` in `src/config/seo.ts` producing canonical URLs, Open Graph, Twitter Cards, and per-route `robots` directives (`noindex, nofollow` on `/admin/*`, `/cart`, `/checkout`, `/payment/*`, `/orders/*`, `/auth/*`).
