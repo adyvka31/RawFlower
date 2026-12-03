@@ -448,7 +448,6 @@
   background-color: rgba(253, 246, 233, 0.85);
   backdrop-filter: blur(6px);
   border: 1px solid rgba(78, 42, 30, 0.16);
-  box-shadow: 0 4px 12px rgba(42, 24, 16, 0.12);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -661,6 +660,7 @@
   gap: var(--space-2);
   background-color: var(--color-accent-primary);
   color: var(--color-text-inverse);
+  text-shadow: none;
   padding: 0.65rem 1.55rem;
   border-radius: var(--radius-sm);
   font-size: var(--text-xs);
@@ -717,6 +717,7 @@
   align-self: flex-start;
   background-color: var(--color-accent-primary);
   color: var(--color-text-inverse);
+  text-shadow: none;
   padding: 0.65rem 1.55rem;
   border-radius: var(--radius-sm);
   font-size: var(--text-xs);

@@ -36,6 +36,8 @@ body {
   position: relative;
   overflow: hidden;
   isolation: isolate;
+  box-shadow: none;
+  text-shadow: none;
 }
 
 :where(button:not([role='tab']), [data-pos-btn], a[class*='Btn'], a[class*='btn'])::before {
