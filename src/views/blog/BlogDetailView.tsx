@@ -1,8 +1,11 @@
+import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { ASSETS } from '@/config/assets';
 import { formatDate } from '@/lib/format';
 import { getOptimizedImageUrl } from '@/lib/storage';
 import type { Blog } from '@/models';
+import { ScrollReveal } from '@/views/components/ScrollReveal';
 import { StorefrontShell } from '@/views/components/StoreShell';
 import styles from './BlogViews.module.css';
 
@@ -51,24 +54,50 @@ export function BlogDetailView({
           <section>
             <h2 className={styles.relatedHeading}>Related Articles</h2>
             <div className={styles.regularGrid}>
-              {relatedArticles.map((related) => (
-                <Link
+              {relatedArticles.map((related, idx) => (
+                <ScrollReveal
                   key={related.id}
-                  href={`/blog/${related.slug}`}
-                  className={styles.regularCard}
+                  staggerIndex={idx % 3}
+                  style={{ height: '100%' }}
                 >
-                  <div className={styles.regularImgWrap}>
-                    <img
-                      src={getOptimizedImageUrl(related.imageUrl, { width: 700 })}
-                      alt={related.title}
-                      loading="lazy"
-                      decoding="async"
-                      className={styles.cardImg}
+                  <Link
+                    href={`/blog/${related.slug}`}
+                    className={styles.blogCard}
+                  >
+                    <Image
+                      src={ASSETS.textures.popularCardFrame.image}
+                      alt=""
+                      aria-hidden="true"
+                      sizes="(max-width: 960px) 46vw, 360px"
+                      className={styles.cardFrameBg}
                     />
-                  </div>
-                  <h3 className={styles.regularTitle}>{related.title}</h3>
-                  <p className={styles.cardSnippet}>{related.excerpt}</p>
-                </Link>
+                    <div className={styles.cardInner}>
+                      <div className={styles.regularImgWrap}>
+                        <img
+                          src={getOptimizedImageUrl(related.imageUrl, { width: 700 })}
+                          alt={related.title}
+                          loading="lazy"
+                          decoding="async"
+                          className={styles.cardImg}
+                        />
+                        <span className={styles.cardTagPill}>
+                          {related.tags[0] || 'Journal'}
+                        </span>
+                      </div>
+                      <p className={styles.cardMeta}>
+                        {formatDate(related.createdAt)} · {related.author}
+                      </p>
+                      <h3 className={styles.regularTitle}>{related.title}</h3>
+                      <p className={styles.cardSnippet}>{related.excerpt}</p>
+                      <div className={styles.cardFooter}>
+                        <span data-pos-btn className={styles.readBtn}>
+                          <span>Read Article</span>
+                          <ArrowRight size={13} />
+                        </span>
+                      </div>
+                    </div>
+                  </Link>
+                </ScrollReveal>
               ))}
             </div>
           </section>
