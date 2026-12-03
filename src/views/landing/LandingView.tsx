@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
+import type { CSSProperties } from 'react';
 import { ArrowRight, Heart } from 'lucide-react';
 import { ASSETS } from '@/config/assets';
 import { useWishlist } from '@/context/WishlistContext';
@@ -18,6 +19,122 @@ interface LandingViewProps {
   categories: Category[];
   popularProducts: Product[];
   blogs: Blog[];
+}
+
+function PushPin3DIcon({ id }: { id: string }) {
+  const headId = `pin-head-${id}`;
+  const bodyId = `pin-body-${id}`;
+  const needleId = `pin-needle-${id}`;
+
+  return (
+    <svg
+      width="32"
+      height="32"
+      viewBox="0 0 36 36"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={styles.testimonialPinSvg}
+    >
+      <defs>
+        <radialGradient
+          id={headId}
+          cx="0"
+          cy="0"
+          r="1"
+          gradientUnits="userSpaceOnUse"
+          gradientTransform="translate(10.5 7.5) rotate(48) scale(13)"
+        >
+          <stop offset="0%" stopColor="#fff3cf" />
+          <stop offset="32%" stopColor="#ecc064" />
+          <stop offset="76%" stopColor="#b57128" />
+          <stop offset="100%" stopColor="#633317" />
+        </radialGradient>
+        <linearGradient
+          id={bodyId}
+          x1="8"
+          y1="10"
+          x2="21"
+          y2="23"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stopColor="#f4cb77" />
+          <stop offset="55%" stopColor="#a86224" />
+          <stop offset="100%" stopColor="#4c2514" />
+        </linearGradient>
+        <linearGradient
+          id={needleId}
+          x1="16"
+          y1="20"
+          x2="25"
+          y2="31"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stopColor="#e8e2dc" />
+          <stop offset="55%" stopColor="#9c9089" />
+          <stop offset="100%" stopColor="#4e4139" />
+        </linearGradient>
+      </defs>
+
+      {/* Faint pinhole impression on the card */}
+      <ellipse
+        cx="23.5"
+        cy="30.2"
+        rx="2.6"
+        ry="1.15"
+        fill="rgba(42, 24, 16, 0.34)"
+      />
+
+      {/* Metallic steel needle piercing card */}
+      <path
+        d="M17.2 21.5L23.5 30.1L19.1 20.1L17.2 21.5Z"
+        fill={`url(#${needleId})`}
+      />
+
+      {/* Lower 3D flared collar/skirt */}
+      <ellipse
+        cx="16.4"
+        cy="19"
+        rx="6.8"
+        ry="3.1"
+        transform="rotate(-38 16.4 19)"
+        fill={`url(#${bodyId})`}
+      />
+
+      {/* Sculpted hourglass stem connecting head and collar */}
+      <path
+        d="M10.4 13.8C12 15.8 12.8 16.6 13.6 18.6L19.1 14.3C17.1 13.3 16.4 12.4 14.8 10.3L10.4 13.8Z"
+        fill={`url(#${bodyId})`}
+      />
+
+      {/* 3D domed cap underside rim + top gloss */}
+      <ellipse
+        cx="11.6"
+        cy="10.8"
+        rx="7.4"
+        ry="4.8"
+        transform="rotate(-38 11.6 10.8)"
+        fill="#5b2d18"
+      />
+      <ellipse
+        cx="11"
+        cy="10.1"
+        rx="7.2"
+        ry="4.5"
+        transform="rotate(-38 11 10.1)"
+        fill={`url(#${headId})`}
+      />
+
+      {/* Specular gloss reflection */}
+      <ellipse
+        cx="9.1"
+        cy="8.3"
+        rx="2.9"
+        ry="1.15"
+        transform="rotate(-38 9.1 8.3)"
+        fill="rgba(255, 255, 255, 0.65)"
+      />
+    </svg>
+  );
 }
 
 export function LandingView({
@@ -53,7 +170,7 @@ export function LandingView({
           <div className={`container ${styles.heroContainer}`}>
             <div className={styles.heroHeader}>
               <h1 className={styles.heroTitle}>
-                A <strong style={{ fontWeight: 700 }}>bloom</strong> for
+                A <strong className={styles.heroTitleStrong}>bloom</strong> for
                 <span className={styles.heroTitleSecondLine}>
                   <span className={styles.heroTitleEm}>precious</span>{' '}
                   <span className={`${styles.heroTitleEm} ${styles.heroTitleUnderline}`}>
@@ -167,7 +284,10 @@ export function LandingView({
                     />
                     <div className={styles.popularCardContent}>
                       <div className={styles.popularPhotoWrap}>
-                        <Link href={`/shop/${product.id}`}>
+                        <Link
+                          href={`/shop/${product.id}`}
+                          className={styles.popularPhotoLink}
+                        >
                           <img
                             src={getOptimizedImageUrl(
                               product.images[0] || '/logo.webp',
@@ -179,8 +299,11 @@ export function LandingView({
                         </Link>
                         <button
                           type="button"
-                          className={styles.heartOverlayBtn}
+                          className={`${styles.heartOverlayBtn} ${
+                            wishlisted ? styles.heartOverlayBtnActive : ''
+                          }`}
                           aria-label={`Simpan ${product.name} ke wishlist`}
+                          aria-pressed={wishlisted}
                           onClick={() => toggleWishlist(product.id)}
                         >
                           <Heart
@@ -327,23 +450,39 @@ export function LandingView({
             <div className={styles.testimonialGrid}>
               {LANDING_TESTIMONIALS.map((item) => {
                 const bgCard = ASSETS.landing.testimonialCards[item.variant];
+                const isPinLeft = item.tiltDeg >= 0;
                 return (
-                  <article
-                    key={item.id}
-                    className={styles.testimonialCard}
-                    style={{ transform: `rotate(${item.tiltDeg}deg)` }}
-                  >
-                    <Image
-                      src={bgCard.image}
-                      alt={bgCard.alt}
-                      className={styles.testimonialCardBg}
-                    />
-                    <div className={styles.testimonialCardBody}>
-                      <p className={styles.testimonialQuote}>{item.quote}</p>
-                      <p className={styles.testimonialAuthor}>{item.author}</p>
-                      <p className={styles.testimonialRole}>{item.role}</p>
-                    </div>
-                  </article>
+                  <div key={item.id} className={styles.testimonialCardWrap}>
+                    <span
+                      className={`${styles.testimonialPin} ${
+                        isPinLeft
+                          ? styles.testimonialPinLeft
+                          : styles.testimonialPinRight
+                      }`}
+                      aria-hidden="true"
+                    >
+                      <PushPin3DIcon id={item.id} />
+                    </span>
+                    <article
+                      className={`${styles.testimonialCard} ${
+                        isPinLeft
+                          ? styles.testimonialCardPinLeft
+                          : styles.testimonialCardPinRight
+                      }`}
+                      style={{ '--card-tilt': `${item.tiltDeg}deg` } as CSSProperties}
+                    >
+                      <Image
+                        src={bgCard.image}
+                        alt={bgCard.alt}
+                        className={styles.testimonialCardBg}
+                      />
+                      <div className={styles.testimonialCardBody}>
+                        <p className={styles.testimonialQuote}>{item.quote}</p>
+                        <p className={styles.testimonialAuthor}>{item.author}</p>
+                        <p className={styles.testimonialRole}>{item.role}</p>
+                      </div>
+                    </article>
+                  </div>
                 );
               })}
             </div>

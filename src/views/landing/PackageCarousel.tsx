@@ -88,6 +88,19 @@ export function PackageCarousel() {
 
       <div
         className={styles.stage}
+        tabIndex={0}
+        role="region"
+        aria-roledescription="carousel"
+        aria-label="Explore Our Package"
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            handlePrev();
+          } else if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            handleNext();
+          }
+        }}
         onPointerDown={(e) => {
           pointerStartX.current = e.clientX;
         }}
