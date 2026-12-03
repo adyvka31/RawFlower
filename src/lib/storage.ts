@@ -3,17 +3,18 @@ import {
   cloudinaryConfig,
 } from '@/config/cloudinary';
 
-const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB
+const MAX_UPLOAD_BYTES = 4 * 1024 * 1024; // 4 MB
 
 interface CloudinaryUploadResponse {
   secure_url?: string;
-  public_id?: string;
-  error?: { message?: string };
+  url?: string;
+  error?: { message?: string } | string;
 }
 
 /**
- * Uploads an image File to Cloudinary Free Tier under `rawflower/<folder>`
- * using an unsigned upload preset (100% free, no credit card / Blaze plan).
+ * Uploads an image File to Cloudinary under `rawflower/<folder>`.
+ * Uses direct unsigned upload when `NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET` is set,
+ * otherwise uses our signed Next.js server endpoint `/api/storage/upload`.
  */
 export async function uploadFile(folder: string, file: File): Promise<string> {
   assertCloudinaryConfigured();
@@ -22,26 +23,48 @@ export async function uploadFile(folder: string, file: File): Promise<string> {
     throw new Error('Only image files are allowed.');
   }
   if (file.size > MAX_UPLOAD_BYTES) {
-    throw new Error('Image size must be 5 MB or smaller.');
+    throw new Error('Image size must be 4 MB or smaller.');
   }
 
   const formData = new FormData();
   formData.append('file', file);
-  formData.append('upload_preset', cloudinaryConfig.uploadPreset);
-  formData.append('folder', `rawflower/${folder}`);
 
-  const endpoint = `https://api.cloudinary.com/v1_1/${cloudinaryConfig.cloudName}/image/upload`;
-  const response = await fetch(endpoint, {
+  if (cloudinaryConfig.uploadPreset) {
+    formData.append('upload_preset', cloudinaryConfig.uploadPreset);
+    formData.append('folder', `rawflower/${folder}`);
+
+    const endpoint = `https://api.cloudinary.com/v1_1/${cloudinaryConfig.cloudName}/image/upload`;
+    const response = await fetch(endpoint, { method: 'POST', body: formData });
+    const payload = (await response.json()) as CloudinaryUploadResponse;
+    const errMsg =
+      typeof payload.error === 'string'
+        ? payload.error
+        : payload.error?.message;
+
+    if (!response.ok || !payload.secure_url) {
+      throw new Error(errMsg ?? 'Failed to upload image to Cloudinary.');
+    }
+    return payload.secure_url;
+  }
+
+  formData.append('folder', folder);
+  const response = await fetch('/api/storage/upload', {
     method: 'POST',
     body: formData,
   });
 
   const payload = (await response.json()) as CloudinaryUploadResponse;
-  if (!response.ok || !payload.secure_url) {
-    throw new Error(payload.error?.message ?? 'Failed to upload image to Cloudinary.');
+  const errMsg =
+    typeof payload.error === 'string'
+      ? payload.error
+      : payload.error?.message;
+
+  const uploadedUrl = payload.url ?? payload.secure_url;
+  if (!response.ok || !uploadedUrl) {
+    throw new Error(errMsg ?? 'Failed to upload image via signed storage endpoint.');
   }
 
-  return payload.secure_url;
+  return uploadedUrl;
 }
 
 /**
@@ -54,7 +77,7 @@ export function extractCloudinaryPublicId(url: string): string | null {
 }
 
 /**
- * Requests server-side deletion of a Cloudinary asset if server credentials are configured.
+ * Requests server-side deletion of a Cloudinary asset.
  */
 export async function deleteFileByUrl(url: string): Promise<void> {
   if (!url) return;

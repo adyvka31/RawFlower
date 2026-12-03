@@ -1,17 +1,17 @@
-import crypto from 'crypto';
 import { NextResponse } from 'next/server';
+import {
+  getCloudinaryServerCredentials,
+  signCloudinaryParams,
+} from '@/lib/cloudinary-server';
 
 interface DeletePayload {
   publicId?: string;
 }
 
 export async function POST(request: Request) {
-  const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
-  const apiKey = process.env.CLOUDINARY_API_KEY;
-  const apiSecret = process.env.CLOUDINARY_API_SECRET;
+  const creds = getCloudinaryServerCredentials();
 
-  // Optional server-side deletion: skip cleanly if API key/secret are not set.
-  if (!cloudName || !apiKey || !apiSecret) {
+  if (!creds) {
     return NextResponse.json({
       success: true,
       skipped: true,
@@ -29,21 +29,20 @@ export async function POST(request: Request) {
   }
 
   const timestamp = Math.floor(Date.now() / 1000);
-  const signatureBase = `public_id=${publicId}&timestamp=${timestamp}${apiSecret}`;
-  const signature = crypto
-    .createHash('sha1')
-    .update(signatureBase)
-    .digest('hex');
+  const signature = signCloudinaryParams(
+    { public_id: publicId, timestamp },
+    creds.apiSecret
+  );
 
   const formData = new URLSearchParams({
     public_id: publicId,
     timestamp: String(timestamp),
-    api_key: apiKey,
+    api_key: creds.apiKey,
     signature,
   });
 
   const res = await fetch(
-    `https://api.cloudinary.com/v1_1/${cloudName}/image/destroy`,
+    `https://api.cloudinary.com/v1_1/${creds.cloudName}/image/destroy`,
     {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },

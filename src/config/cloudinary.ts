@@ -4,13 +4,13 @@ export const cloudinaryConfig = {
 } as const;
 
 export const isCloudinaryConfigured: boolean = Boolean(
-  cloudinaryConfig.cloudName && cloudinaryConfig.uploadPreset
+  cloudinaryConfig.cloudName
 );
 
 export function assertCloudinaryConfigured(): void {
   if (!isCloudinaryConfigured) {
     throw new Error(
-      'Cloudinary is not configured. Add NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME and NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET to .env.local.'
+      'Cloudinary is not configured. Add NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME to .env.local.'
     );
   }
 }
