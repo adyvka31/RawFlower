@@ -942,6 +942,7 @@
   display: grid;
   grid-template-columns: 2fr 1fr;
   gap: 20px;
+  align-items: start;
 }
 
 .dashboardCard {
@@ -1131,15 +1132,32 @@
 .glanceList {
   display: flex;
   flex-direction: column;
+  max-height: 260px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  margin: 0 -24px -24px;
+  padding: 0 0 8px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: #dcd2c4 transparent;
+}
+
+.glanceList::-webkit-scrollbar {
+  width: 6px;
+}
+
+.glanceList::-webkit-scrollbar-thumb {
+  background-color: #dcd2c4;
+  border-radius: 999px;
 }
 
 .glanceItem {
   display: flex;
   align-items: center;
-  padding: 13px 24px;
-  margin: 0 -24px;
+  padding: 12px 24px;
   border-bottom: 1px solid var(--kh-divider);
   transition: background-color 0.2s ease;
+  flex-shrink: 0;
 }
 
 .glanceItem:last-child {
