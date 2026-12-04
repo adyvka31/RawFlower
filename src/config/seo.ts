@@ -3,7 +3,10 @@ import type { Metadata } from 'next';
 const DEFAULT_SITE_URL = 'https://rawflower.id';
 
 function resolveSiteUrl(): string {
-  const raw = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  const raw =
+    process.env.NEXT_PUBLIC_SITE_URL?.trim() ||
+    process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim() ||
+    process.env.VERCEL_URL?.trim();
   if (!raw) return DEFAULT_SITE_URL;
   const normalized = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
   try {
@@ -39,11 +42,18 @@ export const SITE_CONFIG = {
   ],
   keywords: [
     'RawFlower',
+    'RawFlower Jakarta',
     'toko bunga online',
+    'toko bunga jakarta selatan',
     'buket bunga artisan',
     'custom bouquet',
+    'custom bouquet jakarta',
     'hand bouquet jakarta',
+    'pesan buket bunga online',
+    'same day delivery bunga jakarta',
     'bunga wisuda',
+    'buket ulang tahun',
+    'kado bunga anniversary',
     'florist indonesia',
     'kado bunga',
   ],
@@ -322,5 +332,69 @@ export function buildCustomBouquetServiceSchema() {
     description:
       'Layanan desain buket bunga custom interaktif dengan pilihan wrapping paper, bunga segar, pita, dan aksesori tambahan.',
     url: getAbsoluteUrl('/custom-bouquet'),
+  };
+}
+
+interface LandingProductItem {
+  id: string;
+  name: string;
+  description: string;
+  price: number;
+  images: string[];
+  stock: number;
+}
+
+export function buildLandingItemListSchema(products: LandingProductItem[]) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: 'Koleksi Buket Bunga Populer RawFlower',
+    itemListOrder: 'https://schema.org/ItemListOrderAscending',
+    numberOfItems: products.length,
+    itemListElement: products.map((product, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      url: getAbsoluteUrl(`/shop/${product.id}`),
+      item: {
+        '@type': 'Product',
+        name: product.name,
+        description: product.description,
+        image: product.images[0]
+          ? product.images[0].startsWith('http')
+            ? product.images[0]
+            : getAbsoluteUrl(product.images[0])
+          : getAbsoluteUrl(SITE_CONFIG.defaultOgImage),
+        offers: {
+          '@type': 'Offer',
+          priceCurrency: 'IDR',
+          price: product.price,
+          availability:
+            product.stock > 0
+              ? 'https://schema.org/InStock'
+              : 'https://schema.org/OutOfStock',
+        },
+      },
+    })),
+  };
+}
+
+interface LandingCategoryItem {
+  id: string;
+  name: string;
+  description?: string;
+}
+
+export function buildOfferCatalogSchema(categories: LandingCategoryItem[]) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'OfferCatalog',
+    name: 'Katalog Kategori Buket RawFlower',
+    url: getAbsoluteUrl('/shop'),
+    itemListElement: categories.map((cat) => ({
+      '@type': 'OfferCatalog',
+      name: cat.name,
+      ...(cat.description ? { description: cat.description } : {}),
+      url: getAbsoluteUrl(`/shop?category=${encodeURIComponent(cat.id)}`),
+    })),
   };
 }

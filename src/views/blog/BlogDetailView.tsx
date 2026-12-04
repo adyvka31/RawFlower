@@ -136,7 +136,7 @@ export function BlogDetailView({
     <StorefrontShell>
       <ReadingProgressBar />
 
-      <main className={`container ${styles.detailPageWrap}`}>
+      <main id="main-content" className={`container ${styles.detailPageWrap}`}>
         {/* Breadcrumb Navigation */}
         <nav className={styles.breadcrumbBar} aria-label="Breadcrumb">
           <div className={styles.breadcrumbs}>

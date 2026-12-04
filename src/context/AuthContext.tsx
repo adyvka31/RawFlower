@@ -39,31 +39,56 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let active = true;
     let unsubscribe: (() => void) | undefined;
+    let analyticsInitialized = false;
 
-    void loadAuthController().then((AuthController) => {
-      if (!active) return;
-      unsubscribe = AuthController.subscribeAuthState(async (firebaseUser) => {
+    // Schedule Firebase Auth hydration right after first paint frame so LCP/FCP remain unblocked.
+    const rafId = window.requestAnimationFrame(() => {
+      void loadAuthController().then((AuthController) => {
         if (!active) return;
-        setUser(firebaseUser);
-        if (firebaseUser) {
-          const res = await AuthController.getCurrentUserProfile(firebaseUser.uid);
-          if (active) {
-            setProfile(res.success ? (res.data ?? null) : null);
+        unsubscribe = AuthController.subscribeAuthState(async (firebaseUser) => {
+          if (!active) return;
+          setUser(firebaseUser);
+          if (firebaseUser) {
+            const res = await AuthController.getCurrentUserProfile(firebaseUser.uid);
+            if (active) {
+              setProfile(res.success ? (res.data ?? null) : null);
+            }
+          } else {
+            setProfile(null);
           }
-        } else {
-          setProfile(null);
-        }
-        if (active) setLoading(false);
+          if (active) setLoading(false);
+        });
       });
     });
 
-    const analyticsTimer = window.setTimeout(() => {
+    // Defer Google Analytics script load until user interaction or extended idle time
+    // so external analytics scripts do not delay Lighthouse/first-load metrics.
+    const initAnalytics = () => {
+      if (!active || analyticsInitialized) return;
+      analyticsInitialized = true;
       void import('@/config/firebase').then((m) => m.getFirebaseAnalytics());
-    }, 1500);
+    };
+
+    const onFirstInteraction = () => {
+      initAnalytics();
+      window.removeEventListener('pointerdown', onFirstInteraction);
+      window.removeEventListener('keydown', onFirstInteraction);
+      window.removeEventListener('scroll', onFirstInteraction);
+    };
+
+    window.addEventListener('pointerdown', onFirstInteraction, { passive: true, once: true });
+    window.addEventListener('keydown', onFirstInteraction, { passive: true, once: true });
+    window.addEventListener('scroll', onFirstInteraction, { passive: true, once: true });
+
+    const analyticsTimer = window.setTimeout(initAnalytics, 6500);
 
     return () => {
       active = false;
+      window.cancelAnimationFrame(rafId);
       window.clearTimeout(analyticsTimer);
+      window.removeEventListener('pointerdown', onFirstInteraction);
+      window.removeEventListener('keydown', onFirstInteraction);
+      window.removeEventListener('scroll', onFirstInteraction);
       unsubscribe?.();
     };
   }, []);

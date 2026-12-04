@@ -208,7 +208,7 @@ export function StoreFooter() {
                 <a
                   href="https://instagram.com/rawflower.id"
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className={styles.socialBtn}
                   aria-label="Instagram RawFlower"
                   title="Instagram @rawflower.id"
@@ -218,7 +218,7 @@ export function StoreFooter() {
                 <a
                   href="https://facebook.com"
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className={styles.socialBtn}
                   aria-label="Facebook RawFlower"
                   title="Facebook RawFlower"
@@ -228,7 +228,7 @@ export function StoreFooter() {
                 <a
                   href="https://linktr.ee/hello.rawflower.id"
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className={styles.socialBtn}
                   aria-label="Linktree RawFlower"
                   title="Linktree RawFlower"

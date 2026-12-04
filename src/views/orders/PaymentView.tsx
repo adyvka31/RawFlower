@@ -183,7 +183,7 @@ export function PaymentView({ orderId }: { orderId: string }) {
           className={styles.orderBgTexture}
         />
 
-        <main className={`container ${styles.orderContainer}`}>
+        <main id="main-content" className={`container ${styles.orderContainer}`}>
           <ScrollReveal staggerIndex={0}>
             <nav className={styles.breadcrumbBar} aria-label="Breadcrumb">
               <div className={styles.breadcrumbs}>

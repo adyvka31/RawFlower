@@ -91,7 +91,7 @@ export function OrderHistoryView() {
           className={styles.orderBgTexture}
         />
 
-        <main className={`container ${styles.statusMainContainer}`}>
+        <main id="main-content" className={`container ${styles.statusMainContainer}`}>
           <ScrollReveal staggerIndex={0}>
             <nav className={styles.breadcrumbBar} aria-label="Breadcrumb">
               <div className={styles.breadcrumbs}>

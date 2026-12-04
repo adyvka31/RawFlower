@@ -213,7 +213,7 @@ export function CartPageView() {
           className={styles.cartBgTexture}
         />
 
-        <main className={`container ${styles.cartContainer}`}>
+        <main id="main-content" className={`container ${styles.cartContainer}`}>
           {/* Breadcrumb Bar */}
           <ScrollReveal staggerIndex={0}>
             <nav className={styles.breadcrumbBar} aria-label="Breadcrumb">

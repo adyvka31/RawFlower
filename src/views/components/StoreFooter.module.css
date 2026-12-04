@@ -400,7 +400,7 @@
 .copyright {
   text-transform: none;
   letter-spacing: normal;
-  opacity: 0.88;
+  opacity: 1;
 }
 
 @media (max-width: 960px) {

@@ -62,7 +62,7 @@ export function BlogListView({ blogs, sliders }: BlogListViewProps) {
 
   return (
     <StorefrontShell>
-      <main className={`container ${styles.pageWrap}`}>
+      <main id="main-content" className={`container ${styles.pageWrap}`}>
         {/* 1. Full-Width Hero Slider */}
         {sliders.length > 0 && (
           <ScrollReveal staggerIndex={0} className={styles.sliderBlock}>

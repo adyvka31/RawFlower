@@ -51,7 +51,7 @@ export function LandingView({
 
   return (
     <StorefrontShell>
-      <main>
+      <main id="main-content">
         {/* 1. Hero Section */}
         <section className={styles.heroSection}>
           <Image
@@ -59,14 +59,16 @@ export function LandingView({
             alt={ASSETS.landing.heroRedBouquet.alt}
             className={styles.heroFlowerLeft}
             sizes="(max-width: 600px) 108px, 23vw"
-            priority
+            loading="eager"
+            fetchPriority="low"
           />
           <Image
             src={ASSETS.landing.heroWhiteBouquet.image}
             alt={ASSETS.landing.heroWhiteBouquet.alt}
             className={styles.heroFlowerRight}
             sizes="(max-width: 600px) 108px, 23vw"
-            priority
+            loading="eager"
+            fetchPriority="low"
           />
 
           <div className={`container ${styles.heroContainer}`}>
@@ -89,6 +91,7 @@ export function LandingView({
                 className={styles.heroImage}
                 sizes="(max-width: 640px) 94vw, (max-width: 1200px) 92vw, 1152px"
                 placeholder="blur"
+                fetchPriority="high"
                 priority
               />
             </div>
@@ -217,6 +220,8 @@ export function LandingView({
                                 { width: 700 }
                               )}
                               alt={product.name}
+                              width={700}
+                              height={665}
                               loading="lazy"
                               decoding="async"
                               className={styles.popularPhoto}
@@ -297,6 +302,8 @@ export function LandingView({
                   <img
                     src={getOptimizedImageUrl(featuredBlog.imageUrl, { width: 1200 })}
                     alt={featuredBlog.title}
+                    width={1200}
+                    height={490}
                     loading="lazy"
                     decoding="async"
                     className={styles.blogPhoto}
@@ -335,6 +342,8 @@ export function LandingView({
                     <img
                       src={getOptimizedImageUrl(article.imageUrl, { width: 700 })}
                       alt={article.title}
+                      width={700}
+                      height={460}
                       loading="lazy"
                       decoding="async"
                       className={styles.blogPhoto}

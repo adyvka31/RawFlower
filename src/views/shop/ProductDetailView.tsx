@@ -406,7 +406,7 @@ export function ProductDetailView({
 
   return (
     <StorefrontShell>
-      <main className={`container ${styles.pageWrap}`}>
+      <main id="main-content" className={`container ${styles.pageWrap}`}>
         {/* Breadcrumb Bar */}
         <nav className={styles.breadcrumbBar} aria-label="Breadcrumb">
           <div className={styles.breadcrumbs}>

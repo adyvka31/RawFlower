@@ -215,6 +215,8 @@ export function PackageCarousel({ categories }: PackageCarouselProps) {
                         <img
                           src={getOptimizedImageUrl(pkg.image, { width: 820 })}
                           alt={pkg.alt}
+                          width={456}
+                          height={456}
                           className={styles.photo}
                           loading="lazy"
                           decoding="async"
@@ -257,14 +259,13 @@ export function PackageCarousel({ categories }: PackageCarouselProps) {
           </button>
         </div>
 
-        <div className={styles.dots} role="tablist" aria-label="Package selection">
+        <div className={styles.dots} role="group" aria-label="Pilih slide paket">
           {packages.map((pkg, idx) => (
             <button
               key={pkg.id}
               type="button"
-              role="tab"
-              aria-selected={idx === activeIndex}
-              aria-label={pkg.title}
+              aria-current={idx === activeIndex ? 'true' : undefined}
+              aria-label={`Tampilkan paket ${pkg.title}`}
               onClick={() => handleSelectDot(idx)}
               className={`${styles.dot} ${idx === activeIndex ? styles.dotActive : ''}`}
             />

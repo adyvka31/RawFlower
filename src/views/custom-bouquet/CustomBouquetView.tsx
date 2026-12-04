@@ -735,7 +735,7 @@ export function CustomBouquetView({ items }: CustomBouquetViewProps) {
           className={styles.studioBgTexture}
         />
 
-        <main className={styles.workspace}>
+        <main id="main-content" className={styles.workspace}>
           <ScrollReveal staggerIndex={0} className={styles.revealColumn}>
             <StudioCanvas
               placed={placed}

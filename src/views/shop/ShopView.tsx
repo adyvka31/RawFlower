@@ -97,7 +97,7 @@ export function ShopView({
 
   return (
     <StorefrontShell>
-      <main className={`container ${styles.pageWrap}`}>
+      <main id="main-content" className={`container ${styles.pageWrap}`}>
         {/* 1. Full-Width Promotional Slider */}
         {sliders.length > 0 && (
           <ScrollReveal staggerIndex={0} className={styles.sliderBlock}>

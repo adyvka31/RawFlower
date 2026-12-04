@@ -11,11 +11,9 @@
 
 @keyframes heroFrameReveal {
   from {
-    opacity: 0;
-    transform: translateY(20px) scale(0.985);
+    transform: translateY(10px) scale(0.992);
   }
   to {
-    opacity: 1;
     transform: translateY(0) scale(1);
   }
 }
@@ -156,7 +154,7 @@
   border: 1px solid rgba(78, 42, 30, 0.14);
   box-shadow: var(--shadow-md);
   background-color: var(--color-bg-secondary);
-  animation: heroFrameReveal 860ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+  animation: heroFrameReveal 640ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .heroImage {
@@ -361,6 +359,8 @@
 /* 5. Popular Selection */
 .popularSection {
   padding-block: var(--space-16);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 560px;
 }
 
 .sectionTopBar {
@@ -465,8 +465,8 @@
   position: absolute;
   top: var(--space-3);
   right: var(--space-3);
-  width: 34px;
-  height: 34px;
+  width: 40px;
+  height: 40px;
   border-radius: var(--radius-full);
   background-color: rgba(253, 246, 233, 0.85);
   backdrop-filter: blur(6px);
@@ -543,6 +543,8 @@
   padding-top: var(--space-6);
   padding-bottom: calc(var(--space-16) + 28px);
   overflow: hidden;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 720px;
 }
 
 .blogBottomDecor {
@@ -620,9 +622,9 @@
   inset: 0;
   background: linear-gradient(
     to bottom,
-    rgba(42, 24, 16, 0.24) 0%,
-    rgba(42, 24, 16, 0.03) 48%,
-    rgba(42, 24, 16, 0.3) 100%
+    rgba(28, 15, 10, 0.56) 0%,
+    rgba(42, 24, 16, 0.14) 48%,
+    rgba(28, 15, 10, 0.62) 100%
   );
   padding: var(--space-6);
   display: flex;
@@ -637,9 +639,9 @@
   inset: 0;
   background: linear-gradient(
     to bottom,
-    rgba(42, 24, 16, 0.24) 0%,
-    rgba(42, 24, 16, 0.03) 55%,
-    rgba(42, 24, 16, 0.14) 100%
+    rgba(28, 15, 10, 0.56) 0%,
+    rgba(42, 24, 16, 0.12) 55%,
+    rgba(28, 15, 10, 0.48) 100%
   );
   padding: var(--space-5);
   display: flex;
@@ -651,7 +653,7 @@
 
 .blogMetaDate {
   font-size: 11px;
-  opacity: 0.9;
+  opacity: 0.96;
 }
 
 .featuredBlogTitle {
@@ -766,6 +768,8 @@
   padding-block: var(--space-20);
   overflow: hidden;
   background-color: var(--color-bg-secondary);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 620px;
 }
 
 .floralCornerLeft {
@@ -897,7 +901,7 @@
 .testimonialRole {
   font-size: 11px;
   letter-spacing: 0.03em;
-  opacity: 0.85;
+  opacity: 0.96;
   margin-top: 2px;
 }
 

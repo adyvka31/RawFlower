@@ -498,7 +498,7 @@ export function CheckoutView() {
           className={styles.checkoutBgTexture}
         />
 
-        <main className={`container ${styles.checkoutContainer}`}>
+        <main id="main-content" className={`container ${styles.checkoutContainer}`}>
           <ScrollReveal staggerIndex={0}>
             <nav className={styles.breadcrumbBar} aria-label="Breadcrumb">
               <div className={styles.breadcrumbs}>

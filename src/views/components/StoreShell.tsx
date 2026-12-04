@@ -196,7 +196,7 @@ export function StoreNavbar() {
                 type="button"
                 className={styles.userBadge}
                 aria-expanded={userMenuOpen}
-                aria-haspopup="menu"
+                aria-controls="navbar-user-dropdown"
                 onClick={() => setUserMenuOpen((prev) => !prev)}
               >
                 <span className={styles.avatarCircle}>{initials || 'RF'}</span>
@@ -209,16 +209,16 @@ export function StoreNavbar() {
                 />
               </button>
 
-              <div
+              <nav
+                id="navbar-user-dropdown"
+                aria-label="Menu akun pengguna"
                 className={`${styles.userDropdown} ${
                   userMenuOpen ? styles.userDropdownOpen : ''
                 }`}
-                role="menu"
                 aria-hidden={!userMenuOpen}
               >
                 <Link
                   href="/shop"
-                  role="menuitem"
                   tabIndex={userMenuOpen ? 0 : -1}
                   className={styles.dropdownItem}
                   onClick={() => setUserMenuOpen(false)}
@@ -227,7 +227,6 @@ export function StoreNavbar() {
                 </Link>
                 <Link
                   href="/custom-bouquet"
-                  role="menuitem"
                   tabIndex={userMenuOpen ? 0 : -1}
                   className={styles.dropdownItem}
                   onClick={() => setUserMenuOpen(false)}
@@ -236,7 +235,6 @@ export function StoreNavbar() {
                 </Link>
                 <Link
                   href="/blog"
-                  role="menuitem"
                   tabIndex={userMenuOpen ? 0 : -1}
                   className={styles.dropdownItem}
                   onClick={() => setUserMenuOpen(false)}
@@ -245,7 +243,6 @@ export function StoreNavbar() {
                 </Link>
                 <Link
                   href="/cart"
-                  role="menuitem"
                   tabIndex={userMenuOpen ? 0 : -1}
                   className={styles.dropdownItem}
                   onClick={() => setUserMenuOpen(false)}
@@ -254,7 +251,6 @@ export function StoreNavbar() {
                 </Link>
                 <Link
                   href="/orders"
-                  role="menuitem"
                   tabIndex={userMenuOpen ? 0 : -1}
                   className={styles.dropdownItem}
                   onClick={() => setUserMenuOpen(false)}
@@ -264,7 +260,6 @@ export function StoreNavbar() {
                 {isAdmin && (
                   <Link
                     href="/admin"
-                    role="menuitem"
                     tabIndex={userMenuOpen ? 0 : -1}
                     className={styles.dropdownItem}
                     onClick={() => setUserMenuOpen(false)}
@@ -274,14 +269,13 @@ export function StoreNavbar() {
                 )}
                 <button
                   type="button"
-                  role="menuitem"
                   tabIndex={userMenuOpen ? 0 : -1}
                   className={styles.dropdownItem}
                   onClick={handleSignOut}
                 >
                   Sign Out
                 </button>
-              </div>
+              </nav>
             </div>
           ) : (
             <nav className={`${styles.navLeft} ${styles.desktopOnly}`} aria-label="Primary">
@@ -692,6 +686,9 @@ export function CartDrawer() {
 export function StorefrontShell({ children }: { children: React.ReactNode }) {
   return (
     <>
+      <a href="#main-content" className={styles.skipLink}>
+        Langsung ke konten utama
+      </a>
       <AnnouncementBar />
       <StoreNavbar />
       {children}

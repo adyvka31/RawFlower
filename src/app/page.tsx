@@ -1,14 +1,27 @@
-import { buildMetadata } from '@/config/seo';
+import {
+  buildBreadcrumbSchema,
+  buildLandingItemListSchema,
+  buildMetadata,
+  buildOfferCatalogSchema,
+} from '@/config/seo';
 import { getStorefrontLandingData } from '@/services/storefrontCache';
+import { JsonLd } from '@/views/components/JsonLd';
 import { LandingView } from '@/views/landing/LandingView';
 
 export const revalidate = 60;
 
 export const metadata = buildMetadata({
-  title: 'RawFlower - Flower Bouqet',
+  title: 'RawFlower — Toko Bunga Online, Buket Artisan & Custom Bouquet Jakarta',
   description:
-    'Temukan rangkaian buket bunga artisan, layanan custom bouquet interaktif, paket wisuda & perayaan, serta inspirasi floral modern dari RawFlower.',
+    'Pesan buket bunga artisan segar, custom bouquet interaktif, hand bouquet wisuda & ulang tahun, serta pengiriman cepat hari yang sama di RawFlower Atelier Jakarta.',
   path: '/',
+  keywords: [
+    'toko bunga jakarta',
+    'pesan buket bunga online',
+    'custom bouquet interaktif',
+    'buket bunga wisuda',
+    'same day flower delivery jakarta',
+  ],
 });
 
 export default async function HomePage() {
@@ -16,11 +29,20 @@ export default async function HomePage() {
     await getStorefrontLandingData();
 
   return (
-    <LandingView
-      categories={categories}
-      popularProducts={popularProducts}
-      blogs={blogs}
-      testimonials={testimonials}
-    />
+    <>
+      <JsonLd
+        data={[
+          buildBreadcrumbSchema([{ name: 'Home', path: '/' }]),
+          buildLandingItemListSchema(popularProducts),
+          buildOfferCatalogSchema(categories),
+        ]}
+      />
+      <LandingView
+        categories={categories}
+        popularProducts={popularProducts}
+        blogs={blogs}
+        testimonials={testimonials}
+      />
+    </>
   );
 }
