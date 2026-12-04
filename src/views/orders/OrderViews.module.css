@@ -1254,6 +1254,12 @@
   }
 }
 
+@media (max-width: 440px) {
+  .tracker {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .atelierCard,
   .uploadDropzone,
@@ -1506,5 +1512,10 @@
 
   .historyCardFooter {
     justify-content: stretch;
+  }
+
+  .historyCardFooter > * {
+    flex: 1 1 100%;
+    text-align: center;
   }
 }

@@ -211,6 +211,29 @@
   padding-left: 18px;
 }
 
+.sidebarSectionLabel {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--kh-text-muted);
+  padding: 14px 16px 6px;
+}
+
+.navBadge {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background-color: var(--kh-primary);
+  color: #ffffff;
+  font-size: 10.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .sidebarFooter {
   padding: 12px 18px 20px;
   border-top: 1px solid var(--kh-divider);
@@ -651,9 +674,10 @@
    ========================================================= */
 .pageWrapper {
   flex: 1;
-  padding: 26px 36px 40px;
+  padding: 26px 36px 44px;
   max-width: 1680px;
   width: 100%;
+  margin-inline: auto;
 }
 
 .pageStack {
@@ -792,6 +816,9 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  justify-content: space-between;
+  height: 100%;
+  min-width: 0;
   gap: 14px;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
@@ -840,9 +867,14 @@
 
 .statInfo {
   width: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
 .statTitle {
+  display: block;
   font-size: 13px;
   font-weight: 500;
   color: #6b655f;
@@ -850,14 +882,18 @@
 }
 
 .statValue {
-  font-size: 21px;
+  display: block;
+  font-size: clamp(18px, 1.35vw, 22px);
   font-weight: 700;
   color: var(--kh-text-dark);
   letter-spacing: -0.02em;
-  margin-bottom: 8px;
+  line-height: 1.22;
+  margin-bottom: 10px;
+  word-break: break-word;
 }
 
 .statFooterLink {
+  margin-top: auto;
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -900,14 +936,53 @@
   border: 1px solid var(--kh-border);
   border-radius: 12px;
   padding: 24px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
 .cardHeader {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 12px;
   margin-bottom: 20px;
+}
+
+.cardTabsPill {
+  display: inline-flex;
+  align-items: center;
+  background-color: var(--kh-bg-page);
+  border: 1px solid var(--kh-border);
+  border-radius: 10px;
+  padding: 3px;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.cardTabBtn {
+  --btn-ripple: transparent;
+  padding: 6px 12px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #6b655f;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.cardTabBtn:hover {
+  color: var(--kh-primary);
+}
+
+.cardTabBtnActive {
+  background-color: var(--kh-primary);
+  color: #ffffff;
+}
+
+.cardTabBtnActive:hover {
+  color: #ffffff;
 }
 
 .cardHeaderTitle {
@@ -1143,6 +1218,7 @@
 }
 
 .listTitle {
+  display: block;
   font-size: 13px;
   font-weight: 600;
   color: var(--kh-text-dark);
@@ -1152,6 +1228,8 @@
 }
 
 .listSub {
+  display: block;
+  margin-top: 2px;
   font-size: 11.5px;
   color: var(--kh-text-muted);
   white-space: nowrap;
@@ -1247,10 +1325,12 @@
 }
 
 .tableCardSub {
+  display: block;
   color: var(--kh-text-muted);
   font-weight: 500;
-  font-size: 13.5px;
-  margin-left: 6px;
+  font-size: 13px;
+  margin: 4px 0 0;
+  line-height: 1.45;
 }
 
 .tableHeaderActions {
@@ -1624,6 +1704,17 @@
 /* =========================================================
    6. RESPONSIVE BREAKPOINTS
    ========================================================= */
+@media (min-width: 1680px) {
+  .pageWrapper {
+    max-width: 1760px;
+    padding: 32px 44px 52px;
+  }
+
+  .headerBar {
+    padding: 0 44px;
+  }
+}
+
 @media (max-width: 1360px) {
   .statsGrid5 {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1643,7 +1734,7 @@
   }
 
   .dashboardBottomGrid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -1691,7 +1782,9 @@
     padding: 20px;
   }
 
-  .statsGrid4 {
+  .statsGrid4,
+  .statsGrid5,
+  .dashboardBottomGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -1705,17 +1798,45 @@
     display: none;
   }
 
+  .popoverMenu {
+    width: min(310px, calc(100vw - 24px));
+    right: -6px;
+  }
+
   .statsGrid5,
   .statsGrid4,
+  .dashboardBottomGrid,
   .formGrid {
     grid-template-columns: 1fr;
   }
 
+  .tableCardTop {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 18px 18px 0;
+  }
+
+  .tableFiltersBar {
+    padding: 16px 18px;
+  }
+
+  .filterGroupLeft,
+  .searchInputWrap,
+  .selectInput {
+    width: 100%;
+  }
+
   .salesOverviewContent {
     flex-direction: column;
+    align-items: stretch;
   }
 
   .pageWrapper {
     padding: 16px 14px;
+  }
+
+  .dashboardCard,
+  .formPanel {
+    padding: 18px;
   }
 }

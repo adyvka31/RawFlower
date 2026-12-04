@@ -1,4 +1,5 @@
 import { STORAGE_PATHS } from '@/config/collections';
+import { triggerStorefrontRevalidate } from '@/lib/revalidateClient';
 import { uploadFile } from '@/lib/storage';
 import { isNonEmpty } from '@/lib/validators';
 import {
@@ -39,6 +40,7 @@ export const ColorController = {
         : input.imageUrl;
 
       const created = await ColorModel.create({ ...input, imageUrl });
+      triggerStorefrontRevalidate();
       return { success: true, data: created };
     } catch (error) {
       return {
@@ -62,6 +64,7 @@ export const ColorController = {
         ...input,
         ...(imageUrl !== undefined ? { imageUrl } : {}),
       });
+      triggerStorefrontRevalidate();
       return { success: true };
     } catch (error) {
       return {
@@ -74,6 +77,7 @@ export const ColorController = {
   async deleteColor(id: string): Promise<ActionResult> {
     try {
       await ColorModel.remove(id);
+      triggerStorefrontRevalidate();
       return { success: true };
     } catch (error) {
       return {

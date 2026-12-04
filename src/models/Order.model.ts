@@ -47,6 +47,8 @@ export interface Order extends TimestampFields {
   totalAmount: number;
   status: OrderStatus;
   paymentProofUrl?: string;
+  trackingNumber?: string;
+  adminNote?: string;
 }
 
 type CreateOrderInput = Omit<Order, 'id' | 'createdAt' | 'updatedAt'>;

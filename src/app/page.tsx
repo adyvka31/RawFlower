@@ -12,13 +12,15 @@ export const metadata = buildMetadata({
 });
 
 export default async function HomePage() {
-  const { categories, popularProducts, blogs } = await getStorefrontLandingData();
+  const { categories, popularProducts, blogs, testimonials } =
+    await getStorefrontLandingData();
 
   return (
     <LandingView
       categories={categories}
       popularProducts={popularProducts}
       blogs={blogs}
+      testimonials={testimonials}
     />
   );
 }

@@ -15,7 +15,9 @@ import {
   LayoutDashboard,
   Lock,
   LogOut,
+  Mail,
   Menu,
+  MessageSquareQuote,
   Package,
   Palette,
   Receipt,
@@ -27,19 +29,32 @@ import {
 } from 'lucide-react';
 import { ASSETS } from '@/config/assets';
 import { useAuth } from '@/context/AuthContext';
+import { InquiryController } from '@/controllers/Inquiry.controller';
 import { formatCurrency } from '@/lib/format';
 import { OrderModel, type Order } from '@/models';
 import styles from './AdminViews.module.css';
 
-const ADMIN_NAV_LINKS = [
-  { href: '/admin', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/admin/products', label: 'Product', icon: Package },
-  { href: '/admin/orders', label: 'Orders & Payments', icon: Receipt },
-  { href: '/admin/users', label: 'Users & Roles', icon: Users },
-  { href: '/admin/categories', label: 'Category', icon: FolderTree },
-  { href: '/admin/colors', label: 'Paper Colors', icon: Palette },
-  { href: '/admin/sliders', label: 'Sliders', icon: Images },
-  { href: '/admin/blogs', label: 'Blog & Journal', icon: FileText },
+const ADMIN_NAV_GROUPS = [
+  {
+    section: 'Overview & Transaksi',
+    items: [
+      { href: '/admin', label: 'Dashboard', icon: LayoutDashboard },
+      { href: '/admin/orders', label: 'Orders & Shipping', icon: Receipt },
+      { href: '/admin/users', label: 'Users & Roles', icon: Users },
+      { href: '/admin/inquiries', label: 'Get In Touch', icon: Mail },
+    ],
+  },
+  {
+    section: 'Storefront CMS',
+    items: [
+      { href: '/admin/products', label: 'Collections & Popular', icon: Package },
+      { href: '/admin/categories', label: 'Categories & Package', icon: FolderTree },
+      { href: '/admin/colors', label: 'Paper Colors', icon: Palette },
+      { href: '/admin/sliders', label: 'Shop Sliders', icon: Images },
+      { href: '/admin/blogs', label: 'Blog & Journal', icon: FileText },
+      { href: '/admin/testimonials', label: 'Testimonials', icon: MessageSquareQuote },
+    ],
+  },
 ];
 
 const CUSTOM_SUBLINKS = [
@@ -51,14 +66,16 @@ const CUSTOM_SUBLINKS = [
 ];
 
 const GLOBAL_SEARCH_INDEX = [
-  { title: 'Dashboard', category: 'Page', path: '/admin', desc: 'Ringkasan penjualan, katalog & aktivitas' },
-  { title: 'Manage Products', category: 'Catalog', path: '/admin/products', desc: 'Tambah, ubah produk, harga, stok & gambar' },
-  { title: 'Orders & Payments', category: 'Orders', path: '/admin/orders', desc: 'Tracking order, bukti transfer & status kurir' },
-  { title: 'Registered Users', category: 'Users', path: '/admin/users', desc: 'Pantau user terdaftar, role & total belanja' },
-  { title: 'Categories', category: 'Catalog', path: '/admin/categories', desc: 'Kelola kategori buket bunga' },
-  { title: 'Paper Colors', category: 'Catalog', path: '/admin/colors', desc: 'Kelola pilihan warna kertas wrapping' },
-  { title: 'Promotional Sliders', category: 'Content', path: '/admin/sliders', desc: 'Banner promo halaman Shop & Blog' },
-  { title: 'Blog & Journal', category: 'Content', path: '/admin/blogs', desc: 'Artikel editorial & panduan perawatan bunga' },
+  { title: 'Dashboard', category: 'Overview', path: '/admin', desc: 'Ringkasan penjualan, katalog, order & pesan' },
+  { title: 'Collections & Popular', category: 'Storefront', path: '/admin/products', desc: 'Kelola produk, popular selection homepage, stok & detail' },
+  { title: 'Orders & Shipping', category: 'Orders', path: '/admin/orders', desc: 'Verifikasi pembayaran, resi, & status pengiriman' },
+  { title: 'Users & Roles', category: 'Users', path: '/admin/users', desc: 'Tracking user terdaftar, role admin/customer & belanja' },
+  { title: 'Get In Touch Inquiries', category: 'Messages', path: '/admin/inquiries', desc: 'Pesan konsultasi buket dari form halaman depan' },
+  { title: 'Categories & Explore Package', category: 'Storefront', path: '/admin/categories', desc: 'Kategori & slider Explore Our Package di homepage' },
+  { title: 'Paper Colors', category: 'Storefront', path: '/admin/colors', desc: 'Opsi warna kertas pembungkus produk' },
+  { title: 'Shop Sliders', category: 'Content', path: '/admin/sliders', desc: 'Banner promo halaman Shop & Blog' },
+  { title: 'Blog & Journal', category: 'Content', path: '/admin/blogs', desc: 'Artikel editorial & halaman blog detail' },
+  { title: 'Testimonials', category: 'Content', path: '/admin/testimonials', desc: 'Kelola kartu testimoni Happy Customer di homepage' },
   { title: 'Custom Paper Items', category: 'Studio', path: '/admin/custom-products/paper', desc: 'Kertas wrapping Custom Bouquet Studio' },
   { title: 'Custom Flower Items', category: 'Studio', path: '/admin/custom-products/flower', desc: 'Bunga satuan drag & drop Custom Studio' },
   { title: 'Custom Bow Items', category: 'Studio', path: '/admin/custom-products/bow', desc: 'Pita dekoratif Custom Bouquet Studio' },
@@ -114,6 +131,18 @@ function getHeaderMeta(pathname: string): { title: string; subtitle: string } {
       subtitle: 'Publikasikan artikel dan inspirasi floral.',
     };
   }
+  if (pathname.startsWith('/admin/testimonials')) {
+    return {
+      title: 'Testimonials',
+      subtitle: 'Kelola ulasan Happy Customer yang tampil di halaman depan.',
+    };
+  }
+  if (pathname.startsWith('/admin/inquiries')) {
+    return {
+      title: 'Get In Touch',
+      subtitle: 'Kelola pesan masuk konsultasi & pertanyaan pelanggan.',
+    };
+  }
   if (pathname.startsWith('/admin/custom-products')) {
     return {
       title: 'Custom Products',
@@ -140,6 +169,7 @@ export function AdminLayoutShell({ children }: { children: ReactNode }) {
   const [notifOpen, setNotifOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [recentOrders, setRecentOrders] = useState<Order[]>([]);
+  const [unreadInquiriesCount, setUnreadInquiriesCount] = useState(0);
 
   const searchRef = useRef<HTMLDivElement>(null);
   const notifRef = useRef<HTMLDivElement>(null);
@@ -148,9 +178,17 @@ export function AdminLayoutShell({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!user || !isAdmin) return;
     let active = true;
-    OrderModel.findAll()
-      .then((list) => {
-        if (active) setRecentOrders(list.slice(0, 5));
+    Promise.all([
+      OrderModel.findAll().catch(() => [] as Order[]),
+      InquiryController.listInquiries().catch(() => ({ success: false, data: [] })),
+    ])
+      .then(([ordersList, inquiriesRes]) => {
+        if (!active) return;
+        setRecentOrders(ordersList.slice(0, 5));
+        const unread = (inquiriesRes.data ?? []).filter(
+          (item) => item.status === 'unread'
+        ).length;
+        setUnreadInquiriesCount(unread);
       })
       .catch(() => {});
     return () => {
@@ -260,29 +298,40 @@ export function AdminLayoutShell({ children }: { children: ReactNode }) {
         </div>
 
         <nav className={styles.navList} aria-label="Admin navigation">
-          {ADMIN_NAV_LINKS.map((item) => {
-            const Icon = item.icon;
-            const active =
-              item.href === '/admin'
-                ? pathname === '/admin'
-                : pathname.startsWith(item.href);
+          {ADMIN_NAV_GROUPS.map((group) => (
+            <div key={group.section}>
+              <p className={styles.sidebarSectionLabel}>{group.section}</p>
+              {group.items.map((item) => {
+                const Icon = item.icon;
+                const active =
+                  item.href === '/admin'
+                    ? pathname === '/admin'
+                    : pathname.startsWith(item.href);
 
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setMobileOpen(false)}
-                className={`${styles.navItem} ${
-                  active ? styles.navItemActive : ''
-                }`}
-              >
-                <span className={styles.navItemLeft}>
-                  <Icon size={18} strokeWidth={active ? 2 : 1.6} />
-                  <span>{item.label}</span>
-                </span>
-              </Link>
-            );
-          })}
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setMobileOpen(false)}
+                    className={`${styles.navItem} ${
+                      active ? styles.navItemActive : ''
+                    }`}
+                  >
+                    <span className={styles.navItemLeft}>
+                      <Icon size={18} strokeWidth={active ? 2 : 1.6} />
+                      <span>{item.label}</span>
+                    </span>
+                    {item.href === '/admin/inquiries' &&
+                      unreadInquiriesCount > 0 && (
+                        <span className={styles.navBadge}>
+                          {unreadInquiriesCount}
+                        </span>
+                      )}
+                  </Link>
+                );
+              })}
+            </div>
+          ))}
 
           <div>
             <button

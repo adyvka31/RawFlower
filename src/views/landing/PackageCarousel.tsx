@@ -1,15 +1,33 @@
 'use client';
 
-import Image from 'next/image';
+import Image, { type StaticImageData } from 'next/image';
 import Link from 'next/link';
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import bouquetRose from '@/assets/images/catalog/bouquet-rose.webp';
 import { ASSETS } from '@/config/assets';
+import { getOptimizedImageUrl } from '@/lib/storage';
+import type { Category } from '@/models';
 import { ScrollReveal } from '@/views/components/ScrollReveal';
 import styles from './PackageCarousel.module.css';
 
-const PACKAGES = [
+interface PackageCardItem {
+  id: string;
+  title: string;
+  subtitle: string;
+  image: StaticImageData | string;
+  alt: string;
+  href: string;
+}
+
+const FALLBACK_IMAGES: ReadonlyArray<StaticImageData> = [
+  ASSETS.landing.packageSpring.image,
+  ASSETS.landing.packageGraduation.image,
+  ASSETS.landing.heroFloralArrangement.image,
+  bouquetRose,
+];
+
+const STATIC_PACKAGES: PackageCardItem[] = [
   {
     id: 'spring-flowers',
     title: 'Spring Flowers',
@@ -50,7 +68,7 @@ const PACKAGES = [
     alt: ASSETS.landing.aboutStudio.alt,
     href: '/custom-bouquet',
   },
-] as const;
+];
 
 function mod(n: number, m: number): number {
   return ((n % m) + m) % m;
@@ -65,10 +83,54 @@ function getSlotClassName(offset: number): string {
 
 const VIRTUAL_OFFSETS = [-2, -1, 0, 1, 2] as const;
 
-export function PackageCarousel() {
+interface PackageCarouselProps {
+  categories?: Category[];
+}
+
+export function PackageCarousel({ categories }: PackageCarouselProps) {
+  const packages = useMemo<PackageCardItem[]>(() => {
+    if (!categories || categories.length === 0) {
+      return STATIC_PACKAGES;
+    }
+
+    const ordered = [...categories].sort(
+      (a, b) => Number(Boolean(b.isPopular)) - Number(Boolean(a.isPopular))
+    );
+
+    const mapped: PackageCardItem[] = ordered.map((cat, idx) => ({
+      id: cat.id,
+      title: cat.name,
+      subtitle: cat.description?.trim() || 'Artisan Curated Bouquet',
+      image: cat.imageUrl?.trim()
+        ? cat.imageUrl.trim()
+        : FALLBACK_IMAGES[idx % FALLBACK_IMAGES.length],
+      alt: `Koleksi paket ${cat.name} RawFlower`,
+      href: `/shop?category=${encodeURIComponent(cat.id)}`,
+    }));
+
+    mapped.push({
+      id: 'custom-atelier',
+      title: 'Custom Atelier',
+      subtitle: 'Design Your Own Bouquet',
+      image: ASSETS.landing.aboutStudio.image,
+      alt: ASSETS.landing.aboutStudio.alt,
+      href: '/custom-bouquet',
+    });
+
+    while (mapped.length < 5) {
+      const filler = STATIC_PACKAGES[mapped.length % STATIC_PACKAGES.length];
+      mapped.push({
+        ...filler,
+        id: `${filler.id}-pad-${mapped.length}`,
+      });
+    }
+
+    return mapped;
+  }, [categories]);
+
   const [step, setStep] = useState(1);
   const pointerStartX = useRef<number | null>(null);
-  const total = PACKAGES.length;
+  const total = packages.length;
   const activeIndex = mod(step, total);
 
   const handlePrev = () => setStep((s) => s - 1);
@@ -130,7 +192,7 @@ export function PackageCarousel() {
           <div className={styles.track3d}>
             {VIRTUAL_OFFSETS.map((offset) => {
               const virtualIdx = step + offset;
-              const pkg = PACKAGES[mod(virtualIdx, total)];
+              const pkg = packages[mod(virtualIdx, total)];
               const slotClass = getSlotClassName(offset);
               const isCenter = offset === 0;
 
@@ -149,13 +211,23 @@ export function PackageCarousel() {
                 >
                   <div className={styles.frame}>
                     <div className={styles.photoBox}>
-                      <Image
-                        src={pkg.image}
-                        alt={pkg.alt}
-                        className={styles.photo}
-                        sizes="(max-width: 720px) 72vw, 456px"
-                        placeholder="blur"
-                      />
+                      {typeof pkg.image === 'string' ? (
+                        <img
+                          src={getOptimizedImageUrl(pkg.image, { width: 820 })}
+                          alt={pkg.alt}
+                          className={styles.photo}
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      ) : (
+                        <Image
+                          src={pkg.image}
+                          alt={pkg.alt}
+                          className={styles.photo}
+                          sizes="(max-width: 720px) 72vw, 456px"
+                          placeholder="blur"
+                        />
+                      )}
                       <div className={styles.photoVignette} />
                     </div>
                   </div>
@@ -186,7 +258,7 @@ export function PackageCarousel() {
         </div>
 
         <div className={styles.dots} role="tablist" aria-label="Package selection">
-          {PACKAGES.map((pkg, idx) => (
+          {packages.map((pkg, idx) => (
             <button
               key={pkg.id}
               type="button"

@@ -1,6 +1,11 @@
 @import './reset.css';
 @import './tokens.css';
 
+html,
+body {
+  overflow-x: clip;
+}
+
 body {
   font-family: var(--font-sans);
   font-size: var(--text-base);

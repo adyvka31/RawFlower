@@ -82,3 +82,15 @@
   --z-drawer: 90;
   --z-modal: 110;
 }
+
+@media (min-width: 1600px) {
+  :root {
+    --container-max: 1380px;
+  }
+}
+
+@media (min-width: 1920px) {
+  :root {
+    --container-max: 1540px;
+  }
+}

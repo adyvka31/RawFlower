@@ -426,6 +426,12 @@
   color: var(--color-text-primary);
 }
 
+@media (min-width: 1600px) {
+  .formCard {
+    max-width: 540px;
+  }
+}
+
 @media (max-width: 960px) {
   .authScreen,
   .authScreenReversed {

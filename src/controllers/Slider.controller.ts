@@ -1,4 +1,5 @@
 import { STORAGE_PATHS } from '@/config/collections';
+import { triggerStorefrontRevalidate } from '@/lib/revalidateClient';
 import { uploadFile } from '@/lib/storage';
 import { isNonEmpty } from '@/lib/validators';
 import {
@@ -48,6 +49,7 @@ export const SliderController = {
         : input.imageUrl;
 
       const created = await SliderModel.create({ ...input, imageUrl });
+      triggerStorefrontRevalidate();
       return { success: true, data: created };
     } catch (error) {
       return {
@@ -71,6 +73,7 @@ export const SliderController = {
         ...input,
         ...(imageUrl !== undefined ? { imageUrl } : {}),
       });
+      triggerStorefrontRevalidate();
       return { success: true };
     } catch (error) {
       return {
@@ -83,6 +86,7 @@ export const SliderController = {
   async deleteSlider(id: string): Promise<ActionResult> {
     try {
       await SliderModel.remove(id);
+      triggerStorefrontRevalidate();
       return { success: true };
     } catch (error) {
       return {

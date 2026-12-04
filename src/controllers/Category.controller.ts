@@ -1,5 +1,6 @@
 import { STORAGE_PATHS } from '@/config/collections';
 import { slugify } from '@/lib/format';
+import { triggerStorefrontRevalidate } from '@/lib/revalidateClient';
 import { uploadFile } from '@/lib/storage';
 import { isNonEmpty } from '@/lib/validators';
 import {
@@ -41,6 +42,7 @@ export const CategoryController = {
         slug: input.slug?.trim() || slugify(input.name),
         imageUrl,
       });
+      triggerStorefrontRevalidate();
       return { success: true, data: created };
     } catch (error) {
       return {
@@ -65,6 +67,7 @@ export const CategoryController = {
         ...(input.name && !input.slug ? { slug: slugify(input.name) } : {}),
         ...(imageUrl !== undefined ? { imageUrl } : {}),
       });
+      triggerStorefrontRevalidate();
       return { success: true };
     } catch (error) {
       return {
@@ -77,6 +80,7 @@ export const CategoryController = {
   async deleteCategory(id: string): Promise<ActionResult> {
     try {
       await CategoryModel.remove(id);
+      triggerStorefrontRevalidate();
       return { success: true };
     } catch (error) {
       return {

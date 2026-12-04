@@ -8,6 +8,8 @@ export const COLLECTIONS = {
   CUSTOM_ITEMS: 'customItems',
   CARTS: 'carts',
   ORDERS: 'orders',
+  TESTIMONIALS: 'testimonials',
+  INQUIRIES: 'inquiries',
 } as const;
 
 export const STORAGE_PATHS = {

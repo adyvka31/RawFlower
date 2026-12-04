@@ -297,13 +297,19 @@
   color: var(--color-text-secondary);
 }
 
-@media (max-width: 960px) {
+@media (min-width: 1600px) {
+  .productGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1024px) {
   .sliderArrowLeft {
-    left: -12px;
+    left: 6px;
   }
 
   .sliderArrowRight {
-    right: -12px;
+    right: 6px;
   }
 
   .productGrid {

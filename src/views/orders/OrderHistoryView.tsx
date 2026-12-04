@@ -299,8 +299,11 @@ export function OrderHistoryView() {
                               </h2>
                               <p className={styles.historySubMeta}>
                                 {totalItems} Buket · Kurir:{' '}
-                                <strong>{order.shipping.courier}</strong> ·{' '}
-                                {order.paymentMethod.provider}
+                                <strong>{order.shipping.courier}</strong>
+                                {order.trackingNumber
+                                  ? ` (Resi: ${order.trackingNumber})`
+                                  : ''}{' '}
+                                · {order.paymentMethod.provider}
                               </p>
                               <p className={styles.historyAddress}>
                                 Penerima: {order.address.recipientName} —{' '}

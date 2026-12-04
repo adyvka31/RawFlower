@@ -11,7 +11,7 @@ import { useWishlist } from '@/context/WishlistContext';
 import { LANDING_TESTIMONIALS } from '@/data/testimonials';
 import { formatCurrency, formatDate } from '@/lib/format';
 import { getOptimizedImageUrl } from '@/lib/storage';
-import type { Blog, Category, Product } from '@/models';
+import type { Blog, Category, Product, Testimonial } from '@/models';
 import { PushPin3DIcon } from '@/views/components/PushPin3DIcon';
 import { ScrollReveal } from '@/views/components/ScrollReveal';
 import { StorefrontShell } from '@/views/components/StoreShell';
@@ -23,6 +23,7 @@ interface LandingViewProps {
   categories: Category[];
   popularProducts: Product[];
   blogs: Blog[];
+  testimonials?: Testimonial[];
 }
 
 function BottomBotanicalSpray({ className }: { className: string }) {
@@ -178,6 +179,7 @@ export function LandingView({
   categories,
   popularProducts,
   blogs,
+  testimonials,
 }: LandingViewProps) {
   const router = useRouter();
   const { user } = useAuth();
@@ -420,15 +422,22 @@ export function LandingView({
             className={styles.categoryStripBg}
             sizes="100vw"
           />
-          <Link href="/shop?category=cat-fresh-flower" className={styles.categoryStripItem}>
-            <ScrollReveal staggerIndex={0}>Fresh Flower</ScrollReveal>
-          </Link>
-          <Link href="/shop?category=cat-dummy-flower" className={styles.categoryStripItem}>
-            <ScrollReveal staggerIndex={1}>Dummy Flower</ScrollReveal>
-          </Link>
-          <Link href="/shop?category=cat-snack-bouquet" className={styles.categoryStripItem}>
-            <ScrollReveal staggerIndex={2}>Snack Bouquet</ScrollReveal>
-          </Link>
+          {(categories.length >= 3
+            ? categories.slice(0, 3)
+            : [
+                { id: 'cat-fresh-flower', name: 'Fresh Flower' },
+                { id: 'cat-dummy-flower', name: 'Dummy Flower' },
+                { id: 'cat-snack-bouquet', name: 'Snack Bouquet' },
+              ]
+          ).map((cat, idx) => (
+            <Link
+              key={cat.id}
+              href={`/shop?category=${encodeURIComponent(cat.id)}`}
+              className={styles.categoryStripItem}
+            >
+              <ScrollReveal staggerIndex={idx}>{cat.name}</ScrollReveal>
+            </Link>
+          ))}
           <Link href="/custom-bouquet" className={styles.categoryStripItem}>
             <ScrollReveal staggerIndex={3}>Custom Bouquet</ScrollReveal>
           </Link>
@@ -480,7 +489,7 @@ export function LandingView({
             sizes="100vw"
           />
           <div className={`container ${styles.packageInner}`}>
-            <PackageCarousel />
+            <PackageCarousel categories={categories} />
           </div>
         </section>
 
@@ -699,8 +708,15 @@ export function LandingView({
             </ScrollReveal>
 
             <div className={styles.testimonialGrid}>
-              {LANDING_TESTIMONIALS.map((item, idx) => {
-                const bgCard = ASSETS.landing.testimonialCards[item.variant];
+              {(testimonials && testimonials.length > 0
+                ? testimonials
+                : LANDING_TESTIMONIALS
+              ).map((item, idx) => {
+                const variantIndex =
+                  item.variant === 0 || item.variant === 1 || item.variant === 2
+                    ? item.variant
+                    : ((idx % 3) as 0 | 1 | 2);
+                const bgCard = ASSETS.landing.testimonialCards[variantIndex];
                 const isPinLeft = item.tiltDeg >= 0;
                 return (
                   <ScrollReveal

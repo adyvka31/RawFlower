@@ -1,5 +1,6 @@
 import { STORAGE_PATHS } from '@/config/collections';
 import { slugify } from '@/lib/format';
+import { triggerStorefrontRevalidate } from '@/lib/revalidateClient';
 import { uploadFile } from '@/lib/storage';
 import { isNonEmpty, isPositiveNumber } from '@/lib/validators';
 import {
@@ -105,6 +106,7 @@ export const ProductController = {
         images: [...(input.images ?? []), ...uploadedUrls],
       });
 
+      triggerStorefrontRevalidate();
       return { success: true, data: created };
     } catch (error) {
       return {
@@ -137,6 +139,7 @@ export const ProductController = {
         ...(nextImages ? { images: nextImages } : {}),
       });
 
+      triggerStorefrontRevalidate();
       return { success: true };
     } catch (error) {
       return {
@@ -149,6 +152,7 @@ export const ProductController = {
   async deleteProduct(id: string): Promise<ActionResult> {
     try {
       await ProductModel.remove(id);
+      triggerStorefrontRevalidate();
       return { success: true };
     } catch (error) {
       return {

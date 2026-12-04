@@ -141,10 +141,19 @@ export const CheckoutController = {
 
   async updateOrderStatus(
     orderId: string,
-    status: OrderStatus
+    status: OrderStatus,
+    extras?: { trackingNumber?: string; adminNote?: string }
   ): Promise<ActionResult> {
     try {
-      await OrderModel.updateStatus(orderId, status);
+      await OrderModel.update(orderId, {
+        status,
+        ...(extras?.trackingNumber !== undefined
+          ? { trackingNumber: extras.trackingNumber }
+          : {}),
+        ...(extras?.adminNote !== undefined
+          ? { adminNote: extras.adminNote }
+          : {}),
+      });
       return { success: true };
     } catch (error) {
       return {

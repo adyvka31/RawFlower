@@ -397,4 +397,9 @@
   .rowTwo {
     grid-template-columns: 1fr;
   }
+
+  .formPlaneWrap {
+    width: 36px;
+    height: 36px;
+  }
 }

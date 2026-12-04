@@ -1,5 +1,6 @@
 import { STORAGE_PATHS } from '@/config/collections';
 import { slugify } from '@/lib/format';
+import { triggerStorefrontRevalidate } from '@/lib/revalidateClient';
 import { uploadFile } from '@/lib/storage';
 import { isNonEmpty } from '@/lib/validators';
 import {
@@ -67,6 +68,7 @@ export const BlogController = {
         slug: input.slug?.trim() || slugify(input.title),
         imageUrl,
       });
+      triggerStorefrontRevalidate();
       return { success: true, data: created };
     } catch (error) {
       return {
@@ -91,6 +93,7 @@ export const BlogController = {
         ...(input.title && !input.slug ? { slug: slugify(input.title) } : {}),
         ...(imageUrl !== undefined ? { imageUrl } : {}),
       });
+      triggerStorefrontRevalidate();
       return { success: true };
     } catch (error) {
       return {
@@ -103,6 +106,7 @@ export const BlogController = {
   async deleteBlog(id: string): Promise<ActionResult> {
     try {
       await BlogModel.remove(id);
+      triggerStorefrontRevalidate();
       return { success: true };
     } catch (error) {
       return {

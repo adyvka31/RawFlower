@@ -451,6 +451,12 @@ export function OrderStatusView({ orderId }: { orderId: string }) {
                             {order?.shipping.courier ?? 'RawFlower Express'}
                           </strong>
                         </div>
+                        {order?.trackingNumber && (
+                          <div className={styles.costRow}>
+                            <span>Nomor Resi</span>
+                            <strong>{order.trackingNumber}</strong>
+                          </div>
+                        )}
                         <div className={styles.costRow}>
                           <span>Subtotal Produk</span>
                           <span>

@@ -7,6 +7,7 @@ import { ColorController } from '@/controllers/Color.controller';
 import { CustomBouquetController } from '@/controllers/CustomBouquet.controller';
 import { ProductController } from '@/controllers/Product.controller';
 import { SliderController } from '@/controllers/Slider.controller';
+import { TestimonialController } from '@/controllers/Testimonial.controller';
 import {
   FALLBACK_BLOGS,
   FALLBACK_CATEGORIES,
@@ -15,6 +16,7 @@ import {
   FALLBACK_PRODUCTS,
   FALLBACK_SLIDERS,
 } from '@/data/fallback';
+import { LANDING_TESTIMONIALS } from '@/data/testimonials';
 import type {
   Blog,
   Category,
@@ -22,6 +24,7 @@ import type {
   PaperColor,
   Product,
   Slider,
+  Testimonial,
 } from '@/models';
 
 const STOREFRONT_REVALIDATE_SECONDS = 60;
@@ -118,11 +121,36 @@ const fetchCustomItemsCached = unstable_cache(
   { revalidate: STOREFRONT_REVALIDATE_SECONDS }
 );
 
+const FALLBACK_TESTIMONIALS_LIST: Testimonial[] = LANDING_TESTIMONIALS.map(
+  (item, idx) => ({
+    ...item,
+    order: idx + 1,
+    isActive: true,
+    createdAt: '',
+    updatedAt: '',
+  })
+);
+
+const fetchTestimonialsCached = unstable_cache(
+  async (): Promise<Testimonial[]> => {
+    if (!isFirebaseConfigured) return FALLBACK_TESTIMONIALS_LIST;
+    const res = await withTimeout(TestimonialController.listTestimonials(true), {
+      success: false,
+    });
+    return res.success && res.data?.length
+      ? res.data
+      : FALLBACK_TESTIMONIALS_LIST;
+  },
+  ['storefront-testimonials'],
+  { revalidate: STOREFRONT_REVALIDATE_SECONDS }
+);
+
 export const getStorefrontLandingData = cache(async () => {
-  const [categories, products, blogs] = await Promise.all([
+  const [categories, products, blogs, testimonials] = await Promise.all([
     fetchCategoriesCached(),
     fetchProductsCached(),
     fetchBlogsCached(),
+    fetchTestimonialsCached(),
   ]);
 
   const featured = products.filter((p) => p.isFeatured);
@@ -132,6 +160,7 @@ export const getStorefrontLandingData = cache(async () => {
     categories,
     popularProducts,
     blogs,
+    testimonials,
   };
 });
 

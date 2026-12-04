@@ -990,6 +990,21 @@
   }
 }
 
+@media (max-width: 420px) {
+  .channelGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .lineItemRow {
+    grid-template-columns: 44px minmax(0, 1fr);
+  }
+
+  .lineItemPrice {
+    grid-column: 2;
+    text-align: left;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .atelierCard,
   .courierCard,

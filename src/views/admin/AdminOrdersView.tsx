@@ -50,6 +50,7 @@ export function AdminOrdersView() {
   const [searchTerm, setSearchTerm] = useState('');
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
+  const [trackingInput, setTrackingInput] = useState('');
   const [feedback, setFeedback] = useState<string | null>(null);
 
   const fetchData = async () => {
@@ -130,14 +131,26 @@ export function AdminOrdersView() {
     [orders, selectedOrderId]
   );
 
-  const handleStatusChange = async (orderId: string, nextStatus: OrderStatus) => {
+  const handleStatusChange = async (
+    orderId: string,
+    nextStatus: OrderStatus,
+    trackingNumber?: string
+  ) => {
     setUpdatingId(orderId);
     setFeedback(null);
-    const res = await CheckoutController.updateOrderStatus(orderId, nextStatus);
+    const res = await CheckoutController.updateOrderStatus(orderId, nextStatus, {
+      ...(trackingNumber !== undefined ? { trackingNumber } : {}),
+    });
     if (res.success) {
       setOrders((prev) =>
         prev.map((order) =>
-          order.id === orderId ? { ...order, status: nextStatus } : order
+          order.id === orderId
+            ? {
+                ...order,
+                status: nextStatus,
+                ...(trackingNumber !== undefined ? { trackingNumber } : {}),
+              }
+            : order
         )
       );
       setFeedback(
@@ -308,8 +321,8 @@ export function AdminOrdersView() {
             </div>
 
             <div className={styles.field}>
-              <span className={styles.label}>Verifikasi Pembayaran &amp; Status</span>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+              <span className={styles.label}>Verifikasi Pembayaran &amp; Nomor Resi</span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
                 <select
                   className={styles.selectInput}
                   value={selectedOrder.status}
@@ -317,7 +330,8 @@ export function AdminOrdersView() {
                   onChange={(e) =>
                     handleStatusChange(
                       selectedOrder.id,
-                      e.target.value as OrderStatus
+                      e.target.value as OrderStatus,
+                      trackingInput || selectedOrder.trackingNumber
                     )
                   }
                 >
@@ -339,6 +353,29 @@ export function AdminOrdersView() {
                 ) : (
                   <span className={styles.itemSecondary}>Belum ada bukti bayar</span>
                 )}
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 8 }}>
+                <input
+                  type="text"
+                  className={styles.input}
+                  placeholder="Input No. Resi / Kurir Tracking..."
+                  value={trackingInput}
+                  onChange={(e) => setTrackingInput(e.target.value)}
+                />
+                <button
+                  type="button"
+                  className={styles.btnSolid}
+                  disabled={updatingId === selectedOrder.id}
+                  onClick={() =>
+                    handleStatusChange(
+                      selectedOrder.id,
+                      selectedOrder.status,
+                      trackingInput.trim()
+                    )
+                  }
+                >
+                  Simpan Resi
+                </button>
               </div>
             </div>
 
@@ -506,6 +543,9 @@ export function AdminOrdersView() {
                         </p>
                         <p className={styles.itemSecondary}>
                           {order.shipping?.courier} • {order.address?.city}
+                          {order.trackingNumber
+                            ? ` • Resi: ${order.trackingNumber}`
+                            : ''}
                         </p>
                       </td>
 
@@ -569,11 +609,12 @@ export function AdminOrdersView() {
                           type="button"
                           className={styles.actionIconBtn}
                           title="Lihat detail pesanan"
-                          onClick={() =>
-                            setSelectedOrderId((prev) =>
-                              prev === order.id ? null : order.id
-                            )
-                          }
+                          onClick={() => {
+                            const nextId =
+                              selectedOrderId === order.id ? null : order.id;
+                            setSelectedOrderId(nextId);
+                            setTrackingInput(order.trackingNumber ?? '');
+                          }}
                         >
                           <Eye size={15} />
                         </button>

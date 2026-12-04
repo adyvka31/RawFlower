@@ -11,6 +11,8 @@ import {
   FolderOpen,
   Images,
   Layers,
+  Mail,
+  MessageSquareQuote,
   Package,
   Palette,
   ShoppingBag,
@@ -20,8 +22,10 @@ import { BlogController } from '@/controllers/Blog.controller';
 import { CategoryController } from '@/controllers/Category.controller';
 import { ColorController } from '@/controllers/Color.controller';
 import { CustomBouquetController } from '@/controllers/CustomBouquet.controller';
+import { InquiryController } from '@/controllers/Inquiry.controller';
 import { ProductController } from '@/controllers/Product.controller';
 import { SliderController } from '@/controllers/Slider.controller';
+import { TestimonialController } from '@/controllers/Testimonial.controller';
 import { UserController } from '@/controllers/User.controller';
 import { formatCurrency, formatDate } from '@/lib/format';
 import { OrderModel, type Order, type OrderStatus, type Product, type User } from '@/models';
@@ -39,6 +43,9 @@ interface DashboardMetrics {
   blogsCount: number;
   publishedBlogsCount: number;
   customItemsCount: number;
+  testimonialsCount: number;
+  unreadInquiriesCount: number;
+  inquiriesCount: number;
   users: User[];
   products: Product[];
   orders: Order[];
@@ -87,6 +94,9 @@ export function AdminDashboardOverview() {
     blogsCount: 0,
     publishedBlogsCount: 0,
     customItemsCount: 0,
+    testimonialsCount: 0,
+    unreadInquiriesCount: 0,
+    inquiriesCount: 0,
     users: [],
     products: [],
     orders: [],
@@ -105,6 +115,8 @@ export function AdminDashboardOverview() {
         slidersRes,
         blogsRes,
         customRes,
+        testimonialsRes,
+        inquiriesRes,
         usersRes,
         ordersData,
       ] = await Promise.all([
@@ -114,6 +126,8 @@ export function AdminDashboardOverview() {
         SliderController.listSliders(),
         BlogController.listBlogs(false),
         CustomBouquetController.listAllCustomItems(),
+        TestimonialController.listTestimonials(false),
+        InquiryController.listInquiries(),
         UserController.listAllUsers(),
         OrderModel.findAll().catch(() => [] as Order[]),
       ]);
@@ -121,6 +135,7 @@ export function AdminDashboardOverview() {
       const products = productsRes.data ?? [];
       const sliders = slidersRes.data ?? [];
       const blogs = blogsRes.data ?? [];
+      const inquiries = inquiriesRes.data ?? [];
       const users = (usersRes.data ?? []).sort((a, b) =>
         (b.createdAt ?? '').localeCompare(a.createdAt ?? '')
       );
@@ -138,6 +153,9 @@ export function AdminDashboardOverview() {
         blogsCount: blogs.length,
         publishedBlogsCount: blogs.filter((item) => item.isPublished).length,
         customItemsCount: customRes.data?.length ?? 0,
+        testimonialsCount: testimonialsRes.data?.length ?? 0,
+        unreadInquiriesCount: inquiries.filter((item) => item.status === 'unread').length,
+        inquiriesCount: inquiries.length,
         users,
         products,
         orders,
@@ -411,33 +429,30 @@ export function AdminDashboardOverview() {
                   : 'Pergerakan revenue terkonfirmasi dan komposisi status pesanan'}
               </p>
             </div>
-            <div className={styles.tabsContainer} style={{ marginBottom: 0 }}>
+            <div className={styles.cardTabsPill}>
               <button
                 type="button"
-                className={`${styles.tabBtn} ${
-                  chartRange === '7d' ? styles.tabBtnActive : ''
+                className={`${styles.cardTabBtn} ${
+                  chartRange === '7d' ? styles.cardTabBtnActive : ''
                 }`}
-                style={{ padding: '7px 14px', fontSize: 12 }}
                 onClick={() => setChartRange('7d')}
               >
                 7 Hari
               </button>
               <button
                 type="button"
-                className={`${styles.tabBtn} ${
-                  chartRange === '30d' ? styles.tabBtnActive : ''
+                className={`${styles.cardTabBtn} ${
+                  chartRange === '30d' ? styles.cardTabBtnActive : ''
                 }`}
-                style={{ padding: '7px 14px', fontSize: 12 }}
                 onClick={() => setChartRange('30d')}
               >
                 14 Hari
               </button>
               <button
                 type="button"
-                className={`${styles.tabBtn} ${
-                  chartRange === 'all' ? styles.tabBtnActive : ''
+                className={`${styles.cardTabBtn} ${
+                  chartRange === 'all' ? styles.cardTabBtnActive : ''
                 }`}
-                style={{ padding: '7px 14px', fontSize: 12 }}
                 onClick={() => setChartRange('all')}
               >
                 6 Bulan
@@ -637,6 +652,32 @@ export function AdminDashboardOverview() {
               <span className={styles.glanceName}>Artikel Blog</span>
               <strong className={styles.glanceValue}>
                 {metrics.publishedBlogsCount}/{metrics.blogsCount}
+              </strong>
+            </Link>
+
+            <Link href="/admin/testimonials" className={styles.glanceItem}>
+              <span className={`${styles.glanceIcon} ${styles.iconPurple}`}>
+                <MessageSquareQuote size={16} />
+              </span>
+              <span className={styles.glanceName}>Testimoni Landing</span>
+              <strong className={styles.glanceValue}>
+                {metrics.testimonialsCount}
+              </strong>
+            </Link>
+
+            <Link href="/admin/inquiries" className={styles.glanceItem}>
+              <span
+                className={`${styles.glanceIcon} ${
+                  metrics.unreadInquiriesCount > 0 ? styles.iconRed : styles.iconGreen
+                }`}
+              >
+                <Mail size={16} />
+              </span>
+              <span className={styles.glanceName}>Pesan Get In Touch</span>
+              <strong className={styles.glanceValue}>
+                {metrics.unreadInquiriesCount > 0
+                  ? `${metrics.unreadInquiriesCount} baru`
+                  : metrics.inquiriesCount}
               </strong>
             </Link>
           </div>

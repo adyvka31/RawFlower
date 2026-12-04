@@ -12,6 +12,7 @@ import {
   User,
 } from 'lucide-react';
 import { ASSETS } from '@/config/assets';
+import { InquiryController } from '@/controllers/Inquiry.controller';
 import { isNonEmpty, isValidEmail } from '@/lib/validators';
 import { PaperPlane3DIcon } from '@/views/components/PaperPlane3DIcon';
 import { ScrollReveal } from '@/views/components/ScrollReveal';
@@ -58,17 +59,21 @@ export function ContactSection() {
 
     setSending(true);
     try {
-      const { isFirebaseConfigured, getFirebaseDb } = await import(
-        '@/config/firebase'
-      );
+      const { isFirebaseConfigured } = await import('@/config/firebase');
       if (isFirebaseConfigured) {
-        const { addDoc, collection } = await import('firebase/firestore');
-        const db = getFirebaseDb();
-        await addDoc(collection(db, 'inquiries'), {
+        const res = await InquiryController.submitInquiry({
           topic,
-          ...form,
-          createdAt: new Date().toISOString(),
+          firstName: form.firstName,
+          lastName: form.lastName,
+          email: form.email,
+          phone: form.phone,
+          message: form.message,
         });
+        if (!res.success) {
+          setError(res.error || 'Terjadi kendala saat mengirim pesan. Silakan coba lagi.');
+          setSending(false);
+          return;
+        }
       }
       setSubmitted(true);
       setForm(INITIAL_FORM);

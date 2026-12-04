@@ -1,4 +1,5 @@
 import { STORAGE_PATHS } from '@/config/collections';
+import { triggerStorefrontRevalidate } from '@/lib/revalidateClient';
 import { uploadFile } from '@/lib/storage';
 import { isNonEmpty, isPositiveNumber } from '@/lib/validators';
 import {
@@ -55,6 +56,7 @@ export const CustomBouquetController = {
         : input.imageUrl;
 
       const created = await CustomItemModel.create({ ...input, imageUrl });
+      triggerStorefrontRevalidate();
       return { success: true, data: created };
     } catch (error) {
       return {
@@ -78,6 +80,7 @@ export const CustomBouquetController = {
         ...input,
         ...(imageUrl !== undefined ? { imageUrl } : {}),
       });
+      triggerStorefrontRevalidate();
       return { success: true };
     } catch (error) {
       return {
@@ -90,6 +93,7 @@ export const CustomBouquetController = {
   async deleteCustomItem(id: string): Promise<ActionResult> {
     try {
       await CustomItemModel.remove(id);
+      triggerStorefrontRevalidate();
       return { success: true };
     } catch (error) {
       return {

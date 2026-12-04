@@ -8,3 +8,5 @@ export * from './Product.model';
 export * from './CustomItem.model';
 export * from './Cart.model';
 export * from './Order.model';
+export * from './Testimonial.model';
+export * from './Inquiry.model';
