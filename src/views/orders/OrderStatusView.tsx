@@ -10,6 +10,7 @@ import {
   CreditCard,
   ExternalLink,
   Flower2,
+  Lock,
   MapPin,
   PackageCheck,
   Printer,
@@ -17,6 +18,7 @@ import {
   Truck,
 } from 'lucide-react';
 import { ASSETS } from '@/config/assets';
+import { useAuth } from '@/context/AuthContext';
 import { formatCurrency } from '@/lib/format';
 import type { Order, OrderStatus } from '@/models';
 import { ScrollReveal } from '@/views/components/ScrollReveal';
@@ -118,11 +120,14 @@ function StepIcon({ kind }: { kind: OrderStepMeta['icon'] }) {
 }
 
 export function OrderStatusView({ orderId }: { orderId: string }) {
+  const { user, loading: authLoading, isAdmin } = useAuth();
   const [order, setOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);
   const [copiedId, setCopiedId] = useState(false);
 
   useEffect(() => {
+    if (authLoading || !user) return;
+
     let active = true;
     void import('@/controllers/Checkout.controller').then(
       async ({ CheckoutController }) => {
@@ -137,7 +142,7 @@ export function OrderStatusView({ orderId }: { orderId: string }) {
     return () => {
       active = false;
     };
-  }, [orderId]);
+  }, [orderId, user, authLoading]);
 
   const currentStatus: OrderStatus = order?.status ?? 'paid';
   const activeStepIndex = Math.max(
@@ -193,6 +198,10 @@ export function OrderStatusView({ orderId }: { orderId: string }) {
                 <span aria-hidden="true">/</span>
                 <Link href="/shop" className={styles.crumbLink}>
                   Shop
+                </Link>
+                <span aria-hidden="true">/</span>
+                <Link href="/orders" className={styles.crumbLink}>
+                  Pesanan Saya
                 </Link>
                 <span aria-hidden="true">/</span>
                 <span className={styles.crumbCurrent}>Status Pesanan</span>
@@ -263,13 +272,61 @@ export function OrderStatusView({ orderId }: { orderId: string }) {
             </section>
           </ScrollReveal>
 
-          {loading ? (
+          {authLoading || (Boolean(user) && loading) ? (
             <ScrollReveal staggerIndex={2}>
               <div className={styles.loadingCard}>
                 <div className={styles.loadingPulse} aria-hidden="true" />
                 <p className={styles.loadingText}>
                   Memuat detail resi pesanan Anda...
                 </p>
+              </div>
+            </ScrollReveal>
+          ) : !user ? (
+            <ScrollReveal staggerIndex={2}>
+              <div className={styles.stateCard}>
+                <div className={styles.stateIconWrap} aria-hidden="true">
+                  <Lock size={24} />
+                </div>
+                <h2 className={styles.stateHeading}>
+                  Masuk untuk Melihat Status Pesanan
+                </h2>
+                <p className={styles.stateCopy}>
+                  Silakan masuk ke akun RawFlower Anda untuk melacak status
+                  pengiriman dan rincian pesanan.
+                </p>
+                <div className={styles.stateActions}>
+                  <Link
+                    href="/auth/signin"
+                    data-pos-btn
+                    className={styles.primaryActionLink}
+                  >
+                    <span>Sign In</span>
+                    <ArrowRight size={14} />
+                  </Link>
+                </div>
+              </div>
+            </ScrollReveal>
+          ) : order && order.userId !== user.uid && !isAdmin ? (
+            <ScrollReveal staggerIndex={2}>
+              <div className={styles.stateCard}>
+                <div className={styles.stateIconWrap} aria-hidden="true">
+                  <Lock size={24} />
+                </div>
+                <h2 className={styles.stateHeading}>Akses Pesanan Dibatasi</h2>
+                <p className={styles.stateCopy}>
+                  Pesanan ini terdaftar pada akun lain. Silakan buka halaman
+                  Pesanan Saya untuk melihat riwayat pembelian Anda.
+                </p>
+                <div className={styles.stateActions}>
+                  <Link
+                    href="/orders"
+                    data-pos-btn
+                    className={styles.primaryActionLink}
+                  >
+                    <span>Pesanan Saya</span>
+                    <ArrowRight size={14} />
+                  </Link>
+                </div>
               </div>
             </ScrollReveal>
           ) : (
@@ -435,11 +492,11 @@ export function OrderStatusView({ orderId }: { orderId: string }) {
 
                     <div className={styles.receiptActions}>
                       <Link
-                        href="/custom-bouquet"
+                        href="/orders"
                         data-pos-btn
                         className={styles.secondaryActionLink}
                       >
-                        <span>Rangkai Custom Bouquet</span>
+                        <span>Riwayat Pesanan</span>
                       </Link>
                       <Link
                         href="/shop"

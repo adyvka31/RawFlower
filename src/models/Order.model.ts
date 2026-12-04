@@ -7,6 +7,7 @@ import {
   orderBy,
   query,
   updateDoc,
+  where,
 } from 'firebase/firestore';
 import { COLLECTIONS } from '@/config/collections';
 import { getFirebaseDb } from '@/config/firebase';
@@ -63,6 +64,21 @@ export const OrderModel = {
       id: item.id,
       ...(item.data() as Omit<Order, 'id'>),
     }));
+  },
+
+  async findByUserId(userId: string): Promise<Order[]> {
+    const db = getFirebaseDb();
+    const q = query(
+      collection(db, COLLECTIONS.ORDERS),
+      where('userId', '==', userId)
+    );
+    const snapshot = await getDocs(q);
+    return snapshot.docs
+      .map((item) => ({
+        id: item.id,
+        ...(item.data() as Omit<Order, 'id'>),
+      }))
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   },
 
   async findById(id: string): Promise<Order | null> {

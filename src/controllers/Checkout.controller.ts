@@ -31,6 +31,12 @@ export const CheckoutController = {
     userId: string,
     checkoutInput: CheckoutInput
   ): Promise<ActionResult<Order>> {
+    if (!isNonEmpty(userId)) {
+      return {
+        success: false,
+        error: 'Silakan masuk terlebih dahulu untuk membuat pesanan.',
+      };
+    }
     if (!checkoutInput.items.length) {
       return { success: false, error: 'Cannot checkout with an empty cart.' };
     }
@@ -74,6 +80,13 @@ export const CheckoutController = {
     orderId: string,
     paymentData?: PaymentConfirmationData
   ): Promise<ActionResult> {
+    if (!isNonEmpty(paymentData?.userId)) {
+      return {
+        success: false,
+        error: 'Silakan masuk terlebih dahulu untuk mengonfirmasi pembayaran.',
+      };
+    }
+
     try {
       let paymentProofUrl: string | undefined;
       if (paymentData?.proofFile && paymentData.userId) {
@@ -107,6 +120,21 @@ export const CheckoutController = {
       return {
         success: false,
         error: error instanceof Error ? error.message : 'Failed to get order status',
+      };
+    }
+  },
+
+  async listUserOrders(userId: string): Promise<ActionResult<Order[]>> {
+    if (!isNonEmpty(userId)) {
+      return { success: false, error: 'User ID is required.' };
+    }
+    try {
+      const orders = await OrderModel.findByUserId(userId);
+      return { success: true, data: orders };
+    } catch (error) {
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : 'Failed to list orders',
       };
     }
   },

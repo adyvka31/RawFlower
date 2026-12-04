@@ -294,6 +294,80 @@
   margin-bottom: var(--space-5);
 }
 
+.guardCard {
+  background-color: var(--color-bg-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  padding: var(--space-10) var(--space-6);
+  max-width: 560px;
+  margin: var(--space-8) auto;
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  color: var(--color-text-heading);
+}
+
+.toolbarRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.chipSelectGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chipToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0.38rem 0.75rem;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border-strong);
+  background-color: var(--color-bg-primary);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-text-heading);
+  cursor: pointer;
+}
+
+.imageGalleryStrip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.imagePreviewItem {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--color-border-strong);
+}
+
+.imageRemoveBadge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(56, 29, 20, 0.86);
+  color: #fff;
+  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
 @media (max-width: 900px) {
   .adminShell {
     grid-template-columns: 1fr;

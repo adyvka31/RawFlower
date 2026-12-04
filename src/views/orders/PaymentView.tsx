@@ -21,6 +21,7 @@ import {
   CreditCard,
   Flower2,
   ImagePlus,
+  Lock,
   QrCode,
   ShieldCheck,
   Sparkles,
@@ -48,7 +49,7 @@ function formatFileSize(bytes: number): string {
 
 export function PaymentView({ orderId }: { orderId: string }) {
   const router = useRouter();
-  const { user } = useAuth();
+  const { user, loading: authLoading, isAdmin } = useAuth();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [order, setOrder] = useState<Order | null>(null);
@@ -62,6 +63,11 @@ export function PaymentView({ orderId }: { orderId: string }) {
   const [error, setError] = useState('');
 
   useEffect(() => {
+    if (authLoading) return;
+    if (!user) {
+      return;
+    }
+
     let active = true;
     void import('@/controllers/Checkout.controller').then(
       async ({ CheckoutController }) => {
@@ -76,7 +82,7 @@ export function PaymentView({ orderId }: { orderId: string }) {
     return () => {
       active = false;
     };
-  }, [orderId]);
+  }, [orderId, user, authLoading]);
 
   const previewUrl = useMemo(() => {
     if (!proofFile) return null;
@@ -135,6 +141,10 @@ export function PaymentView({ orderId }: { orderId: string }) {
   };
 
   const handleConfirm = async () => {
+    if (!user) {
+      router.push('/auth/signin');
+      return;
+    }
     setError('');
     setSubmitting(true);
 
@@ -219,13 +229,68 @@ export function PaymentView({ orderId }: { orderId: string }) {
             </header>
           </ScrollReveal>
 
-          {loading ? (
+          {authLoading || (Boolean(user) && loading) ? (
             <ScrollReveal staggerIndex={1}>
               <div className={styles.loadingCard}>
                 <div className={styles.loadingPulse} aria-hidden="true" />
                 <p className={styles.loadingText}>
                   Menyiapkan rincian tagihan RawFlower Anda...
                 </p>
+              </div>
+            </ScrollReveal>
+          ) : !user ? (
+            <ScrollReveal staggerIndex={1}>
+              <div className={styles.stateCard}>
+                <div className={styles.stateIconWrap} aria-hidden="true">
+                  <Lock size={24} />
+                </div>
+                <h2 className={styles.stateHeading}>
+                  Masuk untuk Melakukan Pembayaran
+                </h2>
+                <p className={styles.stateCopy}>
+                  Halaman pembayaran dan pemesanan hanya tersedia untuk pengguna
+                  yang sudah masuk ke akun RawFlower.
+                </p>
+                <div className={styles.stateActions}>
+                  <Link
+                    href="/auth/signin"
+                    data-pos-btn
+                    className={styles.primaryActionLink}
+                  >
+                    <span>Sign In</span>
+                    <ArrowRight size={14} />
+                  </Link>
+                  <Link
+                    href="/shop"
+                    data-pos-btn
+                    className={styles.secondaryActionLink}
+                  >
+                    <span>Kembali ke Shop</span>
+                  </Link>
+                </div>
+              </div>
+            </ScrollReveal>
+          ) : order && order.userId !== user.uid && !isAdmin ? (
+            <ScrollReveal staggerIndex={1}>
+              <div className={styles.stateCard}>
+                <div className={styles.stateIconWrap} aria-hidden="true">
+                  <Lock size={24} />
+                </div>
+                <h2 className={styles.stateHeading}>Akses Pesanan Dibatasi</h2>
+                <p className={styles.stateCopy}>
+                  Tagihan pembayaran ini milik akun lain. Silakan lihat daftar
+                  pesanan pada akun Anda sendiri.
+                </p>
+                <div className={styles.stateActions}>
+                  <Link
+                    href="/orders"
+                    data-pos-btn
+                    className={styles.primaryActionLink}
+                  >
+                    <span>Riwayat Pesanan Saya</span>
+                    <ArrowRight size={14} />
+                  </Link>
+                </div>
               </div>
             </ScrollReveal>
           ) : (

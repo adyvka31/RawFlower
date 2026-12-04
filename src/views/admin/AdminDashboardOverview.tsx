@@ -85,12 +85,17 @@ export function AdminDashboardOverview() {
         <div>
           <h1 className={styles.pageTitle}>Admin Dashboard</h1>
           <p className={styles.pageSubtitle}>
-            Ringkasan katalog, konten blog, custom product, dan pesanan RawFlower
+            Ringkasan katalog, user terdaftar, blog, custom product, order &amp; pembayaran
           </p>
         </div>
-        <Link href="/admin/products" className={styles.primaryBtn}>
-          + Kelola Produk
-        </Link>
+        <div style={{ display: 'flex', gap: 10 }}>
+          <Link href="/admin/orders" className={styles.secondaryBtn}>
+            Kelola Orders &amp; Payments
+          </Link>
+          <Link href="/admin/products" className={styles.primaryBtn}>
+            + Kelola Produk
+          </Link>
+        </div>
       </div>
 
       <section className={styles.kpiGrid}>
@@ -114,16 +119,21 @@ export function AdminDashboardOverview() {
           <p className={styles.kpiLabel}>Custom Items</p>
           <p className={styles.kpiValue}>{counts.customItems}</p>
         </Link>
-        <div className={styles.kpiCard}>
+        <Link href="/admin/orders" className={styles.kpiCard}>
           <p className={styles.kpiLabel}>Orders</p>
           <p className={styles.kpiValue}>{counts.orders}</p>
-        </div>
+        </Link>
       </section>
 
       <section>
-        <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.5rem', marginBottom: 12 }}>
-          Recent Orders & Status
-        </h2>
+        <div className={styles.headerBar} style={{ marginBottom: 12 }}>
+          <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.5rem' }}>
+            Recent Orders &amp; Payments
+          </h2>
+          <Link href="/admin/orders" className={styles.secondaryBtn}>
+            Lihat Semua ({orders.length})
+          </Link>
+        </div>
         <div className={styles.tableWrap}>
           <table className={styles.table}>
             <thead>
@@ -132,17 +142,18 @@ export function AdminDashboardOverview() {
                 <th>Penerima</th>
                 <th>Total</th>
                 <th>Metode</th>
+                <th>Bukti</th>
                 <th>Status</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={5}>Memuat data pesanan...</td>
+                  <td colSpan={6}>Memuat data pesanan...</td>
                 </tr>
               ) : orders.length === 0 ? (
                 <tr>
-                  <td colSpan={5}>Belum ada pesanan di Firestore.</td>
+                  <td colSpan={6}>Belum ada pesanan di Firestore.</td>
                 </tr>
               ) : (
                 orders.map((order) => (
@@ -155,6 +166,20 @@ export function AdminDashboardOverview() {
                     <td>{order.address.recipientName}</td>
                     <td>{formatCurrency(order.totalAmount)}</td>
                     <td>{order.paymentMethod.provider}</td>
+                    <td>
+                      {order.paymentProofUrl ? (
+                        <a
+                          href={order.paymentProofUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          style={{ color: '#2f6b48', fontWeight: 700 }}
+                        >
+                          Lihat Bukti
+                        </a>
+                      ) : (
+                        '-'
+                      )}
+                    </td>
                     <td>
                       <select
                         value={order.status}

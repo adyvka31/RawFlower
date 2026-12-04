@@ -9,9 +9,11 @@ import {
   FolderTree,
   Images,
   LayoutDashboard,
+  Lock,
   LogOut,
   Package,
   Palette,
+  Receipt,
   Sparkles,
   Store,
   Users,
@@ -22,6 +24,7 @@ import styles from './AdminViews.module.css';
 
 const ADMIN_LINKS = [
   { href: '/admin', label: 'Dashboard', icon: LayoutDashboard },
+  { href: '/admin/orders', label: 'Orders & Payments', icon: Receipt },
   { href: '/admin/products', label: 'Product', icon: Package },
   { href: '/admin/categories', label: 'Category', icon: FolderTree },
   { href: '/admin/users', label: 'User', icon: Users },
@@ -117,14 +120,57 @@ export function AdminLayoutShell({ children }: { children: ReactNode }) {
       </aside>
 
       <main className={styles.mainArea}>
-        {!loading && (!user || !isAdmin) && (
-          <div className={styles.noticeBanner}>
-            {user
-              ? 'Akun Anda saat ini berstatus customer. Untuk menyimpan perubahan ke Firestore, set field role: "admin" pada dokumen users/{uid} Anda.'
-              : 'Anda belum login sebagai Admin. Silakan masuk di /auth/signin terlebih dahulu untuk mengelola database Firestore.'}
+        {loading ? (
+          <div className={styles.panelCard}>
+            <p className={styles.pageSubtitle}>Memverifikasi akses Admin RawFlower...</p>
           </div>
+        ) : !user ? (
+          <div className={styles.guardCard}>
+            <Lock size={28} />
+            <h1 className={styles.pageTitle} style={{ fontSize: '1.85rem' }}>
+              Admin Portal Terkunci
+            </h1>
+            <p className={styles.pageSubtitle} style={{ maxWidth: 440 }}>
+              Silakan masuk menggunakan akun ber-role <strong>admin</strong> untuk
+              mengelola produk, gambar, user terdaftar, pesanan, dan pembayaran.
+            </p>
+            <div style={{ display: 'flex', gap: 10, justifyContent: 'center', marginTop: 8 }}>
+              <Link href="/auth/signin" className={styles.primaryBtn}>
+                Sign In Admin
+              </Link>
+              <Link href="/" className={styles.secondaryBtn}>
+                Kembali ke Storefront
+              </Link>
+            </div>
+          </div>
+        ) : !isAdmin ? (
+          <div className={styles.guardCard}>
+            <Lock size={28} />
+            <h1 className={styles.pageTitle} style={{ fontSize: '1.85rem' }}>
+              Akses Khusus Admin
+            </h1>
+            <p className={styles.pageSubtitle} style={{ maxWidth: 480 }}>
+              Akun <strong>{user.email}</strong> saat ini berstatus{' '}
+              <strong>customer</strong>. Set field <code>role: &quot;admin&quot;</code>{' '}
+              pada dokumen <code>users/{user.uid}</code> di Firestore untuk
+              mengaktifkan akses admin penuh.
+            </p>
+            <div style={{ display: 'flex', gap: 10, justifyContent: 'center', marginTop: 8 }}>
+              <Link href="/" className={styles.secondaryBtn}>
+                Kembali ke Storefront
+              </Link>
+              <button
+                type="button"
+                className={styles.primaryBtn}
+                onClick={() => void handleSignOut()}
+              >
+                Sign Out
+              </button>
+            </div>
+          </div>
+        ) : (
+          children
         )}
-        {children}
       </main>
     </div>
   );

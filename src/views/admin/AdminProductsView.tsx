@@ -2,14 +2,19 @@
 
 import { useEffect, useState, type FormEvent } from 'react';
 import { CategoryController } from '@/controllers/Category.controller';
+import { ColorController } from '@/controllers/Color.controller';
+import { CustomBouquetController } from '@/controllers/CustomBouquet.controller';
 import { ProductController } from '@/controllers/Product.controller';
 import { formatCurrency } from '@/lib/format';
-import type { Category, Product } from '@/models';
+import type { Category, CustomItem, PaperColor, Product } from '@/models';
 import styles from './AdminViews.module.css';
 
 export function AdminProductsView() {
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
+  const [colors, setColors] = useState<PaperColor[]>([]);
+  const [additionals, setAdditionals] = useState<CustomItem[]>([]);
+
   const [editingId, setEditingId] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [price, setPrice] = useState('200000');
@@ -17,13 +22,21 @@ export function AdminProductsView() {
   const [categoryId, setCategoryId] = useState('');
   const [description, setDescription] = useState('');
   const [isFeatured, setIsFeatured] = useState(false);
-  const [imageFile, setImageFile] = useState<File | undefined>();
+  const [existingImages, setExistingImages] = useState<string[]>([]);
+  const [manualImageUrl, setManualImageUrl] = useState('');
+  const [imageFiles, setImageFiles] = useState<File[]>([]);
+  const [selectedColorIds, setSelectedColorIds] = useState<string[]>([]);
+  const [selectedAdditionalIds, setSelectedAdditionalIds] = useState<string[]>(
+    []
+  );
   const [status, setStatus] = useState('');
 
   const refresh = async () => {
-    const [pRes, cRes] = await Promise.all([
+    const [pRes, cRes, colRes, addRes] = await Promise.all([
       ProductController.listProducts(),
       CategoryController.listCategories(),
+      ColorController.listColors(),
+      CustomBouquetController.listItemsByType('additional'),
     ]);
     if (pRes.success && pRes.data) setProducts(pRes.data);
     if (cRes.success && cRes.data) {
@@ -33,6 +46,8 @@ export function AdminProductsView() {
         setCategoryId((prev) => prev || firstCategoryId);
       }
     }
+    if (colRes.success && colRes.data) setColors(colRes.data);
+    if (addRes.success && addRes.data) setAdditionals(addRes.data);
   };
 
   useEffect(() => {
@@ -46,7 +61,22 @@ export function AdminProductsView() {
     setStock('10');
     setDescription('');
     setIsFeatured(false);
-    setImageFile(undefined);
+    setExistingImages([]);
+    setManualImageUrl('');
+    setImageFiles([]);
+    setSelectedColorIds([]);
+    setSelectedAdditionalIds([]);
+  };
+
+  const toggleId = (list: string[], id: string, setter: (v: string[]) => void) => {
+    setter(list.includes(id) ? list.filter((item) => item !== id) : [...list, id]);
+  };
+
+  const handleAddImageUrl = () => {
+    const trimmed = manualImageUrl.trim();
+    if (!trimmed) return;
+    setExistingImages((prev) => [...prev, trimmed]);
+    setManualImageUrl('');
   };
 
   const handleSubmit = async (e: FormEvent) => {
@@ -60,27 +90,20 @@ export function AdminProductsView() {
       categoryId,
       description,
       isFeatured,
-      images: [],
-      availableColorIds: [],
-      additionalOptionIds: [],
+      images: existingImages,
+      availableColorIds: selectedColorIds,
+      additionalOptionIds: selectedAdditionalIds,
     };
 
     const res = editingId
       ? await ProductController.updateProduct(
           editingId,
-          {
-            name: payload.name,
-            price: payload.price,
-            stock: payload.stock,
-            categoryId: payload.categoryId,
-            description: payload.description,
-            isFeatured: payload.isFeatured,
-          },
-          imageFile ? [imageFile] : undefined
+          payload,
+          imageFiles.length > 0 ? imageFiles : undefined
         )
       : await ProductController.createProduct(
           payload,
-          imageFile ? [imageFile] : undefined
+          imageFiles.length > 0 ? imageFiles : undefined
         );
 
     if (!res.success) {
@@ -101,6 +124,10 @@ export function AdminProductsView() {
     setCategoryId(p.categoryId);
     setDescription(p.description);
     setIsFeatured(Boolean(p.isFeatured));
+    setExistingImages(p.images ?? []);
+    setSelectedColorIds(p.availableColorIds ?? []);
+    setSelectedAdditionalIds(p.additionalOptionIds ?? []);
+    setImageFiles([]);
   };
 
   const handleDelete = async (id: string) => {
@@ -113,7 +140,9 @@ export function AdminProductsView() {
       <div className={styles.headerBar}>
         <div>
           <h1 className={styles.pageTitle}>Manage Products</h1>
-          <p className={styles.pageSubtitle}>View, Create, Edit, and Delete Products</p>
+          <p className={styles.pageSubtitle}>
+            View, Create, Edit, and Delete Products, Images &amp; Options
+          </p>
         </div>
       </div>
 
@@ -178,14 +207,110 @@ export function AdminProductsView() {
             />
           </label>
 
-          <label className={styles.field}>
-            <span className={styles.label}>Product Image (Cloudinary)</span>
+          <div className={`${styles.field} ${styles.fieldFull}`}>
+            <span className={styles.label}>
+              Upload New Images (Cloudinary — bisa pilih lebih dari 1)
+            </span>
             <input
               type="file"
               accept="image/*"
-              onChange={(e) => setImageFile(e.target.files?.[0])}
+              multiple
+              onChange={(e) =>
+                setImageFiles(e.target.files ? Array.from(e.target.files) : [])
+              }
             />
-          </label>
+
+            <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+              <input
+                type="url"
+                value={manualImageUrl}
+                onChange={(e) => setManualImageUrl(e.target.value)}
+                placeholder="Atau tempel URL gambar (https://...)"
+                className={styles.input}
+              />
+              <button
+                type="button"
+                className={styles.secondaryBtn}
+                onClick={handleAddImageUrl}
+              >
+                Tambah URL
+              </button>
+            </div>
+
+            {existingImages.length > 0 && (
+              <div className={styles.imageGalleryStrip}>
+                {existingImages.map((imgUrl, idx) => (
+                  <div key={`${imgUrl}-${idx}`} className={styles.imagePreviewItem}>
+                    <img
+                      src={imgUrl}
+                      alt={`Product ${idx + 1}`}
+                      style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                    />
+                    <button
+                      type="button"
+                      className={styles.imageRemoveBadge}
+                      aria-label="Hapus gambar"
+                      onClick={() =>
+                        setExistingImages((prev) =>
+                          prev.filter((_, i) => i !== idx)
+                        )
+                      }
+                    >
+                      ×
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {colors.length > 0 && (
+            <div className={`${styles.field} ${styles.fieldFull}`}>
+              <span className={styles.label}>Paper Colors Tersedia</span>
+              <div className={styles.chipSelectGrid}>
+                {colors.map((col) => (
+                  <label key={col.id} className={styles.chipToggle}>
+                    <input
+                      type="checkbox"
+                      checked={selectedColorIds.includes(col.id)}
+                      onChange={() =>
+                        toggleId(
+                          selectedColorIds,
+                          col.id,
+                          setSelectedColorIds
+                        )
+                      }
+                    />
+                    <span>{col.name}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {additionals.length > 0 && (
+            <div className={`${styles.field} ${styles.fieldFull}`}>
+              <span className={styles.label}>Additional Options</span>
+              <div className={styles.chipSelectGrid}>
+                {additionals.map((add) => (
+                  <label key={add.id} className={styles.chipToggle}>
+                    <input
+                      type="checkbox"
+                      checked={selectedAdditionalIds.includes(add.id)}
+                      onChange={() =>
+                        toggleId(
+                          selectedAdditionalIds,
+                          add.id,
+                          setSelectedAdditionalIds
+                        )
+                      }
+                    />
+                    <span>{add.name}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+          )}
 
           <label
             style={{
@@ -209,7 +334,11 @@ export function AdminProductsView() {
             {editingId ? 'Update Product' : 'Create Product'}
           </button>
           {editingId && (
-            <button type="button" className={styles.secondaryBtn} onClick={resetForm}>
+            <button
+              type="button"
+              className={styles.secondaryBtn}
+              onClick={resetForm}
+            >
               Cancel
             </button>
           )}

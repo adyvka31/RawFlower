@@ -117,6 +117,13 @@ export function StoreNavbar() {
                   >
                     Shopping Cart ({itemCount})
                   </Link>
+                  <Link
+                    href="/orders"
+                    className={styles.dropdownItem}
+                    onClick={() => setUserMenuOpen(false)}
+                  >
+                    Pesanan Saya
+                  </Link>
                   {isAdmin && (
                     <Link
                       href="/admin"
@@ -242,6 +249,9 @@ export function StoreNavbar() {
             <>
               <Link href="/cart" onClick={() => setMobileOpen(false)}>
                 Cart ({itemCount})
+              </Link>
+              <Link href="/orders" onClick={() => setMobileOpen(false)}>
+                Pesanan Saya
               </Link>
               {isAdmin && (
                 <Link href="/admin" onClick={() => setMobileOpen(false)}>
