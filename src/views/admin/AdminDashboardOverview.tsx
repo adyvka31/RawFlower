@@ -15,6 +15,7 @@ import {
   MessageSquareQuote,
   Package,
   Palette,
+  RefreshCw,
   ShoppingBag,
   Users,
 } from 'lucide-react';
@@ -29,6 +30,7 @@ import { TestimonialController } from '@/controllers/Testimonial.controller';
 import { UserController } from '@/controllers/User.controller';
 import { formatCurrency, formatDate } from '@/lib/format';
 import { OrderModel, type Order, type OrderStatus, type Product, type User } from '@/models';
+import { seedDefaultStorefrontData } from '@/services/seedStorefront';
 import styles from './AdminViews.module.css';
 
 type ChartRange = '7d' | '30d' | 'all';
@@ -102,69 +104,109 @@ export function AdminDashboardOverview() {
     orders: [],
   });
   const [isLoading, setIsLoading] = useState(true);
+  const [isSyncing, setIsSyncing] = useState(false);
+  const [syncMessage, setSyncMessage] = useState<string | null>(null);
   const [chartRange, setChartRange] = useState<ChartRange>('7d');
   const [hoveredBucketIndex, setHoveredBucketIndex] = useState<number | null>(null);
 
+  const loadDashboard = async () => {
+    setIsLoading(true);
+    const [
+      productsRes,
+      categoriesRes,
+      colorsRes,
+      slidersRes,
+      blogsRes,
+      customRes,
+      testimonialsRes,
+      inquiriesRes,
+      usersRes,
+      ordersData,
+    ] = await Promise.all([
+      ProductController.listProducts(),
+      CategoryController.listCategories(),
+      ColorController.listColors(),
+      SliderController.listSliders(),
+      BlogController.listBlogs(false),
+      CustomBouquetController.listAllCustomItems(),
+      TestimonialController.listTestimonials(false),
+      InquiryController.listInquiries(),
+      UserController.listAllUsers(),
+      OrderModel.findAll().catch(() => [] as Order[]),
+    ]);
+
+    const products = productsRes.data ?? [];
+    const sliders = slidersRes.data ?? [];
+    const blogs = blogsRes.data ?? [];
+    const inquiries = inquiriesRes.data ?? [];
+    const users = (usersRes.data ?? []).sort((a, b) =>
+      (b.createdAt ?? '').localeCompare(a.createdAt ?? '')
+    );
+    const orders = [...ordersData].sort((a, b) =>
+      (b.createdAt ?? '').localeCompare(a.createdAt ?? '')
+    );
+
+    setMetrics({
+      productsCount: products.length,
+      featuredProductsCount: products.filter((item) => item.isFeatured).length,
+      categoriesCount: categoriesRes.data?.length ?? 0,
+      colorsCount: colorsRes.data?.length ?? 0,
+      slidersCount: sliders.length,
+      activeSlidersCount: sliders.filter((item) => item.isActive).length,
+      blogsCount: blogs.length,
+      publishedBlogsCount: blogs.filter((item) => item.isPublished).length,
+      customItemsCount: customRes.data?.length ?? 0,
+      testimonialsCount: testimonialsRes.data?.length ?? 0,
+      unreadInquiriesCount: inquiries.filter((item) => item.status === 'unread').length,
+      inquiriesCount: inquiries.length,
+      users,
+      products,
+      orders,
+    });
+    setIsLoading(false);
+  };
+
   useEffect(() => {
-    const loadDashboard = async () => {
-      setIsLoading(true);
-      const [
-        productsRes,
-        categoriesRes,
-        colorsRes,
-        slidersRes,
-        blogsRes,
-        customRes,
-        testimonialsRes,
-        inquiriesRes,
-        usersRes,
-        ordersData,
-      ] = await Promise.all([
-        ProductController.listProducts(),
-        CategoryController.listCategories(),
-        ColorController.listColors(),
-        SliderController.listSliders(),
-        BlogController.listBlogs(false),
-        CustomBouquetController.listAllCustomItems(),
-        TestimonialController.listTestimonials(false),
-        InquiryController.listInquiries(),
-        UserController.listAllUsers(),
-        OrderModel.findAll().catch(() => [] as Order[]),
-      ]);
-
-      const products = productsRes.data ?? [];
-      const sliders = slidersRes.data ?? [];
-      const blogs = blogsRes.data ?? [];
-      const inquiries = inquiriesRes.data ?? [];
-      const users = (usersRes.data ?? []).sort((a, b) =>
-        (b.createdAt ?? '').localeCompare(a.createdAt ?? '')
-      );
-      const orders = [...ordersData].sort((a, b) =>
-        (b.createdAt ?? '').localeCompare(a.createdAt ?? '')
-      );
-
-      setMetrics({
-        productsCount: products.length,
-        featuredProductsCount: products.filter((item) => item.isFeatured).length,
-        categoriesCount: categoriesRes.data?.length ?? 0,
-        colorsCount: colorsRes.data?.length ?? 0,
-        slidersCount: sliders.length,
-        activeSlidersCount: sliders.filter((item) => item.isActive).length,
-        blogsCount: blogs.length,
-        publishedBlogsCount: blogs.filter((item) => item.isPublished).length,
-        customItemsCount: customRes.data?.length ?? 0,
-        testimonialsCount: testimonialsRes.data?.length ?? 0,
-        unreadInquiriesCount: inquiries.filter((item) => item.status === 'unread').length,
-        inquiriesCount: inquiries.length,
-        users,
-        products,
-        orders,
-      });
-      setIsLoading(false);
-    };
-
     void loadDashboard();
+    const handleSynced = () => {
+      void loadDashboard();
+    };
+    window.addEventListener('rawflower:storefront-synced', handleSynced);
+    return () => {
+      window.removeEventListener('rawflower:storefront-synced', handleSynced);
+    };
   }, []);
+
+  const hasMissingSeedData =
+    !isLoading &&
+    (metrics.productsCount === 0 ||
+      metrics.categoriesCount === 0 ||
+      metrics.colorsCount === 0 ||
+      metrics.slidersCount === 0 ||
+      metrics.blogsCount === 0 ||
+      metrics.customItemsCount === 0 ||
+      metrics.testimonialsCount === 0);
+
+  const handleSyncStorefrontDefaults = async () => {
+    setIsSyncing(true);
+    setSyncMessage(null);
+    const res = await seedDefaultStorefrontData();
+    if (res.totalInserted > 0) {
+      setSyncMessage(
+        `Berhasil menyinkronkan ${res.totalInserted} data default (${res.seededCollections.join(', ')}) ke database.`
+      );
+      await loadDashboard();
+    } else if (res.failedCollections.length > 0) {
+      setSyncMessage(
+        `Sebagian koleksi gagal disinkronkan (${res.failedCollections
+          .map((f) => f.name)
+          .join(', ')}). Pastikan Firestore Rules sudah mengizinkan write untuk admin.`
+      );
+    } else {
+      setSyncMessage('Seluruh koleksi katalog & konten sudah terisi di database.');
+    }
+    setIsSyncing(false);
+  };
 
   const totalRevenue = useMemo(
     () =>
@@ -326,6 +368,38 @@ export function AdminDashboardOverview() {
 
   return (
     <div className={styles.pageStack}>
+      {(hasMissingSeedData || syncMessage) && (
+        <section className={styles.tableSectionCard}>
+          <div
+            className={styles.tableCardTop}
+            style={{ paddingBottom: 20, alignItems: 'center' }}
+          >
+            <div>
+              <h2 className={styles.tableCardTitle}>
+                Sinkronisasi Data Storefront → Database Admin
+              </h2>
+              <p className={styles.tableCardSub}>
+                {syncMessage ??
+                  'Sebagian data tampilan depan (Produk, Kategori, Slider, Blog, Testimoni, Warna, atau Custom Item) masih berasal dari data default statis dan belum masuk ke database Firestore.'}
+              </p>
+            </div>
+            <div className={styles.tableHeaderActions}>
+              <button
+                type="button"
+                className={styles.btnSolid}
+                disabled={isSyncing}
+                onClick={handleSyncStorefrontDefaults}
+              >
+                <RefreshCw size={15} />
+                {isSyncing
+                  ? 'Menyinkronkan...'
+                  : 'Sinkronkan Data Storefront'}
+              </button>
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* Top 5 KPI Cards (Khayae Portal stats-grid style) */}
       <section className={styles.statsGrid5}>
         <article className={styles.statCard}>

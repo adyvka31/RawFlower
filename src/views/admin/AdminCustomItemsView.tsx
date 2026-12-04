@@ -18,6 +18,7 @@ import {
 import { CustomBouquetController } from '@/controllers/CustomBouquet.controller';
 import { formatCurrency } from '@/lib/format';
 import type { CustomItem, CustomItemType } from '@/models';
+import { SeedStorefrontButton } from './SeedStorefrontButton';
 import styles from './AdminViews.module.css';
 
 const TYPE_INFO: Record<
@@ -77,6 +78,10 @@ export function AdminCustomProductsHub() {
       setIsLoading(false);
     };
     void loadCounts();
+    window.addEventListener('rawflower:storefront-synced', loadCounts);
+    return () => {
+      window.removeEventListener('rawflower:storefront-synced', loadCounts);
+    };
   }, []);
 
   const countsByType = useMemo(() => {
@@ -470,6 +475,11 @@ export function AdminCustomItemsView({ type }: AdminCustomItemsViewProps) {
             </p>
           </div>
           <div className={styles.tableHeaderActions}>
+            <SeedStorefrontButton
+              visible={!isLoading && items.length === 0}
+              onSynced={loadItems}
+              onMessage={setStatusMessage}
+            />
             <button
               type="button"
               className={styles.btnOutline}

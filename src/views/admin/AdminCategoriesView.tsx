@@ -12,6 +12,7 @@ import {
 import { CategoryController } from '@/controllers/Category.controller';
 import { slugify } from '@/lib/format';
 import type { Category } from '@/models';
+import { SeedStorefrontButton } from './SeedStorefrontButton';
 import styles from './AdminViews.module.css';
 
 type CategoryTab = 'all' | 'popular' | 'regular';
@@ -317,6 +318,11 @@ export function AdminCategoriesView() {
             </p>
           </div>
           <div className={styles.tableHeaderActions}>
+            <SeedStorefrontButton
+              visible={!isLoading && categories.length === 0}
+              onSynced={loadCategories}
+              onMessage={setStatusMessage}
+            />
             <button
               type="button"
               className={styles.btnOutline}

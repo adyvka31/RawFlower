@@ -32,6 +32,7 @@ import { useAuth } from '@/context/AuthContext';
 import { InquiryController } from '@/controllers/Inquiry.controller';
 import { formatCurrency } from '@/lib/format';
 import { OrderModel, type Order } from '@/models';
+import { seedDefaultStorefrontData } from '@/services/seedStorefront';
 import styles from './AdminViews.module.css';
 
 const ADMIN_NAV_GROUPS = [
@@ -191,6 +192,25 @@ export function AdminLayoutShell({ children }: { children: ReactNode }) {
         setUnreadInquiriesCount(unread);
       })
       .catch(() => {});
+
+    const seedFlagKey = 'rawflower_auto_seed_v1';
+    if (
+      typeof window !== 'undefined' &&
+      window.localStorage.getItem(seedFlagKey) !== 'done'
+    ) {
+      seedDefaultStorefrontData()
+        .then((res) => {
+          if (!active) return;
+          if (res.failedCollections.length === 0) {
+            window.localStorage.setItem(seedFlagKey, 'done');
+          }
+          if (res.totalInserted > 0) {
+            window.dispatchEvent(new CustomEvent('rawflower:storefront-synced'));
+          }
+        })
+        .catch(() => {});
+    }
+
     return () => {
       active = false;
     };

@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { ColorController } from '@/controllers/Color.controller';
 import type { PaperColor } from '@/models';
+import { SeedStorefrontButton } from './SeedStorefrontButton';
 import styles from './AdminViews.module.css';
 
 type ColorTab = 'all' | 'available' | 'unavailable';
@@ -309,6 +310,11 @@ export function AdminColorsView() {
             </p>
           </div>
           <div className={styles.tableHeaderActions}>
+            <SeedStorefrontButton
+              visible={!isLoading && colors.length === 0}
+              onSynced={loadColors}
+              onMessage={setStatusMessage}
+            />
             <button
               type="button"
               className={styles.btnOutline}

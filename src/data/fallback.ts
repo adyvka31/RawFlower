@@ -24,6 +24,8 @@ import sampleDropItem from '@/assets/images/catalog/sample-drop-item.webp';
 import shopSlider1 from '@/assets/images/catalog/shop-slider-1.webp';
 import shopSlider2 from '@/assets/images/catalog/shop-slider-2.webp';
 import shopSlider3 from '@/assets/images/catalog/shop-slider-3.webp';
+import packageGraduation from '@/assets/images/landing/package-graduation-bouquet.webp';
+import packageSpring from '@/assets/images/landing/package-spring-bouquet.webp';
 import type {
   Blog,
   Category,
@@ -41,6 +43,7 @@ export const FALLBACK_CATEGORIES: Category[] = [
     name: 'Fresh Flower',
     slug: 'fresh-flower',
     description: 'Rangkaian bunga potong segar pilihan setiap pagi.',
+    imageUrl: packageSpring.src,
     isPopular: true,
     createdAt: NOW,
     updatedAt: NOW,
@@ -50,6 +53,7 @@ export const FALLBACK_CATEGORIES: Category[] = [
     name: 'Dummy Flower',
     slug: 'dummy-flower',
     description: 'Bunga artificial & dried flower tahan lama penuh estetika.',
+    imageUrl: bouquetRose.src,
     isPopular: true,
     createdAt: NOW,
     updatedAt: NOW,
@@ -59,6 +63,7 @@ export const FALLBACK_CATEGORIES: Category[] = [
     name: 'Snack Bouquet',
     slug: 'snack-bouquet',
     description: 'Buket camilan kurasi untuk hadiah wisuda & ulang tahun.',
+    imageUrl: packageGraduation.src,
     isPopular: true,
     createdAt: NOW,
     updatedAt: NOW,
@@ -68,6 +73,7 @@ export const FALLBACK_CATEGORIES: Category[] = [
     name: 'Letterbox Flowers',
     slug: 'letterbox-flowers',
     description: 'Buket harian modern dengan warna cerah dan manis.',
+    imageUrl: bouquetPopular.src,
     isPopular: true,
     createdAt: NOW,
     updatedAt: NOW,

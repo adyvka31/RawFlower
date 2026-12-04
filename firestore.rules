@@ -45,6 +45,16 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    match /testimonials/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /inquiries/{docId} {
+      allow create: if true;
+      allow read, update, delete: if isAdmin();
+    }
+
     // Users: owners can read/create their customer profile and update non-role fields; admin has full control
     match /users/{userId} {
       allow read: if isOwner(userId) || isAdmin();

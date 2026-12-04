@@ -15,6 +15,7 @@ import {
 import { TestimonialController } from '@/controllers/Testimonial.controller';
 import { LANDING_TESTIMONIALS } from '@/data/testimonials';
 import type { Testimonial } from '@/models';
+import { SeedStorefrontButton } from './SeedStorefrontButton';
 import styles from './AdminViews.module.css';
 
 type TestimonialTab = 'all' | 'active' | 'hidden';
@@ -416,6 +417,11 @@ export function AdminTestimonialsView() {
             </p>
           </div>
           <div className={styles.tableHeaderActions}>
+            <SeedStorefrontButton
+              visible={!isLoading && testimonials.length === 0}
+              onSynced={loadData}
+              onMessage={setStatusMessage}
+            />
             {testimonials.length === 0 && (
               <button
                 type="button"

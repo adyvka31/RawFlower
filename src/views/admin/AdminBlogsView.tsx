@@ -12,6 +12,7 @@ import {
 import { BlogController } from '@/controllers/Blog.controller';
 import { formatDate, slugify } from '@/lib/format';
 import type { Blog } from '@/models';
+import { SeedStorefrontButton } from './SeedStorefrontButton';
 import styles from './AdminViews.module.css';
 
 type BlogTab = 'all' | 'published' | 'draft';
@@ -360,6 +361,11 @@ export function AdminBlogsView() {
             </p>
           </div>
           <div className={styles.tableHeaderActions}>
+            <SeedStorefrontButton
+              visible={!isLoading && blogs.length === 0}
+              onSynced={loadBlogs}
+              onMessage={setStatusMessage}
+            />
             <button
               type="button"
               className={styles.btnOutline}

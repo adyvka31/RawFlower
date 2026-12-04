@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { SliderController } from '@/controllers/Slider.controller';
 import type { Slider } from '@/models';
+import { SeedStorefrontButton } from './SeedStorefrontButton';
 import styles from './AdminViews.module.css';
 
 type SliderTab = 'all' | 'active' | 'inactive';
@@ -345,6 +346,11 @@ export function AdminSlidersView() {
             </p>
           </div>
           <div className={styles.tableHeaderActions}>
+            <SeedStorefrontButton
+              visible={!isLoading && sliders.length === 0}
+              onSynced={loadSliders}
+              onMessage={setStatusMessage}
+            />
             <button
               type="button"
               className={styles.btnOutline}

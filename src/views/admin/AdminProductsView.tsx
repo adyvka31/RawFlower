@@ -19,6 +19,7 @@ import { CustomBouquetController } from '@/controllers/CustomBouquet.controller'
 import { ProductController } from '@/controllers/Product.controller';
 import { formatCurrency, slugify } from '@/lib/format';
 import type { Category, CustomItem, PaperColor, Product } from '@/models';
+import { SeedStorefrontButton } from './SeedStorefrontButton';
 import styles from './AdminViews.module.css';
 
 type ProductTab = 'all' | 'featured' | 'low_stock';
@@ -585,6 +586,11 @@ export function AdminProductsView() {
             </p>
           </div>
           <div className={styles.tableHeaderActions}>
+            <SeedStorefrontButton
+              visible={!isLoading && products.length === 0}
+              onSynced={loadData}
+              onMessage={setStatusMessage}
+            />
             <button
               type="button"
               className={styles.btnOutline}
