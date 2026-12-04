@@ -688,3 +688,33 @@
   padding: 3px 10px;
   border-radius: var(--radius-full);
 }
+
+@media (hover: none), (pointer: coarse) {
+  .navLink,
+  .navLink::after,
+  .logoLink,
+  .signInBtn,
+  .signUpBtn,
+  .iconBtn,
+  .drawerCloseBtn,
+  .btnOutline,
+  .btnSolid {
+    transition: none;
+  }
+
+  .logoLink:hover {
+    transform: none;
+  }
+
+  .signInBtn:hover,
+  .btnSolid:hover {
+    border-color: var(--color-accent-primary);
+    color: var(--color-text-inverse);
+  }
+
+  .signUpBtn:hover,
+  .btnOutline:hover,
+  .drawerCloseBtn:hover {
+    color: var(--color-text-primary);
+  }
+}

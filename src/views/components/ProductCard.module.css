@@ -224,3 +224,25 @@
   opacity: 0.7;
   cursor: wait;
 }
+
+@media (hover: none), (pointer: coarse) {
+  .card,
+  .image,
+  .wishlistBtn,
+  .sizeBtn,
+  .cartBtn {
+    transition: none;
+  }
+
+  .card:hover {
+    box-shadow: var(--shadow-sm);
+  }
+
+  .card:hover .image {
+    transform: none;
+  }
+
+  .cartBtn:hover:not(:disabled) {
+    color: var(--color-text-inverse);
+  }
+}

@@ -13,11 +13,19 @@ function updateCoords(el: HTMLElement, clientX: number, clientY: number) {
 
 /**
  * Single delegated pointer listener enabling position-aware radial hover
- * animations across every button and CTA link without per-component overhead.
+ * animations strictly on fine-pointer desktop devices (disabled on touchscreens).
  */
 export function PositionAwareButtons() {
   useEffect(() => {
+    if (
+      typeof window === 'undefined' ||
+      !window.matchMedia('(hover: hover) and (pointer: fine)').matches
+    ) {
+      return;
+    }
+
     const handlePointer = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
       const target = e.target;
       if (!(target instanceof Element)) return;
       const btn = target.closest<HTMLElement>(BUTTON_SELECTOR);

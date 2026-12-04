@@ -400,3 +400,16 @@
     height: 36px;
   }
 }
+
+@media (hover: none), (pointer: coarse) {
+  .formPlaneSvg,
+  .topicChip,
+  .submitBtn,
+  .resetBtn {
+    transition: none;
+  }
+
+  .formCol:hover .formPlaneSvg {
+    transform: rotate(-4deg);
+  }
+}

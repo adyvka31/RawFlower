@@ -974,28 +974,41 @@
 @media (max-width: 600px) {
   .heroSection {
     height: auto;
-    min-height: calc(100svh - var(--header-total-height));
+    min-height: 0;
+    padding-top: var(--space-3);
+    padding-bottom: var(--space-6);
+  }
+
+  .heroContainer {
+    height: auto;
+    gap: var(--space-3);
+  }
+
+  .heroHeader {
+    min-height: 84px;
   }
 
   .heroFlowerLeft {
     left: -14px;
-    top: 6px;
-    width: 108px;
+    top: 4px;
+    width: 98px;
     --flower-opacity: 0.78;
     opacity: 0.78;
+    animation: heroFlowerEnterLeft 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   .heroFlowerRight {
     right: -14px;
     top: 2px;
-    width: 108px;
+    width: 98px;
     --flower-opacity: 0.78;
     opacity: 0.78;
+    animation: heroFlowerEnterRight 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   .heroImageFrame {
     flex: none;
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 4 / 3.4;
   }
 
   .categoryStrip {
@@ -1036,6 +1049,73 @@
   .heroTitleSecondLine {
     font-size: 1.8rem;
     white-space: normal;
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .heroFlowerLeft {
+    animation: heroFlowerEnterLeft 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .heroFlowerRight {
+    animation: heroFlowerEnterRight 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .popularCard,
+  .popularPhoto,
+  .featuredBlogCard,
+  .subBlogCard,
+  .blogPhoto,
+  .testimonialCard,
+  .testimonialPin,
+  .testimonialPinSvg,
+  .ctaBtn,
+  .ctaBtn svg,
+  .sendBtn,
+  .readBlogLightBtn,
+  .readBlogLightBtn svg,
+  .readBlogDarkBtn,
+  .readBlogDarkBtn svg,
+  .categoryStripItem,
+  .aboutImage {
+    transition: none;
+  }
+
+  .popularCard:hover,
+  .featuredBlogCard:hover,
+  .subBlogCard:hover {
+    box-shadow: var(--shadow-sm);
+  }
+
+  .popularCard:hover .popularPhoto,
+  .featuredBlogCard:hover .blogPhoto,
+  .subBlogCard:hover .blogPhoto,
+  .aboutSection:hover .aboutImage,
+  .ctaBtn:hover svg,
+  .featuredBlogCard:hover .readBlogLightBtn svg,
+  .subBlogCard:hover .readBlogDarkBtn svg,
+  .testimonialCardWrap:hover .testimonialCard,
+  .testimonialCardWrap:hover .testimonialPinSvg {
+    transform: none;
+  }
+
+  .testimonialCardWrap:hover .testimonialPin {
+    filter: drop-shadow(0 5px 6px rgba(42, 24, 16, 0.28));
+  }
+
+  .categoryStripItem:hover {
+    background-color: transparent;
+    letter-spacing: normal;
+  }
+
+  .ctaBtn:hover,
+  .sendBtn:hover,
+  .readBlogDarkBtn:hover {
+    color: var(--color-text-inverse);
+  }
+
+  .readBlogLightBtn:hover {
+    color: var(--color-text-heading);
   }
 }
 
