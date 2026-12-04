@@ -35,6 +35,14 @@ export function ProductCard({ product, categoryName }: ProductCardProps) {
     width: 720,
   });
 
+  const handleToggleWishlist = () => {
+    if (!user) {
+      router.push('/auth/signin');
+      return;
+    }
+    toggleWishlist(product.id);
+  };
+
   const handleAddToCart = async () => {
     if (!user) {
       router.push('/auth/signin');
@@ -89,7 +97,7 @@ export function ProductCard({ product, categoryName }: ProductCardProps) {
             }`}
             aria-label={`Simpan ${product.name} ke wishlist`}
             aria-pressed={wishlisted}
-            onClick={() => toggleWishlist(product.id)}
+            onClick={handleToggleWishlist}
           >
             <Heart size={15} fill={wishlisted ? 'currentColor' : 'none'} />
           </button>

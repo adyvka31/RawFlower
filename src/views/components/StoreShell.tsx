@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useState, type MouseEvent } from 'react';
+import { useEffect, useState, type MouseEvent } from 'react';
 import {
   ChevronDown,
   Heart,
@@ -289,13 +289,33 @@ export function CartDrawer() {
   const { items, total, itemCount, isDrawerOpen, closeDrawer, updateQuantity, removeItem } =
     useCart();
 
-  if (!isDrawerOpen) return null;
+  useEffect(() => {
+    if (!isDrawerOpen) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        closeDrawer();
+      }
+    };
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isDrawerOpen, closeDrawer]);
 
   return (
     <div
-      className={styles.drawerBackdrop}
+      className={`${styles.drawerBackdrop} ${
+        isDrawerOpen ? styles.drawerBackdropOpen : ''
+      }`}
       role="dialog"
       aria-modal="true"
+      aria-hidden={!isDrawerOpen}
       aria-label="Shopping Cart"
       onClick={closeDrawer}
     >
@@ -304,10 +324,11 @@ export function CartDrawer() {
           <h2 className={styles.drawerTitle}>Cart ({itemCount})</h2>
           <button
             type="button"
+            className={styles.drawerCloseBtn}
             aria-label="Close cart drawer"
             onClick={closeDrawer}
           >
-            <X size={20} />
+            <X size={18} />
           </button>
         </div>
 
@@ -320,8 +341,12 @@ export function CartDrawer() {
               </p>
             </div>
           ) : (
-            items.map((item) => (
-              <div key={item.id} className={styles.drawerItem}>
+            items.map((item, idx) => (
+              <div
+                key={item.id}
+                className={styles.drawerItem}
+                style={{ transitionDelay: isDrawerOpen ? `${Math.min(idx, 5) * 45}ms` : '0ms' }}
+              >
                 <img
                   src={item.imageUrl || '/logo.webp'}
                   alt={item.name}

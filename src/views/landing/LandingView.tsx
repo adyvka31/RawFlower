@@ -2,9 +2,11 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import type { CSSProperties } from 'react';
 import { ArrowRight, Heart } from 'lucide-react';
 import { ASSETS } from '@/config/assets';
+import { useAuth } from '@/context/AuthContext';
 import { useWishlist } from '@/context/WishlistContext';
 import { LANDING_TESTIMONIALS } from '@/data/testimonials';
 import { formatCurrency, formatDate } from '@/lib/format';
@@ -177,7 +179,17 @@ export function LandingView({
   popularProducts,
   blogs,
 }: LandingViewProps) {
+  const router = useRouter();
+  const { user } = useAuth();
   const { isWishlisted, toggleWishlist } = useWishlist();
+
+  const handleToggleWishlist = (productId: string) => {
+    if (!user) {
+      router.push('/auth/signin');
+      return;
+    }
+    toggleWishlist(productId);
+  };
 
   const categoryNameById = new Map(categories.map((c) => [c.id, c.name]));
 
@@ -527,7 +539,7 @@ export function LandingView({
                             }`}
                             aria-label={`Simpan ${product.name} ke wishlist`}
                             aria-pressed={wishlisted}
-                            onClick={() => toggleWishlist(product.id)}
+                            onClick={() => handleToggleWishlist(product.id)}
                           >
                             <Heart
                               size={16}

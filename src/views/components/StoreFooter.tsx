@@ -26,6 +26,38 @@ const NAV_LINKS = [
   { href: '/blog', label: 'Blog & Journal' },
 ] as const;
 
+function LinktreeIcon({ size = 16 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+    >
+      <rect x="10.7" y="2.2" width="2.6" height="7.6" rx="0.4" />
+      <rect x="3.8" y="9.2" width="16.4" height="2.6" rx="0.4" />
+      <rect
+        x="10.7"
+        y="5.2"
+        width="2.6"
+        height="10.6"
+        rx="0.4"
+        transform="rotate(45 12 10.5)"
+      />
+      <rect
+        x="10.7"
+        y="5.2"
+        width="2.6"
+        height="10.6"
+        rx="0.4"
+        transform="rotate(-45 12 10.5)"
+      />
+      <rect x="10.7" y="15.5" width="2.6" height="6.3" rx="0.4" />
+    </svg>
+  );
+}
+
 export function StoreFooter() {
   const pathname = usePathname();
   const [email, setEmail] = useState('');
@@ -171,46 +203,58 @@ export function StoreFooter() {
           {/* 3. Social & Direct Connect Column */}
           <div>
             <h3 className={styles.colTitle}>Connect With Us</h3>
-            <div className={styles.socialRow}>
-              <a
-                href="https://instagram.com/rawflower.id"
-                target="_blank"
-                rel="noreferrer"
-                className={styles.socialBtn}
-                aria-label="Instagram RawFlower"
-                title="Instagram @rawflower.id"
-              >
-                <Instagram size={16} />
-              </a>
-              <a
-                href="https://facebook.com"
-                target="_blank"
-                rel="noreferrer"
-                className={styles.socialBtn}
-                aria-label="Facebook RawFlower"
-                title="Facebook RawFlower"
-              >
-                <span style={{ fontSize: 14, fontWeight: 700 }}>f</span>
-              </a>
-              <a
-                href="mailto:hello@rawflower.id"
-                className={styles.socialBtn}
-                aria-label="Email RawFlower"
-                title="hello@rawflower.id"
-              >
-                <Mail size={16} />
-              </a>
-            </div>
+            <div className={styles.connectStack}>
+              <div className={styles.socialRow}>
+                <a
+                  href="https://instagram.com/rawflower.id"
+                  target="_blank"
+                  rel="noreferrer"
+                  className={styles.socialBtn}
+                  aria-label="Instagram RawFlower"
+                  title="Instagram @rawflower.id"
+                >
+                  <Instagram size={16} />
+                </a>
+                <a
+                  href="https://facebook.com"
+                  target="_blank"
+                  rel="noreferrer"
+                  className={styles.socialBtn}
+                  aria-label="Facebook RawFlower"
+                  title="Facebook RawFlower"
+                >
+                  <span style={{ fontSize: 14, fontWeight: 700 }}>f</span>
+                </a>
+                <a
+                  href="https://linktr.ee/rawflower.id"
+                  target="_blank"
+                  rel="noreferrer"
+                  className={styles.socialBtn}
+                  aria-label="Linktree RawFlower"
+                  title="Linktree RawFlower"
+                >
+                  <LinktreeIcon size={16} />
+                </a>
+                <a
+                  href="mailto:hello@rawflower.id"
+                  className={styles.socialBtn}
+                  aria-label="Email RawFlower"
+                  title="hello@rawflower.id"
+                >
+                  <Mail size={16} />
+                </a>
+              </div>
 
-            <button
-              type="button"
-              onClick={() => void handleCopyEmail()}
-              className={styles.contactCopyBtn}
-              title="Salin alamat email studio"
-            >
-              {copiedEmail ? <Check size={12} /> : <Copy size={12} />}
-              <span>{copiedEmail ? 'Email Disalin!' : 'hello@rawflower.id'}</span>
-            </button>
+              <button
+                type="button"
+                onClick={() => void handleCopyEmail()}
+                className={styles.contactCopyBtn}
+                title="Salin alamat email studio"
+              >
+                {copiedEmail ? <Check size={12} /> : <Copy size={12} />}
+                <span>{copiedEmail ? 'Email Disalin!' : 'hello@rawflower.id'}</span>
+              </button>
+            </div>
           </div>
 
           {/* 4. Newsletter Newspaper Card */}

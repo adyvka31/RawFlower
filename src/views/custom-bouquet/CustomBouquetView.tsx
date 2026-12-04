@@ -30,6 +30,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useCart } from '@/context/CartContext';
 import { formatCurrency } from '@/lib/format';
 import type { CustomItem, CustomItemType, DroppedCustomItem } from '@/models';
+import { ScrollReveal } from '@/views/components/ScrollReveal';
 import {
   AnnouncementBar,
   CartDrawer,
@@ -460,8 +461,8 @@ function StudioPalette({
           })}
         </div>
 
-        <div className={styles.itemGrid}>
-          {tabItems.map((item) => (
+        <div key={activeTab} className={styles.itemGrid}>
+          {tabItems.map((item, idx) => (
             <div
               key={item.id}
               draggable
@@ -476,6 +477,7 @@ function StudioPalette({
                 }
               }}
               className={styles.paletteCard}
+              style={{ animationDelay: `${Math.min(idx, 7) * 40}ms` }}
             >
               <span className={styles.paletteAddTag} aria-hidden="true">
                 <Plus size={12} />
@@ -733,40 +735,44 @@ export function CustomBouquetView({ items }: CustomBouquetViewProps) {
         />
 
         <main className={styles.workspace}>
-          <StudioCanvas
-            placed={placed}
-            selectedId={selectedId}
-            zoom={zoom}
-            canUndo={undoStack.length > 0}
-            canRedo={redoStack.length > 0}
-            onSelectNode={setSelectedId}
-            onDropNewItem={pushDropItem}
-            onMoveNodeStart={handleMoveNodeStart}
-            onMoveNode={handleMoveNode}
-            onBringForward={handleBringForward}
-            onRemoveNode={handleRemove}
-            onClearAll={handleClearAll}
-            onUndo={handleUndo}
-            onRedo={handleRedo}
-            onZoomChange={setZoom}
-          />
+          <ScrollReveal staggerIndex={0} className={styles.revealColumn}>
+            <StudioCanvas
+              placed={placed}
+              selectedId={selectedId}
+              zoom={zoom}
+              canUndo={undoStack.length > 0}
+              canRedo={redoStack.length > 0}
+              onSelectNode={setSelectedId}
+              onDropNewItem={pushDropItem}
+              onMoveNodeStart={handleMoveNodeStart}
+              onMoveNode={handleMoveNode}
+              onBringForward={handleBringForward}
+              onRemoveNode={handleRemove}
+              onClearAll={handleClearAll}
+              onUndo={handleUndo}
+              onRedo={handleRedo}
+              onZoomChange={setZoom}
+            />
+          </ScrollReveal>
 
-          <StudioPalette
-            items={items}
-            activeTab={activeTab}
-            placedCount={placed.length}
-            basePrice={basePrice}
-            itemsPrice={itemsPrice}
-            totalPrice={totalPrice}
-            bouquetLabel={bouquetLabel}
-            saving={saving}
-            feedback={feedback}
-            onSelectTab={setActiveTab}
-            onDragStartItem={handleDragStart}
-            onClickAddItem={handleClickAdd}
-            onBouquetLabelChange={setBouquetLabel}
-            onAddToCart={(goCheckout) => void handleAddToCart(goCheckout)}
-          />
+          <ScrollReveal staggerIndex={1} className={styles.revealColumn}>
+            <StudioPalette
+              items={items}
+              activeTab={activeTab}
+              placedCount={placed.length}
+              basePrice={basePrice}
+              itemsPrice={itemsPrice}
+              totalPrice={totalPrice}
+              bouquetLabel={bouquetLabel}
+              saving={saving}
+              feedback={feedback}
+              onSelectTab={setActiveTab}
+              onDragStartItem={handleDragStart}
+              onClickAddItem={handleClickAdd}
+              onBouquetLabelChange={setBouquetLabel}
+              onAddToCart={(goCheckout) => void handleAddToCart(goCheckout)}
+            />
+          </ScrollReveal>
         </main>
       </div>
       <CartDrawer />

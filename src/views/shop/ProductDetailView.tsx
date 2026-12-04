@@ -360,6 +360,14 @@ export function ProductDetailView({
     );
   };
 
+  const handleToggleWishlist = () => {
+    if (!user) {
+      router.push('/auth/signin');
+      return;
+    }
+    toggleWishlist(product.id);
+  };
+
   const handleAddToCart = async () => {
     if (!inStock) return;
     if (!user) {
@@ -602,7 +610,7 @@ export function ProductDetailView({
                   }`}
                   aria-label="Toggle wishlist"
                   aria-pressed={wishlisted}
-                  onClick={() => toggleWishlist(product.id)}
+                  onClick={handleToggleWishlist}
                 >
                   <Heart
                     size={18}

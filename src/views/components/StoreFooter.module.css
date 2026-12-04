@@ -179,11 +179,19 @@
 }
 
 /* Social & Direct Contact */
+.connectStack {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: fit-content;
+  max-width: 100%;
+}
+
 .socialRow {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(4, 38px);
   gap: var(--space-2);
-  margin-bottom: var(--space-4);
+  margin-bottom: var(--space-3);
 }
 
 .socialBtn {
@@ -207,12 +215,14 @@
 
 .contactCopyBtn {
   --btn-ripple: var(--color-accent-primary);
+  width: 100%;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   font-size: var(--text-xs);
   color: var(--color-text-secondary);
-  padding: 0.4rem 1.05rem;
+  padding: 0.5rem 0.75rem;
   border-radius: var(--radius-sm);
   background-color: rgba(253, 246, 233, 0.5);
   border: 1px dashed var(--color-border-strong);

@@ -28,8 +28,16 @@
   align-items: stretch;
 }
 
+.revealColumn {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+}
+
 /* Left Interactive Studio Canvas Column */
 .canvasColumn {
+  flex: 1;
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
@@ -151,6 +159,18 @@
   touch-action: none;
   border-radius: var(--radius-md);
   transition: outline-color 140ms ease;
+  animation: nodePopIn 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes nodePopIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.72);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
 }
 
 .droppedNode:active {
@@ -308,6 +328,18 @@
   flex-shrink: 0;
   cursor: pointer;
   transition: border-color 180ms ease, background-color 180ms ease;
+  animation: trayCardIn 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes trayCardIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
 }
 
 .trayCardSelected {
@@ -350,6 +382,7 @@
 
 /* Right Atelier Palette Panel */
 .paletteColumn {
+  flex: 1;
   background-color: rgba(234, 218, 192, 0.86);
   border: 1.5px solid var(--color-border-strong);
   border-radius: var(--radius-xl);
@@ -444,12 +477,25 @@
   align-items: center;
   text-align: center;
   cursor: grab;
-  transition: border-color 200ms ease, box-shadow 200ms ease;
+  transition: border-color 200ms ease, box-shadow 200ms ease, transform 200ms ease;
+  animation: paletteCardIn 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes paletteCardIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
 }
 
 .paletteCard:hover {
   border-color: var(--color-accent-primary);
   box-shadow: var(--shadow-sm);
+  transform: translateY(-2px);
 }
 
 .paletteAddTag {
@@ -611,8 +657,16 @@
   transition: color 320ms ease;
 }
 
+.checkoutSubBtn svg {
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .checkoutSubBtn:hover:not(:disabled) {
   color: var(--color-text-inverse);
+}
+
+.checkoutSubBtn:hover:not(:disabled) svg {
+  transform: translateX(3px);
 }
 
 .checkoutSubBtn:disabled {
@@ -672,7 +726,10 @@
 @media (prefers-reduced-motion: reduce) {
   .bouquetStageInner,
   .paletteCard,
-  .trayCard {
+  .trayCard,
+  .droppedNode,
+  .checkoutSubBtn svg {
     transition: none;
+    animation: none;
   }
 }

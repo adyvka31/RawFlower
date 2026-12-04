@@ -1,35 +1,126 @@
 'use client';
 
+import Image from 'next/image';
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { Check } from 'lucide-react';
+import {
+  ArrowRight,
+  Check,
+  Copy,
+  CreditCard,
+  ExternalLink,
+  Flower2,
+  MapPin,
+  PackageCheck,
+  Printer,
+  Sparkles,
+  Truck,
+} from 'lucide-react';
+import { ASSETS } from '@/config/assets';
 import { formatCurrency } from '@/lib/format';
 import type { Order, OrderStatus } from '@/models';
+import { ScrollReveal } from '@/views/components/ScrollReveal';
 import { StorefrontShell } from '@/views/components/StoreShell';
 import styles from './OrderViews.module.css';
 
-const STEPS: Array<{ label: string; matches: OrderStatus[] }> = [
-  { label: 'Ordered', matches: ['pending', 'paid'] },
-  { label: 'Processing', matches: ['preparing'] },
-  { label: 'Shipped', matches: ['shipping'] },
-  { label: 'Delivered', matches: ['delivered'] },
+interface OrderStepMeta {
+  key: string;
+  label: string;
+  caption: string;
+  matches: OrderStatus[];
+  icon: 'ordered' | 'preparing' | 'shipping' | 'delivered';
+}
+
+const STEPS: OrderStepMeta[] = [
+  {
+    key: 'ordered',
+    label: 'Ordered',
+    caption: 'Pesanan & pembayaran diterima',
+    matches: ['pending', 'paid'],
+    icon: 'ordered',
+  },
+  {
+    key: 'processing',
+    label: 'Processing',
+    caption: 'Florist merangkai buket segar',
+    matches: ['preparing'],
+    icon: 'preparing',
+  },
+  {
+    key: 'shipped',
+    label: 'Shipped',
+    caption: 'Kurir mengantar ke lokasi',
+    matches: ['shipping'],
+    icon: 'shipping',
+  },
+  {
+    key: 'delivered',
+    label: 'Delivered',
+    caption: 'Buket tiba di tangan penerima',
+    matches: ['delivered'],
+    icon: 'delivered',
+  },
 ];
 
-function getGreeting(status?: OrderStatus): string {
+function getGreetingCopy(status?: OrderStatus): {
+  eyebrow: string;
+  titleStart: string;
+  titleItalic: string;
+  subtitle: string;
+} {
   switch (status) {
     case 'delivered':
-      return 'Ding dong! 🎁 Your order has arrived. Enjoy!';
+      return {
+        eyebrow: 'Order Delivered · Enjoy Your Blooms',
+        titleStart: 'Ding dong! Your ',
+        titleItalic: 'bouquet has arrived.',
+        subtitle:
+          'Semoga rangkaian bunga dari RawFlower menghadirkan kehangatan dan kebahagiaan hari ini.',
+      };
     case 'shipping':
-      return 'On the way! 🚚 Your bouquet is being delivered.';
+      return {
+        eyebrow: 'Out For Delivery',
+        titleStart: 'On the way! Your ',
+        titleItalic: 'blooms are travelling.',
+        subtitle:
+          'Kurir kami sedang dalam perjalanan mengantarkan buket Anda dengan aman.',
+      };
     case 'preparing':
-      return 'Handcrafting your blooms! 🌸 We are preparing your order.';
+      return {
+        eyebrow: 'Handcrafted In Atelier',
+        titleStart: 'Handcrafting your ',
+        titleItalic: 'fresh blooms.',
+        subtitle:
+          'Tim florist kami sedang merangkai setiap tangkai bunga sesuai pesanan Anda.',
+      };
     default:
-      return 'Thank you! 💐 Your order has been received.';
+      return {
+        eyebrow: 'Order Confirmed · RawFlower Atelier',
+        titleStart: 'Thank you! ',
+        titleItalic: 'Your order has been received.',
+        subtitle:
+          'Pembayaran Anda telah tercatat. Kami segera menyiapkan rangkaian bunga terbaik untuk orang terkasih Anda.',
+      };
+  }
+}
+
+function StepIcon({ kind }: { kind: OrderStepMeta['icon'] }) {
+  switch (kind) {
+    case 'preparing':
+      return <Sparkles size={17} />;
+    case 'shipping':
+      return <Truck size={17} />;
+    case 'delivered':
+      return <PackageCheck size={17} />;
+    default:
+      return <Check size={17} strokeWidth={2.5} />;
   }
 }
 
 export function OrderStatusView({ orderId }: { orderId: string }) {
   const [order, setOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);
+  const [copiedId, setCopiedId] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -48,124 +139,324 @@ export function OrderStatusView({ orderId }: { orderId: string }) {
     };
   }, [orderId]);
 
-  const currentStatus: OrderStatus = order?.status ?? 'delivered';
+  const currentStatus: OrderStatus = order?.status ?? 'paid';
   const activeStepIndex = Math.max(
     0,
     STEPS.findIndex((s) => s.matches.includes(currentStatus))
   );
+  const progressPercent = (activeStepIndex / (STEPS.length - 1)) * 100;
 
-  const primaryItem = order?.items[0];
-  const totalQty = order?.items.reduce((sum, i) => sum + i.quantity, 0) ?? 1;
+  const greeting = getGreetingCopy(currentStatus);
+  const displayItems = order?.items?.length
+    ? order.items
+    : [
+        {
+          id: 'sample-order-item',
+          kind: 'product' as const,
+          name: 'Sunny Flower Bouquet',
+          imageUrl: '/logo.webp',
+          unitPrice: order?.subtotal ?? 350000,
+          quantity: 1,
+          selectedColorName: 'Brown Scrap Bouquet',
+        },
+      ];
+  const totalQty = displayItems.reduce((sum, item) => sum + item.quantity, 0);
+
+  const handleCopyId = async () => {
+    try {
+      await navigator.clipboard.writeText(order?.id ?? orderId);
+      setCopiedId(true);
+      window.setTimeout(() => setCopiedId(false), 2000);
+    } catch {
+      // Ignore clipboard restrictions
+    }
+  };
 
   return (
     <StorefrontShell>
-      <main className={`container ${styles.pageWrap}`}>
-        <h1 className={styles.statusGreeting}>{getGreeting(currentStatus)}</h1>
+      <div className={styles.orderShell}>
+        <Image
+          src={ASSETS.textures.parchmentBg.image}
+          alt=""
+          aria-hidden="true"
+          sizes="100vw"
+          className={styles.orderBgTexture}
+        />
 
-        {/* 4-Step Progress Bar */}
-        <div className={styles.tracker} aria-label="Order progress">
-          <div className={styles.trackerLine} />
-          {STEPS.map((step, idx) => {
-            const isCompletedOrCurrent = idx <= activeStepIndex;
-            return (
-              <div key={step.label} className={styles.stepItem}>
-                <span
-                  className={`${styles.stepCircle} ${
-                    isCompletedOrCurrent ? styles.stepCircleActive : ''
-                  }`}
-                >
-                  {isCompletedOrCurrent && <Check size={18} strokeWidth={2.5} />}
+        <main className={`container ${styles.statusMainContainer}`}>
+          <ScrollReveal staggerIndex={0}>
+            <nav className={styles.breadcrumbBar} aria-label="Breadcrumb">
+              <div className={styles.breadcrumbs}>
+                <Link href="/" className={styles.crumbLink}>
+                  Home
+                </Link>
+                <span aria-hidden="true">/</span>
+                <Link href="/shop" className={styles.crumbLink}>
+                  Shop
+                </Link>
+                <span aria-hidden="true">/</span>
+                <span className={styles.crumbCurrent}>Status Pesanan</span>
+              </div>
+
+              <button
+                type="button"
+                className={styles.copyChipBtn}
+                onClick={() => void handleCopyId()}
+              >
+                {copiedId ? <Check size={12} /> : <Copy size={12} />}
+                <span>
+                  {copiedId ? 'Order ID Disalin' : `ID: ${order?.id ?? orderId}`}
                 </span>
-                <span className={styles.stepLabel}>{step.label}</span>
-              </div>
-            );
-          })}
-        </div>
+              </button>
+            </nav>
+          </ScrollReveal>
 
-        {/* Receipt Card */}
-        {loading ? (
-          <p style={{ textAlign: 'center' }}>Memuat status pesanan...</p>
-        ) : (
-          <section className={styles.receiptCard}>
-            <div className={styles.receiptTop}>
-              <img
-                src={primaryItem?.imageUrl || '/logo.webp'}
-                alt={primaryItem?.name || 'Sunny Flower Bouquet'}
-                className={styles.receiptPhoto}
-              />
+          {/* Celebratory Hero Banner */}
+          <ScrollReveal staggerIndex={0}>
+            <header className={styles.statusHero}>
+              <span className={styles.celebrationPill}>
+                <Flower2 size={13} />
+                <span>{greeting.eyebrow}</span>
+              </span>
+              <h1 className={styles.statusHeroTitle}>
+                {greeting.titleStart}
+                <span className={styles.pageTitleItalic}>
+                  {greeting.titleItalic}
+                </span>
+              </h1>
+              <p className={styles.statusHeroSubtitle}>{greeting.subtitle}</p>
+            </header>
+          </ScrollReveal>
 
-              <div>
-                <div className={styles.receiptItemHead}>
-                  <h2 className={styles.receiptItemTitle}>
-                    {primaryItem?.name ?? 'Sunny Flower Bouquet'}
-                  </h2>
-                  <span className={styles.receiptItemPrice}>
-                    {formatCurrency(order?.subtotal ?? 350000)}
-                  </span>
+          {/* 4-Step Progress Tracker Card */}
+          <ScrollReveal staggerIndex={1}>
+            <section
+              className={styles.trackerCard}
+              aria-label="Progress status pesanan"
+            >
+              <div className={styles.tracker}>
+                <div className={styles.trackerTrack} aria-hidden="true">
+                  <div
+                    className={styles.trackerFill}
+                    style={{ width: `${progressPercent}%` }}
+                  />
                 </div>
 
-                <div className={styles.receiptMeta}>
-                  <p>Transaction ID: {order?.id ?? orderId}</p>
-                  <p>
-                    QTY :{' '}
-                    {primaryItem?.kind === 'custom_bouquet'
-                      ? 'Custom Bouquet'
-                      : `${totalQty} Item`}
-                  </p>
-                  <p>
-                    Type:{' '}
-                    {primaryItem?.selectedColorName ?? 'Brown Scrap Bouquet'}
-                  </p>
-                </div>
+                {STEPS.map((step, idx) => {
+                  const completed = idx <= activeStepIndex;
+                  const isCurrent = idx === activeStepIndex;
+                  return (
+                    <div key={step.key} className={styles.stepItem}>
+                      <span
+                        className={`${styles.stepCircle} ${
+                          completed ? styles.stepCircleActive : ''
+                        } ${isCurrent ? styles.stepCircleCurrent : ''}`}
+                      >
+                        <StepIcon kind={step.icon} />
+                      </span>
+                      <span className={styles.stepLabel}>{step.label}</span>
+                      <span className={styles.stepCaption}>{step.caption}</span>
+                    </div>
+                  );
+                })}
               </div>
-            </div>
+            </section>
+          </ScrollReveal>
 
-            <div className={styles.receiptMiddle}>
-              <div>
-                <h3 className={styles.middleHeading}>Shipping Address</h3>
-                <p className={styles.addressLines}>
-                  {order?.address.recipientName ?? 'Customer RawFlower'}
-                  <br />
-                  {order?.address.street ?? 'Jl. Kemang Raya No. 12'}
-                  <br />
-                  {order?.address.city ?? 'Jakarta Selatan'}{' '}
-                  {order?.address.postalCode ?? '12730'}
-                  <br />
-                  {order?.address.phone ?? '+62 812-3456-7890'}
+          {loading ? (
+            <ScrollReveal staggerIndex={2}>
+              <div className={styles.loadingCard}>
+                <div className={styles.loadingPulse} aria-hidden="true" />
+                <p className={styles.loadingText}>
+                  Memuat detail resi pesanan Anda...
                 </p>
               </div>
+            </ScrollReveal>
+          ) : (
+            <ScrollReveal staggerIndex={2}>
+              <section className={styles.receiptCard}>
+                <div className={styles.envelopeStripe} aria-hidden="true" />
+                <Image
+                  src={ASSETS.textures.popularCardFrame.image}
+                  alt=""
+                  aria-hidden="true"
+                  sizes="(max-width: 960px) 92vw, 880px"
+                  className={styles.receiptFrameBg}
+                />
 
-              <div>
-                <h3 className={styles.middleHeading}>
-                  Paid with{' '}
-                  <span style={{ fontWeight: 400 }}>
-                    {order?.paymentMethod.provider ?? 'Debit card'}
-                  </span>
-                </h3>
-                <div className={styles.costLines}>
-                  <div className={styles.costRow}>
-                    <span>Subtotal</span>
-                    <span>{formatCurrency(order?.subtotal ?? 350000)}</span>
+                <div className={styles.receiptInner}>
+                  <div className={styles.receiptHeader}>
+                    <div>
+                      <p className={styles.cardStepEyebrow}>
+                        Atelier Official Receipt
+                      </p>
+                      <h2 className={styles.receiptHeading}>
+                        Rincian Pesanan ({totalQty} Item)
+                      </h2>
+                    </div>
+
+                    <button
+                      type="button"
+                      className={styles.copyOutlineBtn}
+                      onClick={() => window.print()}
+                    >
+                      <Printer size={13} />
+                      <span>Cetak Resi</span>
+                    </button>
                   </div>
-                  <div className={styles.costRow}>
-                    <span>Shipping</span>
-                    <span>{formatCurrency(order?.shippingCost ?? 10000)}</span>
+
+                  {/* Ordered Items */}
+                  <div className={styles.receiptItemsList}>
+                    {displayItems.map((item) => {
+                      const isCustom = item.kind === 'custom_bouquet';
+                      return (
+                        <div key={item.id} className={styles.receiptItemRow}>
+                          <img
+                            src={item.imageUrl || '/logo.webp'}
+                            alt={item.name}
+                            className={styles.receiptPhoto}
+                          />
+                          <div className={styles.receiptItemInfo}>
+                            <span className={styles.receiptKindTag}>
+                              {isCustom
+                                ? 'Custom Bouquet Studio'
+                                : 'Curated Bouquet'}
+                            </span>
+                            <h3 className={styles.receiptItemTitle}>
+                              {item.name}
+                            </h3>
+                            <div className={styles.receiptChips}>
+                              <span className={styles.receiptChip}>
+                                Qty: {item.quantity}
+                              </span>
+                              <span className={styles.receiptChip}>
+                                {isCustom
+                                  ? `${item.customItems?.length ?? 0} elemen`
+                                  : item.selectedColorName || 'Standard Wrap'}
+                              </span>
+                              {(item.selectedAdditionalNames ?? []).map((ex) => (
+                                <span key={ex} className={styles.receiptChip}>
+                                  + {ex}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                          <span className={styles.receiptItemPrice}>
+                            {formatCurrency(item.unitPrice * item.quantity)}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* Shipping & Payment Grid */}
+                  <div className={styles.receiptMiddle}>
+                    <div className={styles.receiptInfoBlock}>
+                      <h3 className={styles.middleHeading}>
+                        <MapPin size={15} />
+                        <span>Shipping Address</span>
+                      </h3>
+                      <p className={styles.addressLines}>
+                        <strong>
+                          {order?.address.recipientName ?? 'Customer RawFlower'}
+                        </strong>
+                        <br />
+                        {order?.address.phone ?? '+62 812-3456-7890'}
+                        <br />
+                        {order?.address.street ?? 'Jl. Kemang Raya No. 12'}
+                        <br />
+                        {order?.address.city ?? 'Jakarta Selatan'}{' '}
+                        {order?.address.postalCode ?? '12730'}
+                      </p>
+                      {order?.address.notes && (
+                        <p className={styles.giftNoteBox}>
+                          <strong>Kartu Ucapan / Catatan:</strong>{' '}
+                          {order.address.notes}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className={styles.receiptInfoBlock}>
+                      <h3 className={styles.middleHeading}>
+                        <CreditCard size={15} />
+                        <span>Payment &amp; Delivery</span>
+                      </h3>
+                      <div className={styles.costLines}>
+                        <div className={styles.costRow}>
+                          <span>Metode Pembayaran</span>
+                          <strong>
+                            {order?.paymentMethod.provider ?? 'Bank BCA'}
+                          </strong>
+                        </div>
+                        <div className={styles.costRow}>
+                          <span>Kurir Pengiriman</span>
+                          <strong>
+                            {order?.shipping.courier ?? 'RawFlower Express'}
+                          </strong>
+                        </div>
+                        <div className={styles.costRow}>
+                          <span>Subtotal Produk</span>
+                          <span>
+                            {formatCurrency(order?.subtotal ?? 350000)}
+                          </span>
+                        </div>
+                        <div className={styles.costRow}>
+                          <span>Ongkos Kirim</span>
+                          <span>
+                            {formatCurrency(order?.shippingCost ?? 10000)}
+                          </span>
+                        </div>
+                      </div>
+
+                      {order?.paymentProofUrl && (
+                        <a
+                          href={order.paymentProofUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className={styles.proofLink}
+                        >
+                          <span>Lihat Bukti Pembayaran</span>
+                          <ExternalLink size={12} />
+                        </a>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Grand Total & Action CTAs */}
+                  <div className={styles.receiptBottom}>
+                    <div>
+                      <p className={styles.totalCaption}>
+                        Total Dibayarkan ({totalQty} Item)
+                      </p>
+                      <p className={styles.totalAmount}>
+                        {formatCurrency(order?.totalAmount ?? 360000)}
+                      </p>
+                    </div>
+
+                    <div className={styles.receiptActions}>
+                      <Link
+                        href="/custom-bouquet"
+                        data-pos-btn
+                        className={styles.secondaryActionLink}
+                      >
+                        <span>Rangkai Custom Bouquet</span>
+                      </Link>
+                      <Link
+                        href="/shop"
+                        data-pos-btn
+                        className={styles.primaryActionLink}
+                      >
+                        <span>Lanjut Belanja</span>
+                        <ArrowRight size={14} />
+                      </Link>
+                    </div>
                   </div>
                 </div>
-              </div>
-            </div>
-
-            <div className={styles.receiptBottom}>
-              <span className={styles.totalLabel}>
-                Total ( {totalQty} Item )
-              </span>
-              <span className={styles.totalAmount}>
-                {formatCurrency(order?.totalAmount ?? 360000)}
-              </span>
-            </div>
-          </section>
-        )}
-      </main>
+              </section>
+            </ScrollReveal>
+          )}
+        </main>
+      </div>
     </StorefrontShell>
   );
 }

@@ -156,12 +156,12 @@ function CartStateCard({
       <h2 className={styles.stateHeading}>{title}</h2>
       <p className={styles.stateCopy}>{description}</p>
       <div className={styles.stateActions}>
-        <Link href={primaryHref} className={styles.statePrimaryBtn}>
+        <Link href={primaryHref} data-pos-btn className={styles.statePrimaryBtn}>
           <span>{primaryLabel}</span>
           <ArrowRight size={14} />
         </Link>
         {secondaryHref && secondaryLabel && (
-          <Link href={secondaryHref} className={styles.stateSecondaryBtn}>
+          <Link href={secondaryHref} data-pos-btn className={styles.stateSecondaryBtn}>
             <span>{secondaryLabel}</span>
           </Link>
         )}
@@ -215,107 +215,117 @@ export function CartPageView() {
 
         <main className={`container ${styles.cartContainer}`}>
           {/* Breadcrumb Bar */}
-          <nav className={styles.breadcrumbBar} aria-label="Breadcrumb">
-            <div className={styles.breadcrumbs}>
-              <Link href="/" className={styles.crumbLink}>
-                Home
-              </Link>
-              <span aria-hidden="true">/</span>
-              <Link href="/shop" className={styles.crumbLink}>
-                Shop
-              </Link>
-              <span aria-hidden="true">/</span>
-              <span className={styles.crumbCurrent}>Shopping Cart</span>
-            </div>
+          <ScrollReveal staggerIndex={0}>
+            <nav className={styles.breadcrumbBar} aria-label="Breadcrumb">
+              <div className={styles.breadcrumbs}>
+                <Link href="/" className={styles.crumbLink}>
+                  Home
+                </Link>
+                <span aria-hidden="true">/</span>
+                <Link href="/shop" className={styles.crumbLink}>
+                  Shop
+                </Link>
+                <span aria-hidden="true">/</span>
+                <span className={styles.crumbCurrent}>Shopping Cart</span>
+              </div>
 
-            <Link href="/shop" className={styles.backLink}>
-              <ArrowLeft size={14} />
-              <span>Lanjut Belanja</span>
-            </Link>
-          </nav>
+              <Link href="/shop" className={styles.backLink}>
+                <ArrowLeft size={14} />
+                <span>Lanjut Belanja</span>
+              </Link>
+            </nav>
+          </ScrollReveal>
 
           {/* Editorial Header */}
-          <header className={styles.headerRow}>
-            <div>
-              <p className={styles.eyebrow}>Raw Flower Order Bag</p>
-              <div className={styles.titleRow}>
-                <h1 className={styles.pageTitle}>
-                  Shopping{' '}
-                  <span className={styles.pageTitleItalic}>Cart</span>
-                </h1>
-                {user && items.length > 0 && (
-                  <span className={styles.countPill}>
-                    {itemCount} {itemCount === 1 ? 'Buket' : 'Buket'}
-                  </span>
-                )}
+          <ScrollReveal staggerIndex={1}>
+            <header className={styles.headerRow}>
+              <div>
+                <p className={styles.eyebrow}>RawFlower Order Bag</p>
+                <div className={styles.titleRow}>
+                  <h1 className={styles.pageTitle}>
+                    Shopping{' '}
+                    <span className={styles.pageTitleItalic}>Cart</span>
+                  </h1>
+                  {user && items.length > 0 && (
+                    <span className={styles.countPill}>{itemCount} Buket</span>
+                  )}
+                </div>
               </div>
-            </div>
 
-            {user && items.length > 0 && (
-              <div className={styles.clearControls}>
-                {confirmClear ? (
-                  <>
+              {user && items.length > 0 && (
+                <div className={styles.clearControls}>
+                  {confirmClear ? (
+                    <>
+                      <button
+                        type="button"
+                        className={styles.clearBtn}
+                        onClick={() => void handleClearCart()}
+                      >
+                        <Trash2 size={13} />
+                        <span>Ya, Kosongkan</span>
+                      </button>
+                      <button
+                        type="button"
+                        className={styles.cancelClearBtn}
+                        onClick={() => setConfirmClear(false)}
+                      >
+                        Batal
+                      </button>
+                    </>
+                  ) : (
                     <button
                       type="button"
                       className={styles.clearBtn}
-                      onClick={() => void handleClearCart()}
+                      onClick={() => setConfirmClear(true)}
                     >
                       <Trash2 size={13} />
-                      <span>Ya, Kosongkan</span>
+                      <span>Kosongkan Keranjang</span>
                     </button>
-                    <button
-                      type="button"
-                      className={styles.cancelClearBtn}
-                      onClick={() => setConfirmClear(false)}
-                    >
-                      Batal
-                    </button>
-                  </>
-                ) : (
-                  <button
-                    type="button"
-                    className={styles.clearBtn}
-                    onClick={() => setConfirmClear(true)}
-                  >
-                    <Trash2 size={13} />
-                    <span>Kosongkan Keranjang</span>
-                  </button>
-                )}
-              </div>
-            )}
-          </header>
+                  )}
+                </div>
+              )}
+            </header>
+          </ScrollReveal>
 
           {!user ? (
-            <CartStateCard
-              title="Masuk untuk Melihat Keranjang Anda"
-              description="Simpan rangkaian buket pilihan dan lanjutkan checkout dengan mudah setelah masuk ke akun Raw Flower Anda."
-              primaryHref="/auth/signin"
-              primaryLabel="Sign In"
-              secondaryHref="/shop"
-              secondaryLabel="Jelajahi Koleksi"
-            />
+            <ScrollReveal staggerIndex={2}>
+              <CartStateCard
+                title="Masuk untuk Melihat Keranjang Anda"
+                description="Simpan rangkaian buket pilihan dan lanjutkan checkout dengan mudah setelah masuk ke akun RawFlower Anda."
+                primaryHref="/auth/signin"
+                primaryLabel="Sign In"
+                secondaryHref="/shop"
+                secondaryLabel="Jelajahi Koleksi"
+              />
+            </ScrollReveal>
           ) : loading && items.length === 0 ? (
-            <div className={styles.stateCard}>
-              <p className={styles.stateCopy} style={{ marginBottom: 0 }}>
-                Memuat keranjang belanja Anda...
-              </p>
-            </div>
+            <ScrollReveal staggerIndex={2}>
+              <div className={styles.stateCard}>
+                <p className={styles.stateCopy} style={{ marginBottom: 0 }}>
+                  Memuat keranjang belanja Anda...
+                </p>
+              </div>
+            </ScrollReveal>
           ) : items.length === 0 ? (
-            <CartStateCard
-              title="Keranjang Belanja Masih Kosong"
-              description="Belum ada buket yang ditambahkan. Jelajahi koleksi bunga segar kurasi kami atau rancang buket spesial di Custom Studio."
-              primaryHref="/shop"
-              primaryLabel="Explore Bouquets"
-              secondaryHref="/custom-bouquet"
-              secondaryLabel="Custom Studio"
-            />
+            <ScrollReveal staggerIndex={2}>
+              <CartStateCard
+                title="Keranjang Belanja Masih Kosong"
+                description="Belum ada buket yang ditambahkan. Jelajahi koleksi bunga segar kurasi kami atau rancang buket spesial di Custom Studio."
+                primaryHref="/shop"
+                primaryLabel="Explore Bouquets"
+                secondaryHref="/custom-bouquet"
+                secondaryLabel="Custom Studio"
+              />
+            </ScrollReveal>
           ) : (
-            <ScrollReveal>
-              <section className={styles.cartGrid}>
-                <div className={styles.itemsList}>
-                  {items.map((item) => (
+            <section className={styles.cartGrid}>
+              <div className={styles.itemsList}>
+                {items.map((item, idx) => (
+                  <ScrollReveal
+                    key={item.id}
+                    staggerIndex={Math.min(idx + 1, 5)}
+                  >
                     <CartItemCard
-                      key={item.id}
                       item={item}
                       busy={busyItemId === item.id}
                       onUpdateQuantity={(id, qty) =>
@@ -323,11 +333,13 @@ export function CartPageView() {
                       }
                       onRemoveItem={(id) => void handleRemoveItem(id)}
                     />
-                  ))}
-                </div>
+                  </ScrollReveal>
+                ))}
+              </div>
 
-                <aside className={styles.summaryColumn}>
-                  <div className={styles.summaryCard}>
+              <div className={styles.summaryColumn}>
+                <ScrollReveal staggerIndex={2}>
+                  <aside className={styles.summaryCard}>
                     <Image
                       src={ASSETS.textures.popularCardFrame.image}
                       alt=""
@@ -364,11 +376,19 @@ export function CartPageView() {
                       </div>
 
                       <div className={styles.summaryActions}>
-                        <Link href="/checkout" className={styles.checkoutBtn}>
+                        <Link
+                          href="/checkout"
+                          data-pos-btn
+                          className={styles.checkoutBtn}
+                        >
                           <span>Proceed to Checkout</span>
                           <ArrowRight size={14} />
                         </Link>
-                        <Link href="/custom-bouquet" className={styles.studioBtn}>
+                        <Link
+                          href="/custom-bouquet"
+                          data-pos-btn
+                          className={styles.studioBtn}
+                        >
                           <span>+ Rangkai Custom Bouquet</span>
                         </Link>
                       </div>
@@ -388,10 +408,10 @@ export function CartPageView() {
                         </div>
                       </div>
                     </div>
-                  </div>
-                </aside>
-              </section>
-            </ScrollReveal>
+                  </aside>
+                </ScrollReveal>
+              </div>
+            </section>
           )}
         </main>
       </div>
