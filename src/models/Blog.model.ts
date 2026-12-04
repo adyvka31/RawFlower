@@ -47,14 +47,15 @@ export const BlogModel = {
     const db = getFirebaseDb();
     const q = query(
       collection(db, COLLECTIONS.BLOGS),
-      where('isPublished', '==', true),
-      orderBy('createdAt', 'desc')
+      where('isPublished', '==', true)
     );
     const snapshot = await getDocs(q);
-    return snapshot.docs.map((item) => ({
-      id: item.id,
-      ...(item.data() as Omit<Blog, 'id'>),
-    }));
+    return snapshot.docs
+      .map((item) => ({
+        id: item.id,
+        ...(item.data() as Omit<Blog, 'id'>),
+      }))
+      .sort((a, b) => (b.createdAt ?? '').localeCompare(a.createdAt ?? ''));
   },
 
   async findBySlug(slug: string): Promise<Blog | null> {

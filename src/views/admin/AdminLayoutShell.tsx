@@ -10,7 +10,6 @@ import {
   ChevronDown,
   ChevronRight,
   FileText,
-  FolderTree,
   Images,
   LayoutDashboard,
   Lock,
@@ -23,6 +22,7 @@ import {
   Receipt,
   Search,
   Sparkles,
+  Star,
   Store,
   Users,
   X,
@@ -48,12 +48,12 @@ const ADMIN_NAV_GROUPS = [
   {
     section: 'Storefront CMS',
     items: [
-      { href: '/admin/products', label: 'Collections & Popular', icon: Package },
-      { href: '/admin/categories', label: 'Categories & Package', icon: FolderTree },
-      { href: '/admin/colors', label: 'Paper Colors', icon: Palette },
-      { href: '/admin/sliders', label: 'Shop Sliders', icon: Images },
+      { href: '/admin/products', label: 'Product / Collection', icon: Package },
+      { href: '/admin/popular-products', label: 'Popular Product', icon: Star },
       { href: '/admin/blogs', label: 'Blog & Journal', icon: FileText },
-      { href: '/admin/testimonials', label: 'Testimonials', icon: MessageSquareQuote },
+      { href: '/admin/testimonials', label: 'Testimonial', icon: MessageSquareQuote },
+      { href: '/admin/sliders', label: 'Shop & Blog Slider', icon: Images },
+      { href: '/admin/colors', label: 'Paper Colors', icon: Palette },
     ],
   },
 ];
@@ -68,15 +68,15 @@ const CUSTOM_SUBLINKS = [
 
 const GLOBAL_SEARCH_INDEX = [
   { title: 'Dashboard', category: 'Overview', path: '/admin', desc: 'Ringkasan penjualan, katalog, order & pesan' },
-  { title: 'Collections & Popular', category: 'Storefront', path: '/admin/products', desc: 'Kelola produk, popular selection homepage, stok & detail' },
+  { title: 'Product / Collection', category: 'Storefront', path: '/admin/products', desc: 'Kelola seluruh koleksi shop, tab kategori, stok & detail' },
+  { title: 'Popular Product', category: 'Storefront', path: '/admin/popular-products', desc: 'Kelola produk unggulan homepage (manual & template)' },
+  { title: 'Blog & Journal', category: 'Content', path: '/admin/blogs', desc: 'Artikel editorial & halaman blog detail' },
+  { title: 'Testimonial', category: 'Content', path: '/admin/testimonials', desc: 'Kelola ulasan Happy Customer di halaman home' },
+  { title: 'Shop & Blog Slider', category: 'Content', path: '/admin/sliders', desc: 'Banner promo halaman Shop & Blog' },
+  { title: 'Paper Colors', category: 'Storefront', path: '/admin/colors', desc: 'Opsi warna kertas pembungkus produk' },
   { title: 'Orders & Shipping', category: 'Orders', path: '/admin/orders', desc: 'Verifikasi pembayaran, resi, & status pengiriman' },
   { title: 'Users & Roles', category: 'Users', path: '/admin/users', desc: 'Tracking user terdaftar, role admin/customer & belanja' },
-  { title: 'Get In Touch Inquiries', category: 'Messages', path: '/admin/inquiries', desc: 'Pesan konsultasi buket dari form halaman depan' },
-  { title: 'Categories & Explore Package', category: 'Storefront', path: '/admin/categories', desc: 'Kategori & slider Explore Our Package di homepage' },
-  { title: 'Paper Colors', category: 'Storefront', path: '/admin/colors', desc: 'Opsi warna kertas pembungkus produk' },
-  { title: 'Shop Sliders', category: 'Content', path: '/admin/sliders', desc: 'Banner promo halaman Shop & Blog' },
-  { title: 'Blog & Journal', category: 'Content', path: '/admin/blogs', desc: 'Artikel editorial & halaman blog detail' },
-  { title: 'Testimonials', category: 'Content', path: '/admin/testimonials', desc: 'Kelola kartu testimoni Happy Customer di homepage' },
+  { title: 'Get In Touch', category: 'Messages', path: '/admin/inquiries', desc: 'Pesan konsultasi buket dari form halaman depan' },
   { title: 'Custom Paper Items', category: 'Studio', path: '/admin/custom-products/paper', desc: 'Kertas wrapping Custom Bouquet Studio' },
   { title: 'Custom Flower Items', category: 'Studio', path: '/admin/custom-products/flower', desc: 'Bunga satuan drag & drop Custom Studio' },
   { title: 'Custom Bow Items', category: 'Studio', path: '/admin/custom-products/bow', desc: 'Pita dekoratif Custom Bouquet Studio' },
@@ -92,14 +92,20 @@ function getHeaderMeta(pathname: string): { title: string; subtitle: string } {
   }
   if (pathname.startsWith('/admin/orders')) {
     return {
-      title: 'Orders & Payments',
-      subtitle: 'Monitor transaksi, bukti transfer, dan status pengiriman.',
+      title: 'Orders & Shipping',
+      subtitle: 'Monitor pembayaran, bukti transfer, resi, dan pengiriman.',
+    };
+  }
+  if (pathname.startsWith('/admin/popular-products')) {
+    return {
+      title: 'Popular Product',
+      subtitle: 'Kelola produk unggulan homepage dari template koleksi atau tambah manual.',
     };
   }
   if (pathname.startsWith('/admin/products')) {
     return {
-      title: 'Products',
-      subtitle: 'Kelola seluruh katalog buket, stok, varian, dan gambar.',
+      title: 'Product / Collection',
+      subtitle: 'Kelola seluruh katalog toko, tab kategori Shop, harga, stok & varian.',
     };
   }
   if (pathname.startsWith('/admin/users')) {
@@ -110,8 +116,8 @@ function getHeaderMeta(pathname: string): { title: string; subtitle: string } {
   }
   if (pathname.startsWith('/admin/categories')) {
     return {
-      title: 'Categories',
-      subtitle: 'Atur kategori koleksi bunga dan pilihan populer.',
+      title: 'Tab Kategori Koleksi',
+      subtitle: 'Atur tab kategori Shop & slider Explore Our Package.',
     };
   }
   if (pathname.startsWith('/admin/colors')) {
@@ -122,20 +128,20 @@ function getHeaderMeta(pathname: string): { title: string; subtitle: string } {
   }
   if (pathname.startsWith('/admin/sliders')) {
     return {
-      title: 'Sliders',
-      subtitle: 'Kelola banner promosi Shop dan Blog.',
+      title: 'Shop & Blog Slider',
+      subtitle: 'Kelola banner promosi halaman Shop dan Blog.',
     };
   }
   if (pathname.startsWith('/admin/blogs')) {
     return {
       title: 'Blog & Journal',
-      subtitle: 'Publikasikan artikel dan inspirasi floral.',
+      subtitle: 'Publikasikan artikel editorial dan detail blog.',
     };
   }
   if (pathname.startsWith('/admin/testimonials')) {
     return {
-      title: 'Testimonials',
-      subtitle: 'Kelola ulasan Happy Customer yang tampil di halaman depan.',
+      title: 'Testimonial',
+      subtitle: 'Kelola ulasan Happy Customer yang tampil di halaman Home.',
     };
   }
   if (pathname.startsWith('/admin/inquiries')) {

@@ -48,14 +48,15 @@ export const TestimonialModel = {
     const db = getFirebaseDb();
     const q = query(
       collection(db, COLLECTIONS.TESTIMONIALS),
-      where('isActive', '==', true),
-      orderBy('order', 'asc')
+      where('isActive', '==', true)
     );
     const snapshot = await getDocs(q);
-    return snapshot.docs.map((item) => ({
-      id: item.id,
-      ...(item.data() as Omit<Testimonial, 'id'>),
-    }));
+    return snapshot.docs
+      .map((item) => ({
+        id: item.id,
+        ...(item.data() as Omit<Testimonial, 'id'>),
+      }))
+      .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
   },
 
   async create(input: CreateTestimonialInput): Promise<Testimonial> {

@@ -509,7 +509,7 @@ export function LandingView({
             </ScrollReveal>
 
             <div className={styles.popularGrid}>
-              {popularProducts.slice(0, 3).map((product, idx) => {
+              {popularProducts.map((product, idx) => {
                 const wishlisted = isWishlisted(product.id);
                 return (
                   <ScrollReveal

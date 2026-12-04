@@ -45,14 +45,15 @@ export const SliderModel = {
     const db = getFirebaseDb();
     const q = query(
       collection(db, COLLECTIONS.SLIDERS),
-      where('isActive', '==', true),
-      orderBy('order', 'asc')
+      where('isActive', '==', true)
     );
     const snapshot = await getDocs(q);
-    return snapshot.docs.map((item) => ({
-      id: item.id,
-      ...(item.data() as Omit<Slider, 'id'>),
-    }));
+    return snapshot.docs
+      .map((item) => ({
+        id: item.id,
+        ...(item.data() as Omit<Slider, 'id'>),
+      }))
+      .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
   },
 
   async create(input: CreateSliderInput): Promise<Slider> {

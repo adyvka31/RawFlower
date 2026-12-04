@@ -8,7 +8,6 @@ import {
   Clock,
   DollarSign,
   Flower2,
-  FolderOpen,
   Images,
   Layers,
   Mail,
@@ -17,6 +16,7 @@ import {
   Palette,
   RefreshCw,
   ShoppingBag,
+  Star,
   Users,
 } from 'lucide-react';
 import { BlogController } from '@/controllers/Blog.controller';
@@ -681,23 +681,25 @@ export function AdminDashboardOverview() {
               <span className={`${styles.glanceIcon} ${styles.iconOrange}`}>
                 <Layers size={16} />
               </span>
-              <span className={styles.glanceName}>Produk Buket</span>
+              <span className={styles.glanceName}>Product / Collection</span>
               <strong className={styles.glanceValue}>{metrics.productsCount}</strong>
             </Link>
 
-            <Link href="/admin/categories" className={styles.glanceItem}>
-              <span className={`${styles.glanceIcon} ${styles.iconBlue}`}>
-                <FolderOpen size={16} />
+            <Link href="/admin/popular-products" className={styles.glanceItem}>
+              <span className={`${styles.glanceIcon} ${styles.iconPurple}`}>
+                <Star size={16} />
               </span>
-              <span className={styles.glanceName}>Kategori</span>
-              <strong className={styles.glanceValue}>{metrics.categoriesCount}</strong>
+              <span className={styles.glanceName}>Popular Product</span>
+              <strong className={styles.glanceValue}>
+                {metrics.featuredProductsCount}
+              </strong>
             </Link>
 
             <Link href="/admin/colors" className={styles.glanceItem}>
-              <span className={`${styles.glanceIcon} ${styles.iconPurple}`}>
+              <span className={`${styles.glanceIcon} ${styles.iconBlue}`}>
                 <Palette size={16} />
               </span>
-              <span className={styles.glanceName}>Warna Kertas</span>
+              <span className={styles.glanceName}>Paper Colors</span>
               <strong className={styles.glanceValue}>{metrics.colorsCount}</strong>
             </Link>
 
@@ -705,7 +707,7 @@ export function AdminDashboardOverview() {
               <span className={`${styles.glanceIcon} ${styles.iconGreen}`}>
                 <Flower2 size={16} />
               </span>
-              <span className={styles.glanceName}>Custom Items</span>
+              <span className={styles.glanceName}>Custom Product</span>
               <strong className={styles.glanceValue}>{metrics.customItemsCount}</strong>
             </Link>
 
@@ -713,7 +715,7 @@ export function AdminDashboardOverview() {
               <span className={`${styles.glanceIcon} ${styles.iconOrange}`}>
                 <Images size={16} />
               </span>
-              <span className={styles.glanceName}>Sliders Aktif</span>
+              <span className={styles.glanceName}>Shop &amp; Blog Slider</span>
               <strong className={styles.glanceValue}>
                 {metrics.activeSlidersCount}/{metrics.slidersCount}
               </strong>
@@ -723,7 +725,7 @@ export function AdminDashboardOverview() {
               <span className={`${styles.glanceIcon} ${styles.iconBlue}`}>
                 <BookOpen size={16} />
               </span>
-              <span className={styles.glanceName}>Artikel Blog</span>
+              <span className={styles.glanceName}>Blog &amp; Journal</span>
               <strong className={styles.glanceValue}>
                 {metrics.publishedBlogsCount}/{metrics.blogsCount}
               </strong>
@@ -733,7 +735,7 @@ export function AdminDashboardOverview() {
               <span className={`${styles.glanceIcon} ${styles.iconPurple}`}>
                 <MessageSquareQuote size={16} />
               </span>
-              <span className={styles.glanceName}>Testimoni Landing</span>
+              <span className={styles.glanceName}>Testimonial</span>
               <strong className={styles.glanceValue}>
                 {metrics.testimonialsCount}
               </strong>

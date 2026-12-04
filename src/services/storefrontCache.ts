@@ -154,7 +154,7 @@ export const getStorefrontLandingData = cache(async () => {
   ]);
 
   const featured = products.filter((p) => p.isFeatured);
-  const popularProducts = (featured.length ? featured : products).slice(0, 3);
+  const popularProducts = featured.length ? featured : products.slice(0, 3);
 
   return {
     categories,

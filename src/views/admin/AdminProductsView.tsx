@@ -5,6 +5,7 @@ import {
   AlertTriangle,
   Boxes,
   Edit3,
+  FolderPlus,
   Layers,
   Plus,
   RefreshCw,
@@ -22,8 +23,6 @@ import type { Category, CustomItem, PaperColor, Product } from '@/models';
 import { SeedStorefrontButton } from './SeedStorefrontButton';
 import styles from './AdminViews.module.css';
 
-type ProductTab = 'all' | 'featured' | 'low_stock';
-
 export function AdminProductsView() {
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -32,12 +31,11 @@ export function AdminProductsView() {
   const [isLoading, setIsLoading] = useState(true);
   const [statusMessage, setStatusMessage] = useState('');
 
-  // Filters & tabs
-  const [activeTab, setActiveTab] = useState<ProductTab>('all');
+  // Storefront-matched Tabs: 'all' | 'popular' | 'low_stock' | <categoryId>
+  const [activeTab, setActiveTab] = useState<string>('all');
   const [searchTerm, setSearchTerm] = useState('');
-  const [categoryFilter, setCategoryFilter] = useState('all');
 
-  // Form Drawer State
+  // Product Form Drawer State
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [name, setName] = useState('');
@@ -54,6 +52,17 @@ export function AdminProductsView() {
   const [imageFiles, setImageFiles] = useState<File[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  // Tab / Category CRUD Drawer State
+  const [isTabFormOpen, setIsTabFormOpen] = useState(false);
+  const [editingTabId, setEditingTabId] = useState<string | null>(null);
+  const [tabName, setTabName] = useState('');
+  const [tabSlug, setTabSlug] = useState('');
+  const [tabDescription, setTabDescription] = useState('');
+  const [tabIsPopular, setTabIsPopular] = useState(true);
+  const [tabExistingImageUrl, setTabExistingImageUrl] = useState('');
+  const [tabImageFile, setTabImageFile] = useState<File | null>(null);
+  const [isSavingTab, setIsSavingTab] = useState(false);
+
   const loadData = async () => {
     setIsLoading(true);
     const [prodRes, catRes, colRes, addRes] = await Promise.all([
@@ -63,12 +72,13 @@ export function AdminProductsView() {
       CustomBouquetController.listItemsByType('additional'),
     ]);
 
+    const cats = catRes.data ?? [];
     setProducts(prodRes.data ?? []);
-    setCategories(catRes.data ?? []);
+    setCategories(cats);
     setColors(colRes.data ?? []);
     setAdditionals(addRes.data ?? []);
-    if (!categoryId && (catRes.data?.length ?? 0) > 0) {
-      setCategoryId(catRes.data![0].id);
+    if (!categoryId && cats.length > 0) {
+      setCategoryId(cats[0].id);
     }
     setIsLoading(false);
   };
@@ -84,6 +94,14 @@ export function AdminProductsView() {
     return map;
   }, [categories]);
 
+  const countsByCategory = useMemo(() => {
+    const map = new Map<string, number>();
+    products.forEach((p) => {
+      map.set(p.categoryId, (map.get(p.categoryId) ?? 0) + 1);
+    });
+    return map;
+  }, [products]);
+
   const metrics = useMemo(() => {
     const totalStock = products.reduce((sum, p) => sum + p.stock, 0);
     const featuredCount = products.filter((p) => p.isFeatured).length;
@@ -91,12 +109,22 @@ export function AdminProductsView() {
     return { totalStock, featuredCount, lowStockCount };
   }, [products]);
 
+  const activeCategoryObj = useMemo(
+    () => categories.find((c) => c.id === activeTab) ?? null,
+    [categories, activeTab]
+  );
+
   const filteredProducts = useMemo(() => {
     const q = searchTerm.trim().toLowerCase();
     return products.filter((product) => {
-      if (activeTab === 'featured' && !product.isFeatured) return false;
+      if (activeTab === 'popular' && !product.isFeatured) return false;
       if (activeTab === 'low_stock' && product.stock > 10) return false;
-      if (categoryFilter !== 'all' && product.categoryId !== categoryFilter) {
+      if (
+        activeTab !== 'all' &&
+        activeTab !== 'popular' &&
+        activeTab !== 'low_stock' &&
+        product.categoryId !== activeTab
+      ) {
         return false;
       }
       if (!q) return true;
@@ -107,7 +135,7 @@ export function AdminProductsView() {
         .toLowerCase()
         .includes(q);
     });
-  }, [products, activeTab, categoryFilter, searchTerm, categoryMap]);
+  }, [products, activeTab, searchTerm, categoryMap]);
 
   const resetForm = () => {
     setEditingId(null);
@@ -115,9 +143,9 @@ export function AdminProductsView() {
     setSlug('');
     setPrice('150000');
     setStock('20');
-    setCategoryId(categories[0]?.id ?? '');
+    setCategoryId(activeCategoryObj?.id ?? categories[0]?.id ?? '');
     setDescription('');
-    setIsFeatured(false);
+    setIsFeatured(activeTab === 'popular');
     setSelectedColorIds([]);
     setSelectedAdditionalIds([]);
     setExistingImages([]);
@@ -125,14 +153,47 @@ export function AdminProductsView() {
     setImageFiles([]);
   };
 
-  const openCreateForm = () => {
+  const resetTabForm = () => {
+    setEditingTabId(null);
+    setTabName('');
+    setTabSlug('');
+    setTabDescription('');
+    setTabIsPopular(true);
+    setTabExistingImageUrl('');
+    setTabImageFile(null);
+  };
+
+  const openCreateProductForm = () => {
     resetForm();
+    setIsTabFormOpen(false);
     setStatusMessage('');
     setIsFormOpen(true);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleEdit = (product: Product) => {
+  const openCreateTabForm = () => {
+    resetTabForm();
+    setIsFormOpen(false);
+    setStatusMessage('');
+    setIsTabFormOpen(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const openEditTabForm = (cat: Category) => {
+    setEditingTabId(cat.id);
+    setTabName(cat.name);
+    setTabSlug(cat.slug);
+    setTabDescription(cat.description ?? '');
+    setTabIsPopular(Boolean(cat.isPopular));
+    setTabExistingImageUrl(cat.imageUrl ?? '');
+    setTabImageFile(null);
+    setIsFormOpen(false);
+    setStatusMessage('');
+    setIsTabFormOpen(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleEditProduct = (product: Product) => {
     setEditingId(product.id);
     setName(product.name);
     setSlug(product.slug);
@@ -145,6 +206,7 @@ export function AdminProductsView() {
     setSelectedAdditionalIds(product.additionalOptionIds);
     setExistingImages(product.images);
     setImageFiles([]);
+    setIsTabFormOpen(false);
     setStatusMessage('');
     setIsFormOpen(true);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -169,7 +231,7 @@ export function AdminProductsView() {
     setManualImageUrl('');
   };
 
-  const handleSubmit = async (event: FormEvent) => {
+  const handleProductSubmit = async (event: FormEvent) => {
     event.preventDefault();
     setIsSubmitting(true);
     setStatusMessage('');
@@ -195,7 +257,7 @@ export function AdminProductsView() {
       setStatusMessage(
         editingId
           ? `Produk "${name}" berhasil diperbarui.`
-          : `Produk "${name}" berhasil ditambahkan ke katalog.`
+          : `Produk "${name}" berhasil ditambahkan ke koleksi.`
       );
       resetForm();
       setIsFormOpen(false);
@@ -207,7 +269,7 @@ export function AdminProductsView() {
     setIsSubmitting(false);
   };
 
-  const handleDelete = async (product: Product) => {
+  const handleDeleteProduct = async (product: Product) => {
     if (!window.confirm(`Hapus produk "${product.name}"?`)) return;
     const result = await ProductController.deleteProduct(product.id);
     if (result.success) {
@@ -215,6 +277,65 @@ export function AdminProductsView() {
       await loadData();
     } else {
       setStatusMessage(result.error || 'Gagal menghapus produk.');
+    }
+  };
+
+  const handleTabSubmit = async (event: FormEvent) => {
+    event.preventDefault();
+    setIsSavingTab(true);
+    setStatusMessage('');
+
+    const payload = {
+      name: tabName,
+      slug: tabSlug || slugify(tabName),
+      description: tabDescription,
+      isPopular: tabIsPopular,
+      ...(editingTabId && tabExistingImageUrl
+        ? { imageUrl: tabExistingImageUrl }
+        : {}),
+    };
+
+    const result = editingTabId
+      ? await CategoryController.updateCategory(
+          editingTabId,
+          payload,
+          tabImageFile ?? undefined
+        )
+      : await CategoryController.createCategory(
+          payload,
+          tabImageFile ?? undefined
+        );
+
+    if (result.success) {
+      setStatusMessage(
+        editingTabId
+          ? `Tab "${tabName}" berhasil diperbarui.`
+          : `Tab baru "${tabName}" berhasil ditambahkan ke Shop & Admin.`
+      );
+      resetTabForm();
+      setIsTabFormOpen(false);
+      await loadData();
+    } else {
+      setStatusMessage(result.error || 'Gagal menyimpan tab kategori.');
+    }
+    setIsSavingTab(false);
+  };
+
+  const handleDeleteTab = async (cat: Category) => {
+    const prodInTab = countsByCategory.get(cat.id) ?? 0;
+    const confirmMsg =
+      prodInTab > 0
+        ? `Tab "${cat.name}" masih berisi ${prodInTab} produk. Tetap hapus tab ini?`
+        : `Hapus tab "${cat.name}"?`;
+    if (!window.confirm(confirmMsg)) return;
+
+    const res = await CategoryController.deleteCategory(cat.id);
+    if (res.success) {
+      setStatusMessage(`Tab "${cat.name}" berhasil dihapus.`);
+      if (activeTab === cat.id) setActiveTab('all');
+      await loadData();
+    } else {
+      setStatusMessage(res.error || 'Gagal menghapus tab.');
     }
   };
 
@@ -227,10 +348,10 @@ export function AdminProductsView() {
             <Layers size={21} />
           </div>
           <div className={styles.statInfo}>
-            <span className={styles.statTitle}>Total Produk</span>
+            <span className={styles.statTitle}>Total Produk / Collection</span>
             <strong className={styles.statValue}>{products.length}</strong>
             <span className={styles.statTrendMuted}>
-              {categories.length} kategori aktif
+              Tersebar di {categories.length} tab kategori
             </span>
           </div>
         </article>
@@ -251,9 +372,9 @@ export function AdminProductsView() {
             <Sparkles size={21} />
           </div>
           <div className={styles.statInfo}>
-            <span className={styles.statTitle}>Produk Pilihan</span>
+            <span className={styles.statTitle}>Popular Product</span>
             <strong className={styles.statValue}>{metrics.featuredCount}</strong>
-            <span className={styles.statTrendUp}>Tampil di homepage</span>
+            <span className={styles.statTrendUp}>Muncul di Home &amp; Tab Popular</span>
           </div>
         </article>
 
@@ -273,7 +394,7 @@ export function AdminProductsView() {
         </article>
       </section>
 
-      {/* Khayae-style Pill Tabs */}
+      {/* Dynamic Storefront Collection Tabs + "+ Tambah Tab" */}
       <div className={styles.tabsContainer}>
         <button
           type="button"
@@ -282,17 +403,29 @@ export function AdminProductsView() {
           }`}
           onClick={() => setActiveTab('all')}
         >
-          Semua Produk ({products.length})
+          All ({products.length})
         </button>
         <button
           type="button"
           className={`${styles.tabBtn} ${
-            activeTab === 'featured' ? styles.tabBtnActive : ''
+            activeTab === 'popular' ? styles.tabBtnActive : ''
           }`}
-          onClick={() => setActiveTab('featured')}
+          onClick={() => setActiveTab('popular')}
         >
-          Popular Selection ({metrics.featuredCount})
+          Popular ({metrics.featuredCount})
         </button>
+        {categories.map((cat) => (
+          <button
+            key={cat.id}
+            type="button"
+            className={`${styles.tabBtn} ${
+              activeTab === cat.id ? styles.tabBtnActive : ''
+            }`}
+            onClick={() => setActiveTab(cat.id)}
+          >
+            {cat.name} ({countsByCategory.get(cat.id) ?? 0})
+          </button>
+        ))}
         <button
           type="button"
           className={`${styles.tabBtn} ${
@@ -302,18 +435,169 @@ export function AdminProductsView() {
         >
           Stok Menipis ({metrics.lowStockCount})
         </button>
+        <button
+          type="button"
+          className={styles.tabBtn}
+          style={{
+            flex: '0 0 auto',
+            color: '#874321',
+            borderLeft: '1px solid #eae3d8',
+            borderRadius: 0,
+            paddingInline: 16,
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 6,
+          }}
+          onClick={openCreateTabForm}
+        >
+          <FolderPlus size={14} />
+          <span>+ Tambah Tab</span>
+        </button>
       </div>
 
-      {/* Collapsible Create / Edit Form */}
-      {isFormOpen && (
-        <form onSubmit={handleSubmit} className={styles.formPanel}>
+      {/* Collapsible Tab / Category Manager Form */}
+      {isTabFormOpen && (
+        <form onSubmit={handleTabSubmit} className={styles.formPanel}>
           <div className={styles.formPanelHeader}>
             <div>
               <h2 className={styles.formPanelTitle}>
-                {editingId ? `Edit Produk: ${name}` : 'Tambah Produk Buket Baru'}
+                {editingTabId
+                  ? `Edit Tab Kategori: ${tabName}`
+                  : 'Tambah Tab Kategori Koleksi Baru'}
               </h2>
               <p className={styles.tableCardSub}>
-                Lengkapi informasi harga, kategori, stok, galeri gambar, dan opsi warna kertas.
+                Tab ini otomatis muncul di halaman Shop storefront dan carousel Explore Our Package di Home.
+              </p>
+            </div>
+            <button
+              type="button"
+              className={styles.actionIconBtn}
+              onClick={() => {
+                setIsTabFormOpen(false);
+                resetTabForm();
+              }}
+              aria-label="Tutup form tab"
+            >
+              <X size={16} />
+            </button>
+          </div>
+
+          <div className={styles.formGrid}>
+            <div className={styles.field}>
+              <label className={styles.label}>Nama Tab Kategori</label>
+              <input
+                className={styles.input}
+                value={tabName}
+                onChange={(e) => {
+                  setTabName(e.target.value);
+                  if (!editingTabId) setTabSlug(slugify(e.target.value));
+                }}
+                placeholder="Contoh: Money Bouquet / Snack Bouquet"
+                required
+              />
+            </div>
+
+            <div className={styles.field}>
+              <label className={styles.label}>Slug Tab</label>
+              <input
+                className={styles.input}
+                value={tabSlug}
+                onChange={(e) => setTabSlug(e.target.value)}
+                required
+              />
+            </div>
+
+            <div className={styles.field}>
+              <label className={styles.label}>Gambar Cover Paket (Explore Our Package)</label>
+              <input
+                type="file"
+                accept="image/*"
+                className={styles.input}
+                onChange={(e) => setTabImageFile(e.target.files?.[0] ?? null)}
+              />
+              {tabExistingImageUrl && !tabImageFile && (
+                <div style={{ marginTop: 6, display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <img
+                    src={tabExistingImageUrl}
+                    alt={tabName}
+                    className={styles.itemThumb}
+                  />
+                  <span className={styles.itemSecondary}>Cover tersimpan saat ini</span>
+                </div>
+              )}
+            </div>
+
+            <div className={styles.field}>
+              <label className={styles.label}>Tampil di Explore Our Package</label>
+              <label
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 10,
+                  padding: '10px 14px',
+                  border: '1px solid #e6ded3',
+                  borderRadius: 10,
+                  background: '#fcfaf7',
+                  fontSize: 13.5,
+                  cursor: 'pointer',
+                }}
+              >
+                <input
+                  type="checkbox"
+                  checked={tabIsPopular}
+                  onChange={(e) => setTabIsPopular(e.target.checked)}
+                />
+                <span>Prioritaskan di Explore Our Package Homepage</span>
+              </label>
+            </div>
+
+            <div className={`${styles.field} ${styles.fieldFull}`}>
+              <label className={styles.label}>Deskripsi Singkat Tab / Paket</label>
+              <textarea
+                className={styles.textarea}
+                value={tabDescription}
+                onChange={(e) => setTabDescription(e.target.value)}
+                placeholder="Deskripsi singkat yang tampil di kartu Explore Our Package..."
+              />
+            </div>
+          </div>
+
+          <div className={styles.formFooterRow}>
+            <button
+              type="button"
+              className={styles.btnOutline}
+              onClick={() => {
+                setIsTabFormOpen(false);
+                resetTabForm();
+              }}
+            >
+              Batal
+            </button>
+            <button
+              type="submit"
+              className={styles.btnSolid}
+              disabled={isSavingTab}
+            >
+              {isSavingTab
+                ? 'Menyimpan...'
+                : editingTabId
+                ? 'Simpan Perubahan Tab'
+                : 'Simpan Tab Baru'}
+            </button>
+          </div>
+        </form>
+      )}
+
+      {/* Collapsible Create / Edit Product Form */}
+      {isFormOpen && (
+        <form onSubmit={handleProductSubmit} className={styles.formPanel}>
+          <div className={styles.formPanelHeader}>
+            <div>
+              <h2 className={styles.formPanelTitle}>
+                {editingId ? `Edit Produk: ${name}` : 'Tambah Produk / Collection Baru'}
+              </h2>
+              <p className={styles.tableCardSub}>
+                Lengkapi harga, tab kategori, stok, galeri gambar, warna kertas, serta detail halaman produk.
               </p>
             </div>
             <button
@@ -378,7 +662,7 @@ export function AdminProductsView() {
             </div>
 
             <div className={styles.field}>
-              <label className={styles.label}>Kategori</label>
+              <label className={styles.label}>Tab Kategori Koleksi</label>
               <select
                 className={styles.input}
                 value={categoryId}
@@ -395,7 +679,7 @@ export function AdminProductsView() {
             </div>
 
             <div className={styles.field}>
-              <label className={styles.label}>Status Tampilan</label>
+              <label className={styles.label}>Status Popular Product</label>
               <label
                 style={{
                   display: 'flex',
@@ -414,12 +698,12 @@ export function AdminProductsView() {
                   checked={isFeatured}
                   onChange={(e) => setIsFeatured(e.target.checked)}
                 />
-                <span>Tampilkan di Popular Selection Homepage</span>
+                <span>Masukkan ke Popular Product (Homepage &amp; Tab Popular)</span>
               </label>
             </div>
 
             <div className={`${styles.field} ${styles.fieldFull}`}>
-              <label className={styles.label}>Deskripsi Produk</label>
+              <label className={styles.label}>Deskripsi Detail Produk</label>
               <textarea
                 className={styles.textarea}
                 value={description}
@@ -579,7 +863,15 @@ export function AdminProductsView() {
       <section className={styles.tableSectionCard}>
         <div className={styles.tableCardTop}>
           <div>
-            <h2 className={styles.tableCardTitle}>Daftar Produk Buket</h2>
+            <h2 className={styles.tableCardTitle}>
+              {activeCategoryObj
+                ? `Koleksi Tab: ${activeCategoryObj.name}`
+                : activeTab === 'popular'
+                ? 'Koleksi Popular Product'
+                : activeTab === 'low_stock'
+                ? 'Produk dengan Stok Menipis'
+                : 'Seluruh Product / Collection Shop'}
+            </h2>
             <p className={styles.tableCardSub}>
               Menampilkan {filteredProducts.length} dari {products.length} produk
               {statusMessage ? ` • ${statusMessage}` : ''}
@@ -587,10 +879,30 @@ export function AdminProductsView() {
           </div>
           <div className={styles.tableHeaderActions}>
             <SeedStorefrontButton
-              visible={!isLoading && products.length === 0}
+              visible={!isLoading && (products.length === 0 || categories.length === 0)}
               onSynced={loadData}
               onMessage={setStatusMessage}
             />
+            {activeCategoryObj && (
+              <>
+                <button
+                  type="button"
+                  className={styles.btnOutline}
+                  onClick={() => openEditTabForm(activeCategoryObj)}
+                >
+                  <Edit3 size={14} />
+                  Edit Tab
+                </button>
+                <button
+                  type="button"
+                  className={styles.btnDangerGhost}
+                  onClick={() => handleDeleteTab(activeCategoryObj)}
+                >
+                  <Trash2 size={14} />
+                  Hapus Tab
+                </button>
+              </>
+            )}
             <button
               type="button"
               className={styles.btnOutline}
@@ -603,7 +915,7 @@ export function AdminProductsView() {
             <button
               type="button"
               className={styles.btnSolid}
-              onClick={openCreateForm}
+              onClick={openCreateProductForm}
             >
               <Plus size={16} />
               Tambah Produk
@@ -618,32 +930,18 @@ export function AdminProductsView() {
               <input
                 type="text"
                 className={styles.searchInput}
-                placeholder="Cari nama produk, slug, atau kategori..."
+                placeholder="Cari nama produk, slug, atau tab kategori..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
 
-            <select
-              className={styles.selectInput}
-              value={categoryFilter}
-              onChange={(e) => setCategoryFilter(e.target.value)}
-            >
-              <option value="all">Semua Kategori</option>
-              {categories.map((cat) => (
-                <option key={cat.id} value={cat.id}>
-                  {cat.name}
-                </option>
-              ))}
-            </select>
-
-            {(searchTerm || categoryFilter !== 'all' || activeTab !== 'all') && (
+            {(searchTerm || activeTab !== 'all') && (
               <button
                 type="button"
                 className={styles.btnOutline}
                 onClick={() => {
                   setSearchTerm('');
-                  setCategoryFilter('all');
                   setActiveTab('all');
                 }}
               >
@@ -657,7 +955,7 @@ export function AdminProductsView() {
           <p className={styles.statusMessage}>Memuat data produk...</p>
         ) : filteredProducts.length === 0 ? (
           <p className={styles.statusMessage}>
-            Tidak ada produk yang cocok dengan filter saat ini.
+            Belum ada produk pada tab ini. Klik &ldquo;Tambah Produk&rdquo; untuk menambahkan.
           </p>
         ) : (
           <div className={styles.tableResponsive}>
@@ -665,10 +963,10 @@ export function AdminProductsView() {
               <thead>
                 <tr>
                   <th>Produk</th>
-                  <th>Kategori</th>
+                  <th>Tab Kategori</th>
                   <th>Harga</th>
                   <th>Stok</th>
-                  <th>Highlight</th>
+                  <th>Popular</th>
                   <th style={{ textAlign: 'right' }}>Aksi</th>
                 </tr>
               </thead>
@@ -724,7 +1022,7 @@ export function AdminProductsView() {
                           type="button"
                           className={styles.actionIconBtn}
                           title="Edit produk"
-                          onClick={() => handleEdit(product)}
+                          onClick={() => handleEditProduct(product)}
                         >
                           <Edit3 size={15} />
                         </button>
@@ -732,7 +1030,7 @@ export function AdminProductsView() {
                           type="button"
                           className={`${styles.actionIconBtn} ${styles.actionIconDanger}`}
                           title="Hapus produk"
-                          onClick={() => handleDelete(product)}
+                          onClick={() => handleDeleteProduct(product)}
                         >
                           <Trash2 size={15} />
                         </button>
