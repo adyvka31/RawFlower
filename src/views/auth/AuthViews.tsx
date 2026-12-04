@@ -85,25 +85,29 @@ function AuthSplitLayout({
             </Link>
           </div>
 
-          <header className={styles.headerBlock}>
-            <p className={styles.eyebrow}>{eyebrow}</p>
-            <h1 className={styles.heading}>
-              {headingStart}
-              <span className={styles.headingItalic}>{headingItalic}</span>
-            </h1>
-            <p className={styles.subheading}>{subheading}</p>
-          </header>
+          <div className={styles.cardCenter}>
+            <header className={styles.headerBlock}>
+              <p className={styles.eyebrow}>{eyebrow}</p>
+              <h1 className={styles.heading}>
+                {headingStart}
+                <span className={styles.headingItalic}>{headingItalic}</span>
+              </h1>
+              <p className={styles.subheading}>{subheading}</p>
+            </header>
 
-          {children}
+            {children}
+          </div>
 
-          <div className={styles.divider} aria-hidden="true" />
+          <div className={styles.cardFooter}>
+            <div className={styles.divider} aria-hidden="true" />
 
-          <p className={styles.switchText}>
-            {switchPrompt}
-            <Link href={switchHref} className={styles.switchLink}>
-              {switchLabel}
-            </Link>
-          </p>
+            <p className={styles.switchText}>
+              {switchPrompt}
+              <Link href={switchHref} className={styles.switchLink}>
+                {switchLabel}
+              </Link>
+            </p>
+          </div>
         </div>
       </section>
 

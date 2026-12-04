@@ -57,11 +57,12 @@
   height: 100%;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: space-between;
+  overflow-y: auto;
   background-color: rgba(253, 246, 233, 0.94);
   border: 1.5px solid var(--color-border-strong);
   border-radius: var(--radius-xl);
-  padding: clamp(1.5rem, 2.8vw, 2.5rem) clamp(1.5rem, 3.2vw, 2.75rem);
+  padding: clamp(1.1rem, 2.1vw, 1.65rem) clamp(1.5rem, 3.2vw, 2.75rem);
   box-shadow: var(--shadow-md);
   animation: authPanelEnter 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
@@ -70,7 +71,19 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: var(--space-5);
+  margin-bottom: 0;
+  flex-shrink: 0;
+}
+
+.cardCenter {
+  width: 100%;
+  margin-block: auto;
+  padding-block: var(--space-5);
+}
+
+.cardFooter {
+  width: 100%;
+  flex-shrink: 0;
 }
 
 .backHomeLink {
@@ -323,7 +336,7 @@
 }
 
 .divider {
-  margin-block: var(--space-5) var(--space-4);
+  margin: 0 0 var(--space-4);
   height: 1px;
   background-color: var(--color-border-subtle);
 }
@@ -436,7 +449,9 @@
   .authScreen,
   .authScreenReversed {
     grid-template-columns: 1fr;
-    align-items: center;
+    height: auto;
+    min-height: 100svh;
+    align-items: stretch;
     padding: var(--space-6) var(--space-4);
   }
 
@@ -447,6 +462,7 @@
   .formCard {
     max-width: 460px;
     height: auto;
+    min-height: calc(100svh - 2 * var(--space-6));
     margin-inline: auto;
     border-radius: var(--radius-lg);
   }
