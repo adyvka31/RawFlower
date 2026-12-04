@@ -195,9 +195,6 @@ export function AdminSlidersView() {
               <h2 className={styles.formPanelTitle}>
                 {editingId ? `Edit Slider: ${title}` : 'Tambah Banner Slider Baru'}
               </h2>
-              <p className={styles.tableCardSub}>
-                Atur judul headline, subjudul, gambar banner homepage, dan tombol CTA.
-              </p>
             </div>
             <button
               type="button"
@@ -340,10 +337,6 @@ export function AdminSlidersView() {
         <div className={styles.tableCardTop}>
           <div>
             <h2 className={styles.tableCardTitle}>Daftar Banner &amp; Slider</h2>
-            <p className={styles.tableCardSub}>
-              Menampilkan {filteredSliders.length} dari {sliders.length} slider
-              {statusMessage ? ` • ${statusMessage}` : ''}
-            </p>
           </div>
           <div className={styles.tableHeaderActions}>
             <SeedStorefrontButton
@@ -370,6 +363,11 @@ export function AdminSlidersView() {
             </button>
           </div>
         </div>
+        {statusMessage && (
+          <div style={{ padding: '0 24px' }}>
+            <p className={styles.statusMessage}>{statusMessage}</p>
+          </div>
+        )}
 
         <div className={styles.tableFiltersBar}>
           <div className={styles.filterGroupLeft}>

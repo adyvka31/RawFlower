@@ -441,17 +441,13 @@ export function AdminProductsView() {
           style={{
             flex: '0 0 auto',
             color: '#874321',
-            borderLeft: '1px solid #eae3d8',
-            borderRadius: 0,
-            paddingInline: 16,
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 6,
+            border: '1px dashed #d6c8b6',
+            marginLeft: 4,
           }}
           onClick={openCreateTabForm}
         >
           <FolderPlus size={14} />
-          <span>+ Tambah Tab</span>
+          <span>Tambah Tab</span>
         </button>
       </div>
 
@@ -465,9 +461,6 @@ export function AdminProductsView() {
                   ? `Edit Tab Kategori: ${tabName}`
                   : 'Tambah Tab Kategori Koleksi Baru'}
               </h2>
-              <p className={styles.tableCardSub}>
-                Tab ini otomatis muncul di halaman Shop storefront dan carousel Explore Our Package di Home.
-              </p>
             </div>
             <button
               type="button"
@@ -596,9 +589,6 @@ export function AdminProductsView() {
               <h2 className={styles.formPanelTitle}>
                 {editingId ? `Edit Produk: ${name}` : 'Tambah Produk / Collection Baru'}
               </h2>
-              <p className={styles.tableCardSub}>
-                Lengkapi harga, tab kategori, stok, galeri gambar, warna kertas, serta detail halaman produk.
-              </p>
             </div>
             <button
               type="button"
@@ -872,10 +862,6 @@ export function AdminProductsView() {
                 ? 'Produk dengan Stok Menipis'
                 : 'Seluruh Product / Collection Shop'}
             </h2>
-            <p className={styles.tableCardSub}>
-              Menampilkan {filteredProducts.length} dari {products.length} produk
-              {statusMessage ? ` • ${statusMessage}` : ''}
-            </p>
           </div>
           <div className={styles.tableHeaderActions}>
             <SeedStorefrontButton
@@ -922,6 +908,11 @@ export function AdminProductsView() {
             </button>
           </div>
         </div>
+        {statusMessage && (
+          <div style={{ padding: '0 24px' }}>
+            <p className={styles.statusMessage}>{statusMessage}</p>
+          </div>
+        )}
 
         <div className={styles.tableFiltersBar}>
           <div className={styles.filterGroupLeft}>

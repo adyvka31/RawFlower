@@ -186,9 +186,6 @@ export function AdminCategoriesView() {
               <h2 className={styles.formPanelTitle}>
                 {editingId ? `Edit Kategori: ${name}` : 'Tambah Kategori Baru'}
               </h2>
-              <p className={styles.tableCardSub}>
-                Atur nama kategori, slug URL, gambar sampul, dan status popularitas.
-              </p>
             </div>
             <button
               type="button"
@@ -312,10 +309,6 @@ export function AdminCategoriesView() {
         <div className={styles.tableCardTop}>
           <div>
             <h2 className={styles.tableCardTitle}>Daftar Kategori Buket</h2>
-            <p className={styles.tableCardSub}>
-              Menampilkan {filteredCategories.length} dari {categories.length} kategori
-              {statusMessage ? ` • ${statusMessage}` : ''}
-            </p>
           </div>
           <div className={styles.tableHeaderActions}>
             <SeedStorefrontButton
@@ -342,6 +335,11 @@ export function AdminCategoriesView() {
             </button>
           </div>
         </div>
+        {statusMessage && (
+          <div style={{ padding: '0 24px' }}>
+            <p className={styles.statusMessage}>{statusMessage}</p>
+          </div>
+        )}
 
         <div className={styles.tableFiltersBar}>
           <div className={styles.filterGroupLeft}>
@@ -408,7 +406,9 @@ export function AdminCategoriesView() {
                     <td>
                       <span className={styles.itemSecondary}>/{category.slug}</span>
                     </td>
-                    <td>{category.description || '-'}</td>
+                    <td className={styles.tdTruncate} title={category.description || '-'}>
+                      {category.description || '-'}
+                    </td>
                     <td>
                       <span
                         className={`${styles.tableBadge} ${

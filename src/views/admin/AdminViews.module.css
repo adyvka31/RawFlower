@@ -677,12 +677,15 @@
   padding: 26px 36px 44px;
   max-width: 1680px;
   width: 100%;
+  min-width: 0;
   margin-inline: auto;
 }
 
 .pageStack {
   display: flex;
   flex-direction: column;
+  min-width: 0;
+  max-width: 100%;
   gap: 22px;
   animation: pageFadeIn 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -720,6 +723,8 @@
   font-weight: 600;
   padding: 0 16px;
   height: 40px;
+  white-space: nowrap;
+  flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -742,6 +747,8 @@
   font-weight: 600;
   padding: 0 15px;
   height: 40px;
+  white-space: nowrap;
+  flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -757,13 +764,16 @@
 .btnDangerGhost {
   --btn-ripple: transparent;
   color: #d85c4b;
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 600;
-  padding: 6px 10px;
-  border-radius: 6px;
+  padding: 0 12px;
+  height: 40px;
+  border-radius: 8px;
+  white-space: nowrap;
+  flex-shrink: 0;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   transition: background-color 0.18s ease;
 }
 
@@ -776,6 +786,7 @@
   width: 32px;
   height: 32px;
   border-radius: 6px;
+  flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1259,29 +1270,43 @@
   display: flex;
   align-items: center;
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   background-color: var(--kh-surface);
   border: 1px solid var(--kh-border);
   border-radius: 12px;
-  padding: 4px;
-  gap: 4px;
+  padding: 5px;
+  gap: 6px;
   overflow-x: auto;
-  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: #dcd2c4 transparent;
 }
 
 .tabsContainer::-webkit-scrollbar {
-  display: none;
+  height: 5px;
+}
+
+.tabsContainer::-webkit-scrollbar-thumb {
+  background-color: #dcd2c4;
+  border-radius: 999px;
 }
 
 .tabBtn {
   --btn-ripple: transparent;
-  flex: 1;
+  flex: 1 0 auto;
+  flex-shrink: 0;
   text-align: center;
-  padding: 13px 16px;
+  padding: 11px 18px;
   border-radius: 8px;
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 600;
   color: #6b655f;
   white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
@@ -1307,6 +1332,8 @@
   border: 1px solid var(--kh-border);
   border-radius: 12px;
   overflow: hidden;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .tableCardTop {
@@ -1315,13 +1342,14 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 14px;
-  padding: 22px 24px 0;
+  padding: 20px 24px 0;
 }
 
 .tableCardTitle {
   font-size: 18px;
   font-weight: 700;
   color: var(--kh-text-dark);
+  white-space: nowrap;
 }
 
 .tableCardSub {
@@ -1406,11 +1434,25 @@
 
 .tableResponsive {
   width: 100%;
+  max-width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: #dcd2c4 transparent;
+}
+
+.tableResponsive::-webkit-scrollbar {
+  height: 6px;
+}
+
+.tableResponsive::-webkit-scrollbar-thumb {
+  background-color: #dcd2c4;
+  border-radius: 999px;
 }
 
 .khayaeTable {
   width: 100%;
+  min-width: max-content;
   border-collapse: collapse;
 }
 
@@ -1428,11 +1470,19 @@
 }
 
 .khayaeTable td {
-  padding: 15px 20px;
+  padding: 14px 20px;
   border-bottom: 1px solid var(--kh-divider);
   vertical-align: middle;
   font-size: 13px;
   color: var(--kh-text-body);
+  white-space: nowrap;
+}
+
+.tdTruncate {
+  max-width: 280px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .khayaeTable tr:last-child td {
@@ -1463,12 +1513,14 @@
   font-size: 13.5px;
   font-weight: 600;
   color: var(--kh-text-dark);
+  white-space: nowrap;
 }
 
 .itemSecondary {
   font-size: 11.5px;
   color: var(--kh-text-muted);
   margin-top: 2px;
+  white-space: nowrap;
 }
 
 .tableBadge {
@@ -1573,6 +1625,34 @@
   transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
+.input[type='file'] {
+  padding: 6px 10px;
+  cursor: pointer;
+  background-color: var(--kh-surface);
+  font-size: 12.5px;
+  color: var(--kh-text-muted);
+}
+
+.input[type='file']::file-selector-button {
+  margin-right: 12px;
+  padding: 7px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--kh-primary);
+  background-color: var(--kh-primary);
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.input[type='file']::file-selector-button:hover {
+  background-color: var(--kh-primary-hover);
+  box-shadow: 0 2px 8px rgba(135, 67, 33, 0.2);
+}
+
 .input:focus,
 .textarea:focus {
   outline: none;
@@ -1658,6 +1738,12 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
   gap: 18px;
+}
+
+.templateGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(315px, 1fr));
+  gap: 16px;
 }
 
 .folderCard {

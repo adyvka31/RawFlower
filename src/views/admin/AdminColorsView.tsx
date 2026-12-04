@@ -174,9 +174,6 @@ export function AdminColorsView() {
               <h2 className={styles.formPanelTitle}>
                 {editingId ? `Edit Warna: ${name}` : 'Tambah Warna Kertas Baru'}
               </h2>
-              <p className={styles.tableCardSub}>
-                Tentukan nama kertas wrap, kode warna hex, dan ketersediaan stok.
-              </p>
             </div>
             <button
               type="button"
@@ -304,10 +301,6 @@ export function AdminColorsView() {
         <div className={styles.tableCardTop}>
           <div>
             <h2 className={styles.tableCardTitle}>Palet Warna Kertas</h2>
-            <p className={styles.tableCardSub}>
-              Menampilkan {filteredColors.length} dari {colors.length} warna kertas
-              {statusMessage ? ` • ${statusMessage}` : ''}
-            </p>
           </div>
           <div className={styles.tableHeaderActions}>
             <SeedStorefrontButton
@@ -334,6 +327,11 @@ export function AdminColorsView() {
             </button>
           </div>
         </div>
+        {statusMessage && (
+          <div style={{ padding: '0 24px' }}>
+            <p className={styles.statusMessage}>{statusMessage}</p>
+          </div>
+        )}
 
         <div className={styles.tableFiltersBar}>
           <div className={styles.filterGroupLeft}>

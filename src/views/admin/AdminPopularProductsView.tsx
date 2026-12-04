@@ -363,9 +363,6 @@ export function AdminPopularProductsView() {
               <h2 className={styles.formPanelTitle}>
                 Pilih dari Template Product / Collection
               </h2>
-              <p className={styles.tableCardSub}>
-                Ambil produk yang sudah terdaftar di Product / Collection untuk langsung dijadikan Popular atau disalin sebagai variasi baru.
-              </p>
             </div>
             <button
               type="button"
@@ -395,7 +392,7 @@ export function AdminPopularProductsView() {
               Belum ada produk di Product / Collection untuk dijadikan template.
             </p>
           ) : (
-            <div className={styles.folderGrid}>
+            <div className={styles.templateGrid}>
               {filteredTemplates.map((tpl) => (
                 <div
                   key={tpl.id}
@@ -476,9 +473,6 @@ export function AdminPopularProductsView() {
                   ? `Salin Template "${templateSourceName}" ke Popular`
                   : 'Tambah Popular Product Baru (Manual)'}
               </h2>
-              <p className={styles.tableCardSub}>
-                Produk ini otomatis ditandai Popular (featured) dan muncul di section Popular Home &amp; Collection Shop.
-              </p>
             </div>
             <button
               type="button"
@@ -706,10 +700,6 @@ export function AdminPopularProductsView() {
         <div className={styles.tableCardTop}>
           <div>
             <h2 className={styles.tableCardTitle}>Daftar Popular Product</h2>
-            <p className={styles.tableCardSub}>
-              Menampilkan {filteredPopular.length} produk pilihan di Homepage &amp; Tab Popular
-              {statusMessage ? ` • ${statusMessage}` : ''}
-            </p>
           </div>
           <div className={styles.tableHeaderActions}>
             <SeedStorefrontButton
@@ -744,6 +734,11 @@ export function AdminPopularProductsView() {
             </button>
           </div>
         </div>
+        {statusMessage && (
+          <div style={{ padding: '0 24px' }}>
+            <p className={styles.statusMessage}>{statusMessage}</p>
+          </div>
+        )}
 
         <div className={styles.tableFiltersBar}>
           <div className={styles.filterGroupLeft}>

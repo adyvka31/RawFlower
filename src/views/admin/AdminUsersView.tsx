@@ -238,9 +238,6 @@ export function AdminUsersView() {
               <h2 className={styles.formPanelTitle}>
                 Edit Profil User: {editingUser.email}
               </h2>
-              <p className={styles.tableCardSub}>
-                Ubah informasi kontak atau hak akses role pengguna.
-              </p>
             </div>
             <button
               type="button"
@@ -316,10 +313,6 @@ export function AdminUsersView() {
         <div className={styles.tableCardTop}>
           <div>
             <h2 className={styles.tableCardTitle}>Daftar User Terdaftar</h2>
-            <p className={styles.tableCardSub}>
-              Menampilkan {filteredUsers.length} dari {users.length} akun
-              {feedback ? ` • ${feedback}` : ''}
-            </p>
           </div>
           <div className={styles.tableHeaderActions}>
             <button
@@ -333,6 +326,11 @@ export function AdminUsersView() {
             </button>
           </div>
         </div>
+        {feedback && (
+          <div style={{ padding: '0 24px' }}>
+            <p className={styles.statusMessage}>{feedback}</p>
+          </div>
+        )}
 
         <div className={styles.tableFiltersBar}>
           <div className={styles.filterGroupLeft}>

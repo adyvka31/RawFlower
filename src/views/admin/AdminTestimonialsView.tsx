@@ -45,15 +45,66 @@ export function AdminTestimonialsView() {
   const [isActive, setIsActive] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const loadData = async () => {
+  const loadData = async (autoSeedIfEmpty = false) => {
     setIsLoading(true);
     const res = await TestimonialController.listTestimonials(false);
-    setTestimonials(res.data ?? []);
+    if (!res.success) {
+      setTestimonials([]);
+      setStatusMessage(
+        res.error?.includes('permissions')
+          ? 'Akses koleksi testimonials ditolak Firestore Rules. Publish file firestore.rules terbaru di Firebase Console.'
+          : res.error || 'Gagal memuat testimoni.'
+      );
+      setIsLoading(false);
+      return;
+    }
+
+    const list = res.data ?? [];
+    if (
+      autoSeedIfEmpty &&
+      list.length === 0 &&
+      typeof window !== 'undefined' &&
+      !window.sessionStorage.getItem('rawflower_testi_autoseed')
+    ) {
+      window.sessionStorage.setItem('rawflower_testi_autoseed', '1');
+      let hadError = false;
+      for (let i = 0; i < LANDING_TESTIMONIALS.length; i += 1) {
+        const sample = LANDING_TESTIMONIALS[i];
+        const createRes = await TestimonialController.createTestimonial({
+          quote: sample.quote,
+          author: sample.author,
+          role: sample.role,
+          variant: sample.variant,
+          tiltDeg: sample.tiltDeg,
+          order: i + 1,
+          isActive: true,
+        });
+        if (!createRes.success) {
+          hadError = true;
+          setStatusMessage(
+            createRes.error?.includes('permissions')
+              ? 'Akses tulis testimonials ditolak Firestore Rules. Publish firestore.rules terbaru di Firebase Console agar 6 testimoni Home tersinkron.'
+              : createRes.error || 'Gagal menyinkronkan testimoni.'
+          );
+          break;
+        }
+      }
+      if (!hadError) {
+        const retry = await TestimonialController.listTestimonials(false);
+        setTestimonials(retry.data ?? []);
+        setStatusMessage('6 testimoni default berhasil disinkronkan.');
+        setIsLoading(false);
+        return;
+      }
+    }
+
+    setTestimonials(list);
     setIsLoading(false);
   };
 
   useEffect(() => {
-    void loadData();
+    void loadData(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const activeCount = useMemo(
@@ -270,9 +321,6 @@ export function AdminTestimonialsView() {
                   ? `Edit Testimoni: ${author}`
                   : 'Tambah Testimoni Pelanggan'}
               </h2>
-              <p className={styles.tableCardSub}>
-                Kartu catatan pin pada section &ldquo;Hear From Our Happy Customer&rdquo;.
-              </p>
             </div>
             <button
               type="button"
@@ -411,15 +459,11 @@ export function AdminTestimonialsView() {
         <div className={styles.tableCardTop}>
           <div>
             <h2 className={styles.tableCardTitle}>Daftar Testimoni Pelanggan</h2>
-            <p className={styles.tableCardSub}>
-              Menampilkan {filteredList.length} dari {testimonials.length} testimoni
-              {statusMessage ? ` • ${statusMessage}` : ''}
-            </p>
           </div>
           <div className={styles.tableHeaderActions}>
             <SeedStorefrontButton
               visible={!isLoading && testimonials.length === 0}
-              onSynced={loadData}
+              onSynced={() => loadData(false)}
               onMessage={setStatusMessage}
             />
             {testimonials.length === 0 && (
@@ -435,7 +479,7 @@ export function AdminTestimonialsView() {
             <button
               type="button"
               className={styles.btnOutline}
-              onClick={loadData}
+              onClick={() => void loadData(false)}
               disabled={isLoading}
             >
               <RefreshCw size={15} />
@@ -451,6 +495,11 @@ export function AdminTestimonialsView() {
             </button>
           </div>
         </div>
+        {statusMessage && (
+          <div style={{ padding: '0 24px' }}>
+            <p className={styles.statusMessage}>{statusMessage}</p>
+          </div>
+        )}
 
         <div className={styles.tableFiltersBar}>
           <div className={styles.filterGroupLeft}>
@@ -505,10 +554,10 @@ export function AdminTestimonialsView() {
                       <p className={styles.itemPrimary}>{item.author}</p>
                       <p className={styles.itemSecondary}>{item.role}</p>
                     </td>
-                    <td style={{ maxWidth: 360 }}>
-                      <p className={styles.itemSecondary} style={{ color: '#333' }}>
+                    <td className={styles.tdTruncate} title={item.quote}>
+                      <span className={styles.itemSecondary} style={{ color: '#333' }}>
                         {item.quote}
-                      </p>
+                      </span>
                     </td>
                     <td>{VARIANT_LABELS[item.variant]}</td>
                     <td>#{item.order}</td>

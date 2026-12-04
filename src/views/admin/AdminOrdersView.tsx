@@ -257,10 +257,6 @@ export function AdminOrdersView() {
               <h2 className={styles.formPanelTitle}>
                 Detail Pesanan #{selectedOrder.id.slice(0, 8).toUpperCase()}
               </h2>
-              <p className={styles.tableCardSub}>
-                Dibuat pada {formatDate(selectedOrder.createdAt)} •{' '}
-                {selectedOrder.paymentMethod?.type} ({selectedOrder.paymentMethod?.provider})
-              </p>
             </div>
             <div className={styles.tableHeaderActions}>
               <span
@@ -434,10 +430,6 @@ export function AdminOrdersView() {
         <div className={styles.tableCardTop}>
           <div>
             <h2 className={styles.tableCardTitle}>Daftar Pesanan Pelanggan</h2>
-            <p className={styles.tableCardSub}>
-              Menampilkan {filteredOrders.length} dari {orders.length} transaksi
-              {feedback ? ` • ${feedback}` : ''}
-            </p>
           </div>
           <div className={styles.tableHeaderActions}>
             <button
@@ -451,6 +443,11 @@ export function AdminOrdersView() {
             </button>
           </div>
         </div>
+        {feedback && (
+          <div style={{ padding: '0 24px' }}>
+            <p className={styles.statusMessage}>{feedback}</p>
+          </div>
+        )}
 
         <div className={styles.tableFiltersBar}>
           <div className={styles.filterGroupLeft}>

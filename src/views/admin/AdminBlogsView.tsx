@@ -198,9 +198,6 @@ export function AdminBlogsView() {
               <h2 className={styles.formPanelTitle}>
                 {editingId ? `Edit Artikel: ${title}` : 'Tulis Artikel Blog Baru'}
               </h2>
-              <p className={styles.tableCardSub}>
-                Terbitkan cerita editorial floral, panduan merangkai, atau tips perawatan bunga.
-              </p>
             </div>
             <button
               type="button"
@@ -355,10 +352,6 @@ export function AdminBlogsView() {
         <div className={styles.tableCardTop}>
           <div>
             <h2 className={styles.tableCardTitle}>Daftar Artikel Blog</h2>
-            <p className={styles.tableCardSub}>
-              Menampilkan {filteredBlogs.length} dari {blogs.length} artikel
-              {statusMessage ? ` • ${statusMessage}` : ''}
-            </p>
           </div>
           <div className={styles.tableHeaderActions}>
             <SeedStorefrontButton
@@ -385,6 +378,11 @@ export function AdminBlogsView() {
             </button>
           </div>
         </div>
+        {statusMessage && (
+          <div style={{ padding: '0 24px' }}>
+            <p className={styles.statusMessage}>{statusMessage}</p>
+          </div>
+        )}
 
         <div className={styles.tableFiltersBar}>
           <div className={styles.filterGroupLeft}>

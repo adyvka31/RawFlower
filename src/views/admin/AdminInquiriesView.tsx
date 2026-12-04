@@ -42,6 +42,13 @@ export function AdminInquiriesView() {
   const loadData = async () => {
     setIsLoading(true);
     const res = await InquiryController.listInquiries();
+    if (!res.success) {
+      setFeedback(
+        res.error?.includes('permissions')
+          ? 'Akses koleksi inquiries ditolak Firestore Rules. Publish file firestore.rules terbaru di Firebase Console.'
+          : res.error || 'Gagal memuat pesan masuk.'
+      );
+    }
     setInquiries(res.data ?? []);
     setIsLoading(false);
   };
@@ -249,10 +256,6 @@ export function AdminInquiriesView() {
               <h2 className={styles.formPanelTitle}>
                 Pesan dari {selectedInquiry.firstName} {selectedInquiry.lastName}
               </h2>
-              <p className={styles.tableCardSub}>
-                Topik: {selectedInquiry.topic} •{' '}
-                {formatDate(selectedInquiry.createdAt)}
-              </p>
             </div>
             <div className={styles.tableHeaderActions}>
               <span
@@ -358,10 +361,6 @@ export function AdminInquiriesView() {
         <div className={styles.tableCardTop}>
           <div>
             <h2 className={styles.tableCardTitle}>Kotak Masuk Get In Touch</h2>
-            <p className={styles.tableCardSub}>
-              Menampilkan {filteredList.length} dari {inquiries.length} pesan
-              {feedback ? ` • ${feedback}` : ''}
-            </p>
           </div>
           <div className={styles.tableHeaderActions}>
             <button
@@ -375,6 +374,11 @@ export function AdminInquiriesView() {
             </button>
           </div>
         </div>
+        {feedback && (
+          <div style={{ padding: '0 24px' }}>
+            <p className={styles.statusMessage}>{feedback}</p>
+          </div>
+        )}
 
         <div className={styles.tableFiltersBar}>
           <div className={styles.filterGroupLeft}>
@@ -432,7 +436,7 @@ export function AdminInquiriesView() {
                         {item.email} • {item.phone || '-'}
                       </p>
                     </td>
-                    <td style={{ maxWidth: 340 }}>
+                    <td className={styles.tdTruncate} title={item.message}>
                       <p className={styles.itemPrimary}>{item.topic}</p>
                       <p className={styles.itemSecondary}>{item.message}</p>
                     </td>

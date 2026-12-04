@@ -199,7 +199,7 @@ export function AdminLayoutShell({ children }: { children: ReactNode }) {
       })
       .catch(() => {});
 
-    const seedFlagKey = 'rawflower_auto_seed_v1';
+    const seedFlagKey = 'rawflower_auto_seed_v2';
     if (
       typeof window !== 'undefined' &&
       window.localStorage.getItem(seedFlagKey) !== 'done'
@@ -444,7 +444,6 @@ export function AdminLayoutShell({ children }: { children: ReactNode }) {
 
             <div className={styles.headerTitleWrap}>
               <h1 className={styles.headerPageTitle}>{headerMeta.title}</h1>
-              <p className={styles.headerPageSub}>{headerMeta.subtitle}</p>
             </div>
           </div>
 

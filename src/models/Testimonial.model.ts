@@ -4,7 +4,6 @@ import {
   deleteDoc,
   doc,
   getDocs,
-  orderBy,
   query,
   updateDoc,
   where,
@@ -33,15 +32,13 @@ export type UpdateTestimonialInput = Partial<CreateTestimonialInput>;
 export const TestimonialModel = {
   async findAll(): Promise<Testimonial[]> {
     const db = getFirebaseDb();
-    const q = query(
-      collection(db, COLLECTIONS.TESTIMONIALS),
-      orderBy('order', 'asc')
-    );
-    const snapshot = await getDocs(q);
-    return snapshot.docs.map((item) => ({
-      id: item.id,
-      ...(item.data() as Omit<Testimonial, 'id'>),
-    }));
+    const snapshot = await getDocs(collection(db, COLLECTIONS.TESTIMONIALS));
+    return snapshot.docs
+      .map((item) => ({
+        id: item.id,
+        ...(item.data() as Omit<Testimonial, 'id'>),
+      }))
+      .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
   },
 
   async findActive(): Promise<Testimonial[]> {

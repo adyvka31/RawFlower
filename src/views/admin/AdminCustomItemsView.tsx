@@ -177,7 +177,6 @@ export function AdminCustomProductsHub() {
                 </span>
               </div>
               <h2 className={styles.cardHeaderTitle}>{meta.title}</h2>
-              <p className={styles.tableCardSub}>{meta.subtitle}</p>
               <span className={styles.statFooterLink}>
                 <span>Kelola {meta.shortTitle}</span>
                 <ArrowUpRight size={15} />
@@ -346,7 +345,6 @@ export function AdminCustomItemsView({ type }: AdminCustomItemsViewProps) {
                   ? `Edit ${info.shortTitle}: ${name}`
                   : `Tambah Item ${info.shortTitle}`}
               </h2>
-              <p className={styles.tableCardSub}>{info.subtitle}</p>
             </div>
             <button
               type="button"
@@ -469,10 +467,6 @@ export function AdminCustomItemsView({ type }: AdminCustomItemsViewProps) {
         <div className={styles.tableCardTop}>
           <div>
             <h2 className={styles.tableCardTitle}>{info.title}</h2>
-            <p className={styles.tableCardSub}>
-              Menampilkan {filteredItems.length} item
-              {statusMessage ? ` • ${statusMessage}` : ''}
-            </p>
           </div>
           <div className={styles.tableHeaderActions}>
             <SeedStorefrontButton
@@ -499,6 +493,11 @@ export function AdminCustomItemsView({ type }: AdminCustomItemsViewProps) {
             </button>
           </div>
         </div>
+        {statusMessage && (
+          <div style={{ padding: '0 24px' }}>
+            <p className={styles.statusMessage}>{statusMessage}</p>
+          </div>
+        )}
 
         <div className={styles.tableFiltersBar}>
           <div className={styles.filterGroupLeft}>

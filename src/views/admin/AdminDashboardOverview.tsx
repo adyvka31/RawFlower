@@ -370,18 +370,11 @@ export function AdminDashboardOverview() {
     <div className={styles.pageStack}>
       {(hasMissingSeedData || syncMessage) && (
         <section className={styles.tableSectionCard}>
-          <div
-            className={styles.tableCardTop}
-            style={{ paddingBottom: 20, alignItems: 'center' }}
-          >
+          <div className={styles.tableCardTop} style={{ paddingBottom: 20, alignItems: 'center' }}>
             <div>
               <h2 className={styles.tableCardTitle}>
                 Sinkronisasi Data Storefront → Database Admin
               </h2>
-              <p className={styles.tableCardSub}>
-                {syncMessage ??
-                  'Sebagian data tampilan depan (Produk, Kategori, Slider, Blog, Testimoni, Warna, atau Custom Item) masih berasal dari data default statis dan belum masuk ke database Firestore.'}
-              </p>
             </div>
             <div className={styles.tableHeaderActions}>
               <button
@@ -397,6 +390,13 @@ export function AdminDashboardOverview() {
               </button>
             </div>
           </div>
+          {syncMessage && (
+            <div style={{ padding: '0 24px 18px' }}>
+              <p className={styles.statusMessage} style={{ marginTop: 0 }}>
+                {syncMessage}
+              </p>
+            </div>
+          )}
         </section>
       )}
 
@@ -497,11 +497,11 @@ export function AdminDashboardOverview() {
           <div className={styles.cardHeader}>
             <div>
               <h2 className={styles.cardHeaderTitle}>Sales &amp; Order Overview</h2>
-              <p className={styles.tableCardSub}>
-                {activeHoverPoint
-                  ? `${activeHoverPoint.label}: ${formatCurrency(activeHoverPoint.revenue)} (${activeHoverPoint.count} order)`
-                  : 'Pergerakan revenue terkonfirmasi dan komposisi status pesanan'}
-              </p>
+              {activeHoverPoint && (
+                <p className={styles.statTrendMuted} style={{ marginTop: 4 }}>
+                  {activeHoverPoint.label}: {formatCurrency(activeHoverPoint.revenue)} ({activeHoverPoint.count} order)
+                </p>
+              )}
             </div>
             <div className={styles.cardTabsPill}>
               <button
