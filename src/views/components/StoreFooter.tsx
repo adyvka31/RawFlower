@@ -226,7 +226,7 @@ export function StoreFooter() {
                   <span style={{ fontSize: 14, fontWeight: 700 }}>f</span>
                 </a>
                 <a
-                  href="https://linktr.ee/rawflower.id"
+                  href="https://linktr.ee/hello.rawflower.id"
                   target="_blank"
                   rel="noreferrer"
                   className={styles.socialBtn}
