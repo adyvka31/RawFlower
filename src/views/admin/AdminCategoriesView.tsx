@@ -1,167 +1,442 @@
 'use client';
 
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import {
+  Edit3,
+  Plus,
+  RefreshCw,
+  Search,
+  Trash2,
+  X,
+} from 'lucide-react';
 import { CategoryController } from '@/controllers/Category.controller';
+import { slugify } from '@/lib/format';
 import type { Category } from '@/models';
 import styles from './AdminViews.module.css';
 
+type CategoryTab = 'all' | 'popular' | 'regular';
+
 export function AdminCategoriesView() {
-  const [items, setItems] = useState<Category[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [statusMessage, setStatusMessage] = useState('');
+  const [activeTab, setActiveTab] = useState<CategoryTab>('all');
+  const [searchTerm, setSearchTerm] = useState('');
+
+  // Form state
+  const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [name, setName] = useState('');
+  const [slug, setSlug] = useState('');
   const [description, setDescription] = useState('');
   const [isPopular, setIsPopular] = useState(false);
-  const [imageFile, setImageFile] = useState<File | undefined>();
-  const [status, setStatus] = useState('');
+  const [existingImageUrl, setExistingImageUrl] = useState('');
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const refresh = async () => {
+  const loadCategories = async () => {
+    setIsLoading(true);
     const res = await CategoryController.listCategories();
-    if (res.success && res.data) setItems(res.data);
+    setCategories(res.data ?? []);
+    setIsLoading(false);
   };
 
   useEffect(() => {
-    void refresh();
+    void loadCategories();
   }, []);
 
-  const reset = () => {
+  const popularCount = useMemo(
+    () => categories.filter((c) => c.isPopular).length,
+    [categories]
+  );
+
+  const filteredCategories = useMemo(() => {
+    const q = searchTerm.trim().toLowerCase();
+    return categories.filter((category) => {
+      if (activeTab === 'popular' && !category.isPopular) return false;
+      if (activeTab === 'regular' && category.isPopular) return false;
+      if (!q) return true;
+      return [category.name, category.slug, category.description]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase()
+        .includes(q);
+    });
+  }, [categories, activeTab, searchTerm]);
+
+  const resetForm = () => {
     setEditingId(null);
     setName('');
+    setSlug('');
     setDescription('');
     setIsPopular(false);
-    setImageFile(undefined);
+    setExistingImageUrl('');
+    setImageFile(null);
   };
 
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault();
-    const res = editingId
+  const openCreateForm = () => {
+    resetForm();
+    setStatusMessage('');
+    setIsFormOpen(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleEdit = (category: Category) => {
+    setEditingId(category.id);
+    setName(category.name);
+    setSlug(category.slug);
+    setDescription(category.description ?? '');
+    setIsPopular(Boolean(category.isPopular));
+    setExistingImageUrl(category.imageUrl ?? '');
+    setImageFile(null);
+    setStatusMessage('');
+    setIsFormOpen(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleSubmit = async (event: FormEvent) => {
+    event.preventDefault();
+    setIsSubmitting(true);
+    setStatusMessage('');
+
+    const payload = {
+      name,
+      slug: slug || slugify(name),
+      description,
+      isPopular,
+      ...(editingId && existingImageUrl ? { imageUrl: existingImageUrl } : {}),
+    };
+
+    const result = editingId
       ? await CategoryController.updateCategory(
           editingId,
-          { name, description, isPopular },
-          imageFile
+          payload,
+          imageFile ?? undefined
         )
       : await CategoryController.createCategory(
-          { name, description, isPopular },
-          imageFile
+          payload,
+          imageFile ?? undefined
         );
 
-    if (!res.success) {
-      setStatus(res.error ?? 'Gagal menyimpan kategori.');
-      return;
+    if (result.success) {
+      setStatusMessage(
+        editingId
+          ? `Kategori "${name}" berhasil diperbarui.`
+          : `Kategori "${name}" berhasil ditambahkan.`
+      );
+      resetForm();
+      setIsFormOpen(false);
+      await loadCategories();
+    } else {
+      setStatusMessage(result.error || 'Gagal menyimpan kategori.');
     }
-    setStatus(editingId ? 'Kategori diperbarui.' : 'Kategori dibuat.');
-    reset();
-    await refresh();
+    setIsSubmitting(false);
+  };
+
+  const handleDelete = async (category: Category) => {
+    if (!window.confirm(`Hapus kategori "${category.name}"?`)) return;
+    const result = await CategoryController.deleteCategory(category.id);
+    if (result.success) {
+      setStatusMessage(`Kategori "${category.name}" telah dihapus.`);
+      await loadCategories();
+    } else {
+      setStatusMessage(result.error || 'Gagal menghapus kategori.');
+    }
   };
 
   return (
-    <div>
-      <div className={styles.headerBar}>
-        <div>
-          <h1 className={styles.pageTitle}>Manage Categories</h1>
-          <p className={styles.pageSubtitle}>View, Create, Edit, Delete Category</p>
-        </div>
+    <div className={styles.pageStack}>
+      {/* Khayae-style Pill Tabs */}
+      <div className={styles.tabsContainer}>
+        <button
+          type="button"
+          className={`${styles.tabBtn} ${
+            activeTab === 'all' ? styles.tabBtnActive : ''
+          }`}
+          onClick={() => setActiveTab('all')}
+        >
+          Semua Kategori ({categories.length})
+        </button>
+        <button
+          type="button"
+          className={`${styles.tabBtn} ${
+            activeTab === 'popular' ? styles.tabBtnActive : ''
+          }`}
+          onClick={() => setActiveTab('popular')}
+        >
+          Popular ({popularCount})
+        </button>
+        <button
+          type="button"
+          className={`${styles.tabBtn} ${
+            activeTab === 'regular' ? styles.tabBtnActive : ''
+          }`}
+          onClick={() => setActiveTab('regular')}
+        >
+          Reguler ({categories.length - popularCount})
+        </button>
       </div>
 
-      <form className={styles.panelCard} onSubmit={handleSubmit}>
-        <div className={styles.formGrid}>
-          <label className={styles.field}>
-            <span className={styles.label}>Category Name</span>
-            <input
-              required
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className={styles.input}
-            />
-          </label>
-          <label className={styles.field}>
-            <span className={styles.label}>Category Image</span>
-            <input
-              type="file"
-              accept="image/*"
-              onChange={(e) => setImageFile(e.target.files?.[0])}
-            />
-          </label>
-          <label className={`${styles.field} ${styles.fieldFull}`}>
-            <span className={styles.label}>Description</span>
-            <input
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              className={styles.input}
-            />
-          </label>
-          <label style={{ display: 'flex', gap: 8, fontSize: '0.8rem' }}>
-            <input
-              type="checkbox"
-              checked={isPopular}
-              onChange={(e) => setIsPopular(e.target.checked)}
-            />
-            <span>Popular Category</span>
-          </label>
-        </div>
-
-        <div style={{ display: 'flex', gap: 10, marginTop: 16 }}>
-          <button type="submit" className={styles.primaryBtn}>
-            {editingId ? 'Update Category' : 'Create Category'}
-          </button>
-          {editingId && (
-            <button type="button" className={styles.secondaryBtn} onClick={reset}>
-              Cancel
+      {/* Collapsible Create / Edit Form */}
+      {isFormOpen && (
+        <form onSubmit={handleSubmit} className={styles.formPanel}>
+          <div className={styles.formPanelHeader}>
+            <div>
+              <h2 className={styles.formPanelTitle}>
+                {editingId ? `Edit Kategori: ${name}` : 'Tambah Kategori Baru'}
+              </h2>
+              <p className={styles.tableCardSub}>
+                Atur nama kategori, slug URL, gambar sampul, dan status popularitas.
+              </p>
+            </div>
+            <button
+              type="button"
+              className={styles.actionIconBtn}
+              onClick={() => {
+                setIsFormOpen(false);
+                resetForm();
+              }}
+              aria-label="Tutup form"
+            >
+              <X size={16} />
             </button>
-          )}
-        </div>
-        {status && <p style={{ fontSize: 12, marginTop: 10 }}>{status}</p>}
-      </form>
+          </div>
 
-      <div className={styles.tableWrap}>
-        <table className={styles.table}>
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>Slug</th>
-              <th>Popular</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {items.map((cat) => (
-              <tr key={cat.id}>
-                <td>{cat.name}</td>
-                <td>{cat.slug}</td>
-                <td>{cat.isPopular ? 'Yes' : 'No'}</td>
-                <td className={styles.actionCell}>
-                  <button
-                    type="button"
-                    className={styles.secondaryBtn}
-                    onClick={() => {
-                      setEditingId(cat.id);
-                      setName(cat.name);
-                      setDescription(cat.description ?? '');
-                      setIsPopular(Boolean(cat.isPopular));
-                    }}
-                  >
-                    Edit
-                  </button>
-                  <button
-                    type="button"
-                    className={styles.dangerBtn}
-                    onClick={async () => {
-                      await CategoryController.deleteCategory(cat.id);
-                      await refresh();
-                    }}
-                  >
-                    Delete
-                  </button>
-                </td>
-              </tr>
-            ))}
-            {items.length === 0 && (
-              <tr>
-                <td colSpan={4}>Belum ada kategori.</td>
-              </tr>
+          <div className={styles.formGrid}>
+            <div className={styles.field}>
+              <label className={styles.label}>Nama Kategori</label>
+              <input
+                className={styles.input}
+                value={name}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  if (!editingId) setSlug(slugify(e.target.value));
+                }}
+                required
+              />
+            </div>
+
+            <div className={styles.field}>
+              <label className={styles.label}>Slug URL</label>
+              <input
+                className={styles.input}
+                value={slug}
+                onChange={(e) => setSlug(e.target.value)}
+                required
+              />
+            </div>
+
+            <div className={styles.field}>
+              <label className={styles.label}>Upload Gambar Kategori</label>
+              <input
+                type="file"
+                accept="image/*"
+                className={styles.input}
+                onChange={(e) => setImageFile(e.target.files?.[0] ?? null)}
+              />
+              {existingImageUrl && !imageFile && (
+                <div style={{ marginTop: 6, display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <img
+                    src={existingImageUrl}
+                    alt={name}
+                    className={styles.itemThumb}
+                  />
+                  <span className={styles.itemSecondary}>Gambar tersimpan saat ini</span>
+                </div>
+              )}
+            </div>
+
+            <div className={styles.field}>
+              <label className={styles.label}>Penempatan Homepage</label>
+              <label
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 10,
+                  padding: '10px 14px',
+                  border: '1px solid #e6ded3',
+                  borderRadius: 10,
+                  background: '#fcfaf7',
+                  fontSize: 13.5,
+                  cursor: 'pointer',
+                }}
+              >
+                <input
+                  type="checkbox"
+                  checked={isPopular}
+                  onChange={(e) => setIsPopular(e.target.checked)}
+                />
+                <span>Tandai sebagai Kategori Populer</span>
+              </label>
+            </div>
+
+            <div className={`${styles.field} ${styles.fieldFull}`}>
+              <label className={styles.label}>Deskripsi Singkat</label>
+              <textarea
+                className={styles.textarea}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+              />
+            </div>
+          </div>
+
+          <div className={styles.formFooterRow}>
+            <button
+              type="button"
+              className={styles.btnOutline}
+              onClick={() => {
+                setIsFormOpen(false);
+                resetForm();
+              }}
+            >
+              Batal
+            </button>
+            <button
+              type="submit"
+              className={styles.btnSolid}
+              disabled={isSubmitting}
+            >
+              {isSubmitting
+                ? 'Menyimpan...'
+                : editingId
+                ? 'Simpan Perubahan'
+                : 'Simpan Kategori'}
+            </button>
+          </div>
+        </form>
+      )}
+
+      {/* Khayae Table Card */}
+      <section className={styles.tableSectionCard}>
+        <div className={styles.tableCardTop}>
+          <div>
+            <h2 className={styles.tableCardTitle}>Daftar Kategori Buket</h2>
+            <p className={styles.tableCardSub}>
+              Menampilkan {filteredCategories.length} dari {categories.length} kategori
+              {statusMessage ? ` • ${statusMessage}` : ''}
+            </p>
+          </div>
+          <div className={styles.tableHeaderActions}>
+            <button
+              type="button"
+              className={styles.btnOutline}
+              onClick={loadCategories}
+              disabled={isLoading}
+            >
+              <RefreshCw size={15} />
+              Refresh
+            </button>
+            <button
+              type="button"
+              className={styles.btnSolid}
+              onClick={openCreateForm}
+            >
+              <Plus size={16} />
+              Tambah Kategori
+            </button>
+          </div>
+        </div>
+
+        <div className={styles.tableFiltersBar}>
+          <div className={styles.filterGroupLeft}>
+            <div className={styles.searchInputWrap}>
+              <Search size={16} color="#9e9087" />
+              <input
+                type="text"
+                className={styles.searchInput}
+                placeholder="Cari nama kategori, slug, atau deskripsi..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+              />
+            </div>
+            {(searchTerm || activeTab !== 'all') && (
+              <button
+                type="button"
+                className={styles.btnOutline}
+                onClick={() => {
+                  setSearchTerm('');
+                  setActiveTab('all');
+                }}
+              >
+                Reset Filter
+              </button>
             )}
-          </tbody>
-        </table>
-      </div>
+          </div>
+        </div>
+
+        {isLoading ? (
+          <p className={styles.statusMessage}>Memuat kategori...</p>
+        ) : filteredCategories.length === 0 ? (
+          <p className={styles.statusMessage}>Belum ada kategori yang cocok.</p>
+        ) : (
+          <div className={styles.tableResponsive}>
+            <table className={styles.khayaeTable}>
+              <thead>
+                <tr>
+                  <th>Kategori</th>
+                  <th>Slug</th>
+                  <th>Deskripsi</th>
+                  <th>Popular</th>
+                  <th style={{ textAlign: 'right' }}>Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredCategories.map((category) => (
+                  <tr key={category.id}>
+                    <td>
+                      <div className={styles.tdItemCell}>
+                        {category.imageUrl ? (
+                          <img
+                            src={category.imageUrl}
+                            alt={category.name}
+                            className={styles.itemThumb}
+                          />
+                        ) : (
+                          <div className={styles.listAvatarCircle}>
+                            {category.name.slice(0, 2).toUpperCase()}
+                          </div>
+                        )}
+                        <p className={styles.itemPrimary}>{category.name}</p>
+                      </div>
+                    </td>
+                    <td>
+                      <span className={styles.itemSecondary}>/{category.slug}</span>
+                    </td>
+                    <td>{category.description || '-'}</td>
+                    <td>
+                      <span
+                        className={`${styles.tableBadge} ${
+                          category.isPopular ? styles.badgeBrown : styles.badgeGray
+                        }`}
+                      >
+                        {category.isPopular ? 'Popular' : 'Reguler'}
+                      </span>
+                    </td>
+                    <td className={styles.tdActions}>
+                      <button
+                        type="button"
+                        className={styles.actionIconBtn}
+                        title="Edit kategori"
+                        onClick={() => handleEdit(category)}
+                      >
+                        <Edit3 size={15} />
+                      </button>
+                      <button
+                        type="button"
+                        className={`${styles.actionIconBtn} ${styles.actionIconDanger}`}
+                        title="Hapus kategori"
+                        onClick={() => handleDelete(category)}
+                      >
+                        <Trash2 size={15} />
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
     </div>
   );
 }

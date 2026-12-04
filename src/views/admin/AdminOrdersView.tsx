@@ -1,418 +1,591 @@
 'use client';
 
-import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
-import { ExternalLink, Eye } from 'lucide-react';
+import {
+  CheckCircle2,
+  Clock,
+  DollarSign,
+  Eye,
+  RefreshCw,
+  Search,
+  ShoppingBag,
+  X,
+} from 'lucide-react';
 import { CheckoutController } from '@/controllers/Checkout.controller';
+import { UserController } from '@/controllers/User.controller';
 import { formatCurrency, formatDate } from '@/lib/format';
-import { OrderModel, type Order, type OrderStatus } from '@/models';
+import { OrderModel, type Order, type OrderStatus, type User } from '@/models';
 import styles from './AdminViews.module.css';
 
-const ORDER_STATUSES: OrderStatus[] = [
-  'pending',
-  'paid',
-  'preparing',
-  'shipping',
-  'delivered',
-  'cancelled',
+const ORDER_STATUSES: ReadonlyArray<{ value: OrderStatus; label: string }> = [
+  { value: 'pending', label: 'Menunggu Bayar' },
+  { value: 'paid', label: 'Sudah Dibayar' },
+  { value: 'preparing', label: 'Disiapkan' },
+  { value: 'shipping', label: 'Dalam Pengiriman' },
+  { value: 'delivered', label: 'Terkirim / Selesai' },
+  { value: 'cancelled', label: 'Dibatalkan' },
 ];
 
-const REVENUE_STATUSES = new Set<OrderStatus>([
+const STATUS_BADGE_MAP: Record<OrderStatus, string> = {
+  pending: styles.badgeOrange,
+  paid: styles.badgeBrown,
+  preparing: styles.badgeBrown,
+  shipping: styles.badgeBrown,
+  delivered: styles.badgeGreen,
+  cancelled: styles.badgeRed,
+};
+
+const PAID_STATUSES: ReadonlyArray<OrderStatus> = [
   'paid',
   'preparing',
   'shipping',
   'delivered',
-]);
+];
 
 export function AdminOrdersView() {
   const [orders, setOrders] = useState<Order[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [users, setUsers] = useState<User[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState<'all' | OrderStatus>('all');
-  const [search, setSearch] = useState('');
+  const [searchTerm, setSearchTerm] = useState('');
+  const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
-  const [feedback, setFeedback] = useState('');
+  const [feedback, setFeedback] = useState<string | null>(null);
 
-  const loadOrders = async () => {
-    setLoading(true);
-    try {
-      const list = await OrderModel.findAll();
-      setOrders(list);
-    } catch {
-      // Gracefully handle empty/restricted Firestore
-    } finally {
-      setLoading(false);
-    }
+  const fetchData = async () => {
+    setIsLoading(true);
+    const [ordersData, usersRes] = await Promise.all([
+      OrderModel.findAll().catch(() => [] as Order[]),
+      UserController.listAllUsers(),
+    ]);
+    const sortedOrders = [...ordersData].sort((a, b) =>
+      (b.createdAt ?? '').localeCompare(a.createdAt ?? '')
+    );
+    setOrders(sortedOrders);
+    setUsers(usersRes.data ?? []);
+    setIsLoading(false);
   };
 
   useEffect(() => {
-    void loadOrders();
+    void fetchData();
   }, []);
 
-  const stats = useMemo(() => {
-    const paidOrders = orders.filter((o) => REVENUE_STATUSES.has(o.status));
-    const revenue = paidOrders.reduce((sum, o) => sum + o.totalAmount, 0);
-    const pendingCount = orders.filter((o) => o.status === 'pending').length;
-    const withProofCount = orders.filter((o) => Boolean(o.paymentProofUrl)).length;
-    return {
-      total: orders.length,
-      revenue,
-      pendingCount,
-      paidCount: paidOrders.length,
-      withProofCount,
+  const userMap = useMemo(() => {
+    const map = new Map<string, User>();
+    users.forEach((member) => map.set(member.id, member));
+    return map;
+  }, [users]);
+
+  const countsByStatus = useMemo(() => {
+    const counts: Record<OrderStatus, number> = {
+      pending: 0,
+      paid: 0,
+      preparing: 0,
+      shipping: 0,
+      delivered: 0,
+      cancelled: 0,
     };
+    orders.forEach((order) => {
+      counts[order.status] = (counts[order.status] ?? 0) + 1;
+    });
+    return counts;
   }, [orders]);
 
+  const totalRevenue = useMemo(
+    () =>
+      orders
+        .filter((order) => PAID_STATUSES.includes(order.status))
+        .reduce((acc, order) => acc + order.totalAmount, 0),
+    [orders]
+  );
+
   const filteredOrders = useMemo(() => {
-    const term = search.trim().toLowerCase();
+    const q = searchTerm.trim().toLowerCase();
     return orders.filter((order) => {
       if (statusFilter !== 'all' && order.status !== statusFilter) {
         return false;
       }
-      if (!term) return true;
-      return (
-        order.id.toLowerCase().includes(term) ||
-        order.userId.toLowerCase().includes(term) ||
-        order.address.recipientName.toLowerCase().includes(term) ||
-        order.address.phone.toLowerCase().includes(term) ||
-        order.paymentMethod.provider.toLowerCase().includes(term)
-      );
+      if (!q) return true;
+      const customer = userMap.get(order.userId);
+      const haystack = [
+        order.id,
+        order.userId,
+        customer?.name,
+        customer?.email,
+        order.address?.recipientName,
+        order.address?.phone,
+        order.address?.city,
+        order.shipping?.courier,
+        order.paymentMethod?.provider,
+      ]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase();
+      return haystack.includes(q);
     });
-  }, [orders, statusFilter, search]);
+  }, [orders, statusFilter, searchTerm, userMap]);
 
-  const selectedOrder =
-    orders.find((o) => o.id === selectedOrderId) ?? null;
+  const selectedOrder = useMemo(
+    () => orders.find((order) => order.id === selectedOrderId) ?? null,
+    [orders, selectedOrderId]
+  );
 
-  const handleStatusChange = async (orderId: string, status: OrderStatus) => {
-    setFeedback('');
-    const res = await CheckoutController.updateOrderStatus(orderId, status);
+  const handleStatusChange = async (orderId: string, nextStatus: OrderStatus) => {
+    setUpdatingId(orderId);
+    setFeedback(null);
+    const res = await CheckoutController.updateOrderStatus(orderId, nextStatus);
     if (res.success) {
       setOrders((prev) =>
-        prev.map((o) => (o.id === orderId ? { ...o, status } : o))
+        prev.map((order) =>
+          order.id === orderId ? { ...order, status: nextStatus } : order
+        )
       );
-      setFeedback(`Status order ${orderId} diubah menjadi "${status}".`);
+      setFeedback(
+        `Status pesanan #${orderId.slice(0, 8).toUpperCase()} diperbarui ke ${nextStatus}.`
+      );
     } else {
-      setFeedback(res.error ?? 'Gagal memperbarui status order.');
+      setFeedback(res.error || 'Gagal memperbarui status pesanan.');
     }
+    setUpdatingId(null);
+  };
+
+  const resetFilters = () => {
+    setStatusFilter('all');
+    setSearchTerm('');
   };
 
   return (
-    <div>
-      <div className={styles.headerBar}>
-        <div>
-          <h1 className={styles.pageTitle}>Orders &amp; Payments</h1>
-          <p className={styles.pageSubtitle}>
-            Pantau seluruh pesanan masuk, bukti pembayaran, dan status pengiriman
-          </p>
-        </div>
-        <button
-          type="button"
-          className={styles.secondaryBtn}
-          onClick={() => void loadOrders()}
-        >
-          Refresh Data
-        </button>
-      </div>
+    <div className={styles.pageStack}>
+      {/* KPI Overview */}
+      <section className={styles.statsGrid4}>
+        <article className={styles.statCard}>
+          <div className={`${styles.statIconCircle} ${styles.iconGreen}`}>
+            <DollarSign size={21} />
+          </div>
+          <div className={styles.statInfo}>
+            <span className={styles.statTitle}>Revenue (Paid+)</span>
+            <strong className={styles.statValue}>
+              {formatCurrency(totalRevenue)}
+            </strong>
+            <span className={styles.statTrendUp}>
+              Pembayaran terkonfirmasi
+            </span>
+          </div>
+        </article>
 
-      <section className={styles.kpiGrid}>
-        <div className={styles.kpiCard}>
-          <p className={styles.kpiLabel}>Total Orders</p>
-          <p className={styles.kpiValue}>{stats.total}</p>
-        </div>
-        <div className={styles.kpiCard}>
-          <p className={styles.kpiLabel}>Total Revenue (Paid+)</p>
-          <p className={styles.kpiValue} style={{ fontSize: '1.55rem' }}>
-            {formatCurrency(stats.revenue)}
-          </p>
-        </div>
-        <div className={styles.kpiCard}>
-          <p className={styles.kpiLabel}>Pending Payment</p>
-          <p className={styles.kpiValue}>{stats.pendingCount}</p>
-        </div>
-        <div className={styles.kpiCard}>
-          <p className={styles.kpiLabel}>Paid / Active Orders</p>
-          <p className={styles.kpiValue}>{stats.paidCount}</p>
-        </div>
-        <div className={styles.kpiCard}>
-          <p className={styles.kpiLabel}>Payment Proofs Uploaded</p>
-          <p className={styles.kpiValue}>{stats.withProofCount}</p>
-        </div>
+        <article className={styles.statCard}>
+          <div className={`${styles.statIconCircle} ${styles.iconBlue}`}>
+            <ShoppingBag size={21} />
+          </div>
+          <div className={styles.statInfo}>
+            <span className={styles.statTitle}>Total Orders</span>
+            <strong className={styles.statValue}>{orders.length}</strong>
+            <span className={styles.statTrendMuted}>Seluruh transaksi masuk</span>
+          </div>
+        </article>
+
+        <article className={styles.statCard}>
+          <div className={`${styles.statIconCircle} ${styles.iconOrange}`}>
+            <Clock size={21} />
+          </div>
+          <div className={styles.statInfo}>
+            <span className={styles.statTitle}>Menunggu Bayar</span>
+            <strong className={styles.statValue}>{countsByStatus.pending}</strong>
+            <span className={styles.statTrendMuted}>Perlu verifikasi admin</span>
+          </div>
+        </article>
+
+        <article className={styles.statCard}>
+          <div className={`${styles.statIconCircle} ${styles.iconPurple}`}>
+            <CheckCircle2 size={21} />
+          </div>
+          <div className={styles.statInfo}>
+            <span className={styles.statTitle}>Pesanan Selesai</span>
+            <strong className={styles.statValue}>
+              {countsByStatus.delivered}
+            </strong>
+            <span className={styles.statTrendMuted}>
+              {countsByStatus.shipping} sedang dikirim
+            </span>
+          </div>
+        </article>
       </section>
 
-      <div className={styles.toolbarRow}>
-        <input
-          type="search"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Cari Order ID, nama penerima, no. HP, metode bayar..."
-          className={styles.input}
-          style={{ maxWidth: 340 }}
-        />
-
-        <select
-          value={statusFilter}
-          onChange={(e) =>
-            setStatusFilter(e.target.value as 'all' | OrderStatus)
-          }
-          className={styles.select}
-          style={{ maxWidth: 200 }}
+      {/* Khayae-style Pill Tabs */}
+      <div className={styles.tabsContainer}>
+        <button
+          type="button"
+          className={`${styles.tabBtn} ${
+            statusFilter === 'all' ? styles.tabBtnActive : ''
+          }`}
+          onClick={() => setStatusFilter('all')}
         >
-          <option value="all">Semua Status ({orders.length})</option>
-          {ORDER_STATUSES.map((st) => (
-            <option key={st} value={st}>
-              {st}
-            </option>
-          ))}
-        </select>
+          Semua ({orders.length})
+        </button>
+        {ORDER_STATUSES.map((item) => (
+          <button
+            key={item.value}
+            type="button"
+            className={`${styles.tabBtn} ${
+              statusFilter === item.value ? styles.tabBtnActive : ''
+            }`}
+            onClick={() => setStatusFilter(item.value)}
+          >
+            {item.label} ({countsByStatus[item.value]})
+          </button>
+        ))}
       </div>
 
-      {feedback && <p className={styles.noticeBanner}>{feedback}</p>}
-
+      {/* Expandable Order & Payment Detail Panel */}
       {selectedOrder && (
-        <section className={styles.panelCard}>
-          <div className={styles.headerBar} style={{ marginBottom: 14 }}>
+        <section className={styles.formPanel}>
+          <div className={styles.formPanelHeader}>
             <div>
-              <h2
-                style={{
-                  fontFamily: 'var(--font-display)',
-                  fontSize: '1.5rem',
-                }}
-              >
-                Detail Order &amp; Payment: {selectedOrder.id}
+              <h2 className={styles.formPanelTitle}>
+                Detail Pesanan #{selectedOrder.id.slice(0, 8).toUpperCase()}
               </h2>
-              <p className={styles.pageSubtitle}>
-                User ID: {selectedOrder.userId} · Dibuat:{' '}
-                {formatDate(selectedOrder.createdAt)}
+              <p className={styles.tableCardSub}>
+                Dibuat pada {formatDate(selectedOrder.createdAt)} •{' '}
+                {selectedOrder.paymentMethod?.type} ({selectedOrder.paymentMethod?.provider})
               </p>
             </div>
-            <button
-              type="button"
-              className={styles.secondaryBtn}
-              onClick={() => setSelectedOrderId(null)}
-            >
-              Tutup Detail
-            </button>
+            <div className={styles.tableHeaderActions}>
+              <span
+                className={`${styles.tableBadge} ${
+                  STATUS_BADGE_MAP[selectedOrder.status] ?? styles.badgeGray
+                }`}
+              >
+                {selectedOrder.status}
+              </span>
+              <button
+                type="button"
+                className={styles.actionIconBtn}
+                onClick={() => setSelectedOrderId(null)}
+                aria-label="Tutup detail"
+              >
+                <X size={16} />
+              </button>
+            </div>
           </div>
 
           <div className={styles.formGrid}>
-            <div>
-              <p className={styles.label}>Alamat Pengiriman &amp; Kurir</p>
-              <p style={{ fontSize: '0.82rem', marginTop: 6, lineHeight: 1.6 }}>
-                <strong>{selectedOrder.address.recipientName}</strong> (
-                {selectedOrder.address.phone})
-                <br />
-                {selectedOrder.address.street}, {selectedOrder.address.city}{' '}
-                {selectedOrder.address.postalCode}
-                <br />
-                Kurir: {selectedOrder.shipping.courier} —{' '}
-                {selectedOrder.shipping.service} (
-                {formatCurrency(selectedOrder.shippingCost)})
+            <div className={styles.field}>
+              <span className={styles.label}>Customer Akun</span>
+              <p className={styles.itemPrimary}>
+                {userMap.get(selectedOrder.userId)?.name || 'User Terdaftar'}
               </p>
-              {selectedOrder.address.notes && (
-                <p
-                  style={{
-                    fontSize: '0.78rem',
-                    marginTop: 8,
-                    padding: '6px 10px',
-                    background: '#fdf6e9',
-                    borderRadius: 4,
-                  }}
-                >
-                  <strong>Catatan / Kartu Ucapan:</strong>{' '}
-                  {selectedOrder.address.notes}
+              <p className={styles.itemSecondary}>
+                {userMap.get(selectedOrder.userId)?.email || selectedOrder.userId}
+              </p>
+            </div>
+
+            <div className={styles.field}>
+              <span className={styles.label}>Penerima &amp; Alamat Pengiriman</span>
+              <p className={styles.itemPrimary}>
+                {selectedOrder.address?.recipientName} ({selectedOrder.address?.phone})
+              </p>
+              <p className={styles.itemSecondary}>
+                {selectedOrder.address?.street}, {selectedOrder.address?.city}{' '}
+                {selectedOrder.address?.postalCode}
+              </p>
+              {selectedOrder.address?.notes && (
+                <p className={styles.itemSecondary}>
+                  Catatan: &ldquo;{selectedOrder.address.notes}&rdquo;
                 </p>
               )}
             </div>
 
-            <div>
-              <p className={styles.label}>Pembayaran &amp; Bukti Transfer</p>
-              <p style={{ fontSize: '0.82rem', marginTop: 6, lineHeight: 1.6 }}>
-                Metode: <strong>{selectedOrder.paymentMethod.provider}</strong> (
-                {selectedOrder.paymentMethod.type})
-                <br />
-                Subtotal: {formatCurrency(selectedOrder.subtotal)} · Ongkir:{' '}
-                {formatCurrency(selectedOrder.shippingCost)}
-                <br />
-                <strong>
-                  Total: {formatCurrency(selectedOrder.totalAmount)}
-                </strong>
+            <div className={styles.field}>
+              <span className={styles.label}>Kurir &amp; Rincian Biaya</span>
+              <p className={styles.itemPrimary}>
+                {selectedOrder.shipping?.courier} — {selectedOrder.shipping?.service}
               </p>
-              {selectedOrder.paymentProofUrl ? (
-                <div style={{ marginTop: 10, display: 'flex', gap: 10, alignItems: 'center' }}>
-                  <img
-                    src={selectedOrder.paymentProofUrl}
-                    alt={`Bukti bayar ${selectedOrder.id}`}
-                    style={{
-                      width: 72,
-                      height: 72,
-                      objectFit: 'cover',
-                      borderRadius: 6,
-                      border: '1px solid #bfa88b',
-                    }}
-                  />
+              <p className={styles.itemSecondary}>
+                Subtotal {formatCurrency(selectedOrder.subtotal)} + Ongkir{' '}
+                {formatCurrency(selectedOrder.shippingCost)} ={' '}
+                <strong>{formatCurrency(selectedOrder.totalAmount)}</strong>
+              </p>
+            </div>
+
+            <div className={styles.field}>
+              <span className={styles.label}>Verifikasi Pembayaran &amp; Status</span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+                <select
+                  className={styles.selectInput}
+                  value={selectedOrder.status}
+                  disabled={updatingId === selectedOrder.id}
+                  onChange={(e) =>
+                    handleStatusChange(
+                      selectedOrder.id,
+                      e.target.value as OrderStatus
+                    )
+                  }
+                >
+                  {ORDER_STATUSES.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+                {selectedOrder.paymentProofUrl ? (
                   <a
                     href={selectedOrder.paymentProofUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className={styles.secondaryBtn}
+                    className={styles.btnOutline}
                   >
-                    <span>Lihat Bukti Penuh</span>
-                    <ExternalLink size={12} />
+                    Buka Bukti Transfer
                   </a>
-                </div>
-              ) : (
-                <p style={{ fontSize: '0.75rem', color: '#755b4d', marginTop: 8 }}>
-                  Belum ada bukti transfer yang diunggah.
-                </p>
-              )}
+                ) : (
+                  <span className={styles.itemSecondary}>Belum ada bukti bayar</span>
+                )}
+              </div>
             </div>
-          </div>
 
-          <div style={{ marginTop: 16 }}>
-            <p className={styles.label} style={{ marginBottom: 8 }}>
-              Item Dipesan ({selectedOrder.items.length})
-            </p>
-            <div style={{ display: 'grid', gap: 8 }}>
-              {selectedOrder.items.map((item) => (
-                <div
-                  key={item.id}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    gap: 12,
-                    padding: '8px 12px',
-                    background: '#fdf6e9',
-                    borderRadius: 6,
-                    fontSize: '0.8rem',
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <img
-                      src={item.imageUrl || '/logo.webp'}
-                      alt={item.name}
-                      className={styles.thumb}
-                    />
-                    <div>
-                      <strong>{item.name}</strong>
-                      <p style={{ fontSize: '0.72rem', color: '#755b4d' }}>
-                        {item.kind === 'custom_bouquet'
-                          ? `Custom Bouquet (${item.customItems?.length ?? 0} item)`
-                          : item.selectedColorName || 'Standard'}
-                        {item.selectedAdditionalNames?.length
-                          ? ` · + ${item.selectedAdditionalNames.join(', ')}`
+            <div className={`${styles.field} ${styles.fieldFull}`}>
+              <span className={styles.label}>
+                Item Pesanan ({selectedOrder.items.length})
+              </span>
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
+                  gap: 12,
+                }}
+              >
+                {selectedOrder.items.map((item) => (
+                  <div
+                    key={item.id}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 12,
+                      padding: 12,
+                      borderRadius: 10,
+                      border: '1px solid #eae3d8',
+                      background: '#faf6f3',
+                    }}
+                  >
+                    {item.imageUrl ? (
+                      <img
+                        src={item.imageUrl}
+                        alt={item.name}
+                        className={styles.itemThumb}
+                      />
+                    ) : (
+                      <div className={styles.listAvatarCircle}>RF</div>
+                    )}
+                    <div style={{ minWidth: 0, flex: 1 }}>
+                      <p className={styles.itemPrimary}>{item.name}</p>
+                      <p className={styles.itemSecondary}>
+                        {item.quantity}x {formatCurrency(item.unitPrice)}
+                        {item.selectedColorName
+                          ? ` • ${item.selectedColorName}`
                           : ''}
                       </p>
                     </div>
                   </div>
-                  <span>
-                    {item.quantity} × {formatCurrency(item.unitPrice)} ={' '}
-                    <strong>
-                      {formatCurrency(item.unitPrice * item.quantity)}
-                    </strong>
-                  </span>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
           </div>
         </section>
       )}
 
-      <div className={styles.tableWrap}>
-        <table className={styles.table}>
-          <thead>
-            <tr>
-              <th>Order ID</th>
-              <th>Tanggal</th>
-              <th>Penerima</th>
-              <th>Item</th>
-              <th>Total</th>
-              <th>Payment</th>
-              <th>Bukti</th>
-              <th>Status</th>
-              <th>Detail</th>
-            </tr>
-          </thead>
-          <tbody>
-            {loading ? (
-              <tr>
-                <td colSpan={9}>Memuat seluruh order &amp; pembayaran...</td>
-              </tr>
-            ) : filteredOrders.length === 0 ? (
-              <tr>
-                <td colSpan={9}>Tidak ada pesanan yang cocok.</td>
-              </tr>
-            ) : (
-              filteredOrders.map((order) => (
-                <tr key={order.id}>
-                  <td>
-                    <Link
-                      href={`/orders/${order.id}`}
-                      style={{ textDecoration: 'underline', fontWeight: 600 }}
-                    >
-                      {order.id}
-                    </Link>
-                  </td>
-                  <td>{formatDate(order.createdAt)}</td>
-                  <td>
-                    <strong>{order.address.recipientName}</strong>
-                    <div style={{ fontSize: '0.7rem', color: '#755b4d' }}>
-                      {order.address.phone}
-                    </div>
-                  </td>
-                  <td>{order.items.reduce((s, i) => s + i.quantity, 0)} item</td>
-                  <td>
-                    <strong>{formatCurrency(order.totalAmount)}</strong>
-                  </td>
-                  <td>{order.paymentMethod.provider}</td>
-                  <td>
-                    {order.paymentProofUrl ? (
-                      <a
-                        href={order.paymentProofUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        style={{ color: '#2f6b48', fontWeight: 700 }}
-                      >
-                        Ada Bukti
-                      </a>
-                    ) : (
-                      <span style={{ color: '#9b8475' }}>-</span>
-                    )}
-                  </td>
-                  <td>
-                    <select
-                      value={order.status}
-                      onChange={(e) =>
-                        void handleStatusChange(
-                          order.id,
-                          e.target.value as OrderStatus
-                        )
-                      }
-                      className={styles.select}
-                      style={{ minWidth: 124 }}
-                    >
-                      {ORDER_STATUSES.map((st) => (
-                        <option key={st} value={st}>
-                          {st}
-                        </option>
-                      ))}
-                    </select>
-                  </td>
-                  <td>
-                    <button
-                      type="button"
-                      className={styles.secondaryBtn}
-                      onClick={() => setSelectedOrderId(order.id)}
-                    >
-                      <Eye size={13} />
-                      <span>Detail</span>
-                    </button>
-                  </td>
-                </tr>
-              ))
+      {/* Khayae Table Card */}
+      <section className={styles.tableSectionCard}>
+        <div className={styles.tableCardTop}>
+          <div>
+            <h2 className={styles.tableCardTitle}>Daftar Pesanan Pelanggan</h2>
+            <p className={styles.tableCardSub}>
+              Menampilkan {filteredOrders.length} dari {orders.length} transaksi
+              {feedback ? ` • ${feedback}` : ''}
+            </p>
+          </div>
+          <div className={styles.tableHeaderActions}>
+            <button
+              type="button"
+              className={styles.btnOutline}
+              onClick={fetchData}
+              disabled={isLoading}
+            >
+              <RefreshCw size={15} />
+              {isLoading ? 'Memuat...' : 'Refresh'}
+            </button>
+          </div>
+        </div>
+
+        <div className={styles.tableFiltersBar}>
+          <div className={styles.filterGroupLeft}>
+            <div className={styles.searchInputWrap}>
+              <Search size={16} color="#9e9087" />
+              <input
+                type="text"
+                className={styles.searchInput}
+                placeholder="Cari Order ID, customer, kota, kurir..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+              />
+            </div>
+
+            <select
+              className={styles.selectInput}
+              value={statusFilter}
+              onChange={(e) =>
+                setStatusFilter(e.target.value as 'all' | OrderStatus)
+              }
+            >
+              <option value="all">Semua Status</option>
+              {ORDER_STATUSES.map((item) => (
+                <option key={item.value} value={item.value}>
+                  {item.label}
+                </option>
+              ))}
+            </select>
+
+            {(searchTerm || statusFilter !== 'all') && (
+              <button
+                type="button"
+                className={styles.btnOutline}
+                onClick={resetFilters}
+              >
+                Reset Filter
+              </button>
             )}
-          </tbody>
-        </table>
-      </div>
+          </div>
+        </div>
+
+        {isLoading ? (
+          <p className={styles.statusMessage}>Memuat seluruh pesanan...</p>
+        ) : filteredOrders.length === 0 ? (
+          <p className={styles.statusMessage}>
+            Tidak ada pesanan yang cocok dengan filter saat ini.
+          </p>
+        ) : (
+          <div className={styles.tableResponsive}>
+            <table className={styles.khayaeTable}>
+              <thead>
+                <tr>
+                  <th>Order</th>
+                  <th>Customer &amp; Penerima</th>
+                  <th>Item &amp; Pengiriman</th>
+                  <th>Total Pembayaran</th>
+                  <th>Bukti</th>
+                  <th>Status</th>
+                  <th style={{ textAlign: 'right' }}>Kontrol</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredOrders.map((order) => {
+                  const customer = userMap.get(order.userId);
+                  return (
+                    <tr key={order.id}>
+                      <td>
+                        <p className={styles.itemPrimary}>
+                          #{order.id.slice(0, 8).toUpperCase()}
+                        </p>
+                        <p className={styles.itemSecondary}>
+                          {formatDate(order.createdAt)}
+                        </p>
+                      </td>
+
+                      <td>
+                        <p className={styles.itemPrimary}>
+                          {order.address?.recipientName || customer?.name || '-'}
+                        </p>
+                        <p className={styles.itemSecondary}>
+                          {customer?.email || order.userId.slice(0, 12)} •{' '}
+                          {order.address?.phone}
+                        </p>
+                      </td>
+
+                      <td>
+                        <p className={styles.itemPrimary}>
+                          {order.items.length} item (
+                          {order.items[0]?.name || 'Buket'})
+                        </p>
+                        <p className={styles.itemSecondary}>
+                          {order.shipping?.courier} • {order.address?.city}
+                        </p>
+                      </td>
+
+                      <td>
+                        <p className={styles.itemPrimary}>
+                          {formatCurrency(order.totalAmount)}
+                        </p>
+                        <p className={styles.itemSecondary}>
+                          {order.paymentMethod?.provider || order.paymentMethod?.type}
+                        </p>
+                      </td>
+
+                      <td>
+                        {order.paymentProofUrl ? (
+                          <a
+                            href={order.paymentProofUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className={`${styles.tableBadge} ${styles.badgeGreen}`}
+                            style={{ textDecoration: 'none' }}
+                          >
+                            Ada Bukti
+                          </a>
+                        ) : (
+                          <span className={`${styles.tableBadge} ${styles.badgeGray}`}>
+                            Belum Ada
+                          </span>
+                        )}
+                      </td>
+
+                      <td>
+                        <span
+                          className={`${styles.tableBadge} ${
+                            STATUS_BADGE_MAP[order.status] ?? styles.badgeGray
+                          }`}
+                        >
+                          {order.status}
+                        </span>
+                      </td>
+
+                      <td className={styles.tdActions}>
+                        <select
+                          className={styles.selectInput}
+                          style={{ padding: '7px 10px', fontSize: 12 }}
+                          value={order.status}
+                          disabled={updatingId === order.id}
+                          onChange={(e) =>
+                            handleStatusChange(
+                              order.id,
+                              e.target.value as OrderStatus
+                            )
+                          }
+                        >
+                          {ORDER_STATUSES.map((item) => (
+                            <option key={item.value} value={item.value}>
+                              {item.label}
+                            </option>
+                          ))}
+                        </select>
+                        <button
+                          type="button"
+                          className={styles.actionIconBtn}
+                          title="Lihat detail pesanan"
+                          onClick={() =>
+                            setSelectedOrderId((prev) =>
+                              prev === order.id ? null : order.id
+                            )
+                          }
+                        >
+                          <Eye size={15} />
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
     </div>
   );
 }

@@ -3,73 +3,264 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import type { ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
+  ArrowRight,
+  Bell,
+  ChevronDown,
+  ChevronRight,
   FileText,
   FolderTree,
   Images,
   LayoutDashboard,
   Lock,
   LogOut,
+  Menu,
   Package,
   Palette,
   Receipt,
+  Search,
   Sparkles,
   Store,
   Users,
+  X,
 } from 'lucide-react';
 import { ASSETS } from '@/config/assets';
 import { useAuth } from '@/context/AuthContext';
+import { formatCurrency } from '@/lib/format';
+import { OrderModel, type Order } from '@/models';
 import styles from './AdminViews.module.css';
 
-const ADMIN_LINKS = [
+const ADMIN_NAV_LINKS = [
   { href: '/admin', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/admin/orders', label: 'Orders & Payments', icon: Receipt },
   { href: '/admin/products', label: 'Product', icon: Package },
+  { href: '/admin/orders', label: 'Orders & Payments', icon: Receipt },
+  { href: '/admin/users', label: 'Users & Roles', icon: Users },
   { href: '/admin/categories', label: 'Category', icon: FolderTree },
-  { href: '/admin/users', label: 'User', icon: Users },
-  { href: '/admin/colors', label: 'Color', icon: Palette },
-  { href: '/admin/sliders', label: 'Slider', icon: Images },
-  { href: '/admin/blogs', label: 'Blog', icon: FileText },
-  { href: '/admin/custom-products', label: 'Custom Product', icon: Sparkles },
+  { href: '/admin/colors', label: 'Paper Colors', icon: Palette },
+  { href: '/admin/sliders', label: 'Sliders', icon: Images },
+  { href: '/admin/blogs', label: 'Blog & Journal', icon: FileText },
 ];
 
 const CUSTOM_SUBLINKS = [
+  { href: '/admin/custom-products', label: 'All Folders' },
   { href: '/admin/custom-products/paper', label: 'Paper Item' },
   { href: '/admin/custom-products/flower', label: 'Flower Item' },
   { href: '/admin/custom-products/bow', label: 'Bows Item' },
   { href: '/admin/custom-products/additional', label: 'Additional Item' },
 ];
 
+const GLOBAL_SEARCH_INDEX = [
+  { title: 'Dashboard', category: 'Page', path: '/admin', desc: 'Ringkasan penjualan, katalog & aktivitas' },
+  { title: 'Manage Products', category: 'Catalog', path: '/admin/products', desc: 'Tambah, ubah produk, harga, stok & gambar' },
+  { title: 'Orders & Payments', category: 'Orders', path: '/admin/orders', desc: 'Tracking order, bukti transfer & status kurir' },
+  { title: 'Registered Users', category: 'Users', path: '/admin/users', desc: 'Pantau user terdaftar, role & total belanja' },
+  { title: 'Categories', category: 'Catalog', path: '/admin/categories', desc: 'Kelola kategori buket bunga' },
+  { title: 'Paper Colors', category: 'Catalog', path: '/admin/colors', desc: 'Kelola pilihan warna kertas wrapping' },
+  { title: 'Promotional Sliders', category: 'Content', path: '/admin/sliders', desc: 'Banner promo halaman Shop & Blog' },
+  { title: 'Blog & Journal', category: 'Content', path: '/admin/blogs', desc: 'Artikel editorial & panduan perawatan bunga' },
+  { title: 'Custom Paper Items', category: 'Studio', path: '/admin/custom-products/paper', desc: 'Kertas wrapping Custom Bouquet Studio' },
+  { title: 'Custom Flower Items', category: 'Studio', path: '/admin/custom-products/flower', desc: 'Bunga satuan drag & drop Custom Studio' },
+  { title: 'Custom Bow Items', category: 'Studio', path: '/admin/custom-products/bow', desc: 'Pita dekoratif Custom Bouquet Studio' },
+  { title: 'Custom Additional Items', category: 'Studio', path: '/admin/custom-products/additional', desc: 'Kartu ucapan & aksesori tambahan' },
+];
+
+function getHeaderMeta(pathname: string): { title: string; subtitle: string } {
+  if (pathname === '/admin') {
+    return {
+      title: 'Dashboard',
+      subtitle: 'Welcome back, Admin. Ringkasan toko & performa hari ini.',
+    };
+  }
+  if (pathname.startsWith('/admin/orders')) {
+    return {
+      title: 'Orders & Payments',
+      subtitle: 'Monitor transaksi, bukti transfer, dan status pengiriman.',
+    };
+  }
+  if (pathname.startsWith('/admin/products')) {
+    return {
+      title: 'Products',
+      subtitle: 'Kelola seluruh katalog buket, stok, varian, dan gambar.',
+    };
+  }
+  if (pathname.startsWith('/admin/users')) {
+    return {
+      title: 'Users & Roles',
+      subtitle: 'Tracking akun terdaftar, role admin/customer, dan belanja.',
+    };
+  }
+  if (pathname.startsWith('/admin/categories')) {
+    return {
+      title: 'Categories',
+      subtitle: 'Atur kategori koleksi bunga dan pilihan populer.',
+    };
+  }
+  if (pathname.startsWith('/admin/colors')) {
+    return {
+      title: 'Paper Colors',
+      subtitle: 'Kelola palet warna kertas pembungkus produk.',
+    };
+  }
+  if (pathname.startsWith('/admin/sliders')) {
+    return {
+      title: 'Sliders',
+      subtitle: 'Kelola banner promosi Shop dan Blog.',
+    };
+  }
+  if (pathname.startsWith('/admin/blogs')) {
+    return {
+      title: 'Blog & Journal',
+      subtitle: 'Publikasikan artikel dan inspirasi floral.',
+    };
+  }
+  if (pathname.startsWith('/admin/custom-products')) {
+    return {
+      title: 'Custom Products',
+      subtitle: 'Kelola elemen kanvas interaktif Custom Bouquet Studio.',
+    };
+  }
+  return {
+    title: 'Admin Portal',
+    subtitle: 'Kelola sistem dan konten RawFlower Atelier.',
+  };
+}
+
 export function AdminLayoutShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, isAdmin, loading, signOut } = useAuth();
+  const { user, profile, isAdmin, loading, signOut } = useAuth();
+
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [customOpen, setCustomOpen] = useState(
+    pathname.startsWith('/admin/custom-products')
+  );
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [recentOrders, setRecentOrders] = useState<Order[]>([]);
+
+  const searchRef = useRef<HTMLDivElement>(null);
+  const notifRef = useRef<HTMLDivElement>(null);
+  const profileRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!user || !isAdmin) return;
+    let active = true;
+    OrderModel.findAll()
+      .then((list) => {
+        if (active) setRecentOrders(list.slice(0, 5));
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [user, isAdmin]);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (searchRef.current && !searchRef.current.contains(target)) {
+        setSearchOpen(false);
+      }
+      if (notifRef.current && !notifRef.current.contains(target)) {
+        setNotifOpen(false);
+      }
+      if (profileRef.current && !profileRef.current.contains(target)) {
+        setProfileOpen(false);
+      }
+    };
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setSearchOpen(false);
+        setNotifOpen(false);
+        setProfileOpen(false);
+        setMobileOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, []);
+
+  const searchResults = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return [];
+    return GLOBAL_SEARCH_INDEX.filter(
+      (item) =>
+        item.title.toLowerCase().includes(q) ||
+        item.category.toLowerCase().includes(q) ||
+        item.desc.toLowerCase().includes(q)
+    );
+  }, [searchQuery]);
+
+  const headerMeta = getHeaderMeta(pathname);
+  const displayName =
+    profile?.name || user?.displayName || user?.email?.split('@')[0] || 'Admin';
+  const initials = displayName
+    .split(' ')
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? '')
+    .join('');
+
+  const pendingOrPaidCount = recentOrders.filter(
+    (o) => o.status === 'pending' || o.status === 'paid'
+  ).length;
 
   const handleSignOut = async () => {
+    setProfileOpen(false);
     await signOut();
     router.push('/');
   };
 
   return (
-    <div className={styles.adminShell}>
-      <aside className={styles.sidebar}>
-        <Link href="/admin" className={styles.brandRow}>
-          <Image
-            src={ASSETS.brand.logo.image}
-            alt={ASSETS.brand.logo.alt}
-            width={40}
-            height={40}
-            style={{ background: '#fdf6e9', borderRadius: '50%', padding: 2 }}
-          />
-          <div>
-            <p className={styles.brandTitle}>RawFlower</p>
-            <p className={styles.brandSub}>Admin Portal</p>
-          </div>
-        </Link>
+    <div className={styles.adminViewport}>
+      {mobileOpen && (
+        <div
+          className={styles.sidebarBackdrop}
+          onClick={() => setMobileOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
+      {/* Fixed Luxury White Sidebar (Khayae Style) */}
+      <aside
+        className={`${styles.sidebar} ${mobileOpen ? styles.sidebarOpen : ''}`}
+      >
+        <div className={styles.sidebarHeader}>
+          <button
+            type="button"
+            className={styles.sidebarCloseBtn}
+            aria-label="Close navigation"
+            onClick={() => setMobileOpen(false)}
+          >
+            <X size={20} />
+          </button>
+          <Link
+            href="/admin"
+            className={styles.brandLink}
+            onClick={() => setMobileOpen(false)}
+          >
+            <div className={styles.brandTitleRow}>
+              <Image
+                src={ASSETS.brand.logo.image}
+                alt={ASSETS.brand.logo.alt}
+                width={42}
+                height={42}
+                className={styles.brandLogo}
+              />
+              <span className={styles.brandTitle}>RawFlower</span>
+            </div>
+            <span className={styles.sidebarSubtitle}>CMS Administrator</span>
+          </Link>
+        </div>
 
         <nav className={styles.navList} aria-label="Admin navigation">
-          {ADMIN_LINKS.map((item) => {
+          {ADMIN_NAV_LINKS.map((item) => {
             const Icon = item.icon;
             const active =
               item.href === '/admin'
@@ -80,98 +271,357 @@ export function AdminLayoutShell({ children }: { children: ReactNode }) {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`${styles.navLink} ${active ? styles.navLinkActive : ''}`}
+                onClick={() => setMobileOpen(false)}
+                className={`${styles.navItem} ${
+                  active ? styles.navItemActive : ''
+                }`}
               >
-                <Icon size={16} />
-                <span>{item.label}</span>
+                <span className={styles.navItemLeft}>
+                  <Icon size={18} strokeWidth={active ? 2 : 1.6} />
+                  <span>{item.label}</span>
+                </span>
               </Link>
             );
           })}
 
-          <div className={styles.subNavList}>
-            {CUSTOM_SUBLINKS.map((sub) => (
-              <Link
-                key={sub.href}
-                href={sub.href}
-                className={`${styles.navLink} ${
-                  pathname === sub.href ? styles.navLinkActive : ''
+          <div>
+            <button
+              type="button"
+              onClick={() => setCustomOpen((prev) => !prev)}
+              className={`${styles.navItem} ${
+                pathname.startsWith('/admin/custom-products')
+                  ? styles.navItemActive
+                  : ''
+              }`}
+            >
+              <span className={styles.navItemLeft}>
+                <Sparkles size={18} strokeWidth={1.6} />
+                <span>Custom Product</span>
+              </span>
+              <ChevronRight
+                size={16}
+                className={`${styles.navChevron} ${
+                  customOpen ? styles.navChevronOpen : ''
                 }`}
-              >
-                <span>• {sub.label}</span>
-              </Link>
-            ))}
+              />
+            </button>
+
+            <div
+              className={`${styles.subMenu} ${
+                customOpen ? styles.subMenuOpen : ''
+              }`}
+            >
+              {CUSTOM_SUBLINKS.map((sub) => (
+                <Link
+                  key={sub.href}
+                  href={sub.href}
+                  onClick={() => setMobileOpen(false)}
+                  className={`${styles.subNavItem} ${
+                    pathname === sub.href ? styles.subNavItemActive : ''
+                  }`}
+                >
+                  {sub.label}
+                </Link>
+              ))}
+            </div>
           </div>
         </nav>
 
-        <div className={styles.sidebarBottom}>
-          <Link href="/" className={styles.navLink}>
-            <Store size={16} />
-            <span>Lihat Storefront</span>
-          </Link>
-          <button
-            type="button"
-            className={styles.signOutBtn}
-            onClick={() => void handleSignOut()}
+        <div className={styles.sidebarFooter}>
+          <Link
+            href="/"
+            className={styles.storeCardLink}
+            onClick={() => setMobileOpen(false)}
           >
-            <LogOut size={16} />
-            <span>Sign Out</span>
-          </button>
+            <Store size={22} strokeWidth={1.6} className={styles.storeCardIcon} />
+            <div className={styles.storeCardText}>
+              <h4>Storefront</h4>
+              <p>Lihat tampilan website</p>
+            </div>
+            <ArrowRight size={16} className={styles.storeCardArrow} />
+          </Link>
+
+          {user && (
+            <button
+              type="button"
+              className={styles.signOutBtn}
+              onClick={() => void handleSignOut()}
+            >
+              <LogOut size={16} />
+              <span>Sign Out</span>
+            </button>
+          )}
         </div>
       </aside>
 
-      <main className={styles.mainArea}>
-        {loading ? (
-          <div className={styles.panelCard}>
-            <p className={styles.pageSubtitle}>Memverifikasi akses Admin RawFlower...</p>
-          </div>
-        ) : !user ? (
-          <div className={styles.guardCard}>
-            <Lock size={28} />
-            <h1 className={styles.pageTitle} style={{ fontSize: '1.85rem' }}>
-              Admin Portal Terkunci
-            </h1>
-            <p className={styles.pageSubtitle} style={{ maxWidth: 440 }}>
-              Silakan masuk menggunakan akun ber-role <strong>admin</strong> untuk
-              mengelola produk, gambar, user terdaftar, pesanan, dan pembayaran.
-            </p>
-            <div style={{ display: 'flex', gap: 10, justifyContent: 'center', marginTop: 8 }}>
-              <Link href="/auth/signin" className={styles.primaryBtn}>
-                Sign In Admin
-              </Link>
-              <Link href="/" className={styles.secondaryBtn}>
-                Kembali ke Storefront
-              </Link>
+      {/* Right Main Area */}
+      <div className={styles.mainLayoutContent}>
+        <header className={styles.headerBar}>
+          <div className={styles.headerLeft}>
+            <button
+              type="button"
+              className={styles.menuToggleBtn}
+              aria-label="Toggle navigation menu"
+              onClick={() => setMobileOpen(true)}
+            >
+              <Menu size={22} />
+            </button>
+
+            <div className={styles.headerTitleWrap}>
+              <h1 className={styles.headerPageTitle}>{headerMeta.title}</h1>
+              <p className={styles.headerPageSub}>{headerMeta.subtitle}</p>
             </div>
           </div>
-        ) : !isAdmin ? (
-          <div className={styles.guardCard}>
-            <Lock size={28} />
-            <h1 className={styles.pageTitle} style={{ fontSize: '1.85rem' }}>
-              Akses Khusus Admin
-            </h1>
-            <p className={styles.pageSubtitle} style={{ maxWidth: 480 }}>
-              Akun <strong>{user.email}</strong> saat ini berstatus{' '}
-              <strong>customer</strong>. Set field <code>role: &quot;admin&quot;</code>{' '}
-              pada dokumen <code>users/{user.uid}</code> di Firestore untuk
-              mengaktifkan akses admin penuh.
-            </p>
-            <div style={{ display: 'flex', gap: 10, justifyContent: 'center', marginTop: 8 }}>
-              <Link href="/" className={styles.secondaryBtn}>
-                Kembali ke Storefront
-              </Link>
+
+          <div className={styles.headerRight}>
+            <div className={styles.headerSearch} ref={searchRef}>
+              <Search size={17} className={styles.headerSearchIcon} />
+              <input
+                type="text"
+                placeholder="Cari menu admin (Orders, Products, Users)..."
+                value={searchQuery}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setSearchOpen(true);
+                }}
+                onFocus={() => {
+                  if (searchQuery.trim()) setSearchOpen(true);
+                }}
+                className={styles.headerSearchInput}
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  className={styles.headerSearchClear}
+                  aria-label="Clear search"
+                  onClick={() => {
+                    setSearchQuery('');
+                    setSearchOpen(false);
+                  }}
+                >
+                  <X size={14} />
+                </button>
+              )}
+
+              {searchOpen && searchQuery.trim() && (
+                <div className={styles.headerSearchDropdown}>
+                  <div className={styles.searchDropdownHeader}>
+                    <span>
+                      Hasil untuk <strong>&quot;{searchQuery}&quot;</strong>
+                    </span>
+                    <span>{searchResults.length} hasil</span>
+                  </div>
+                  {searchResults.length > 0 ? (
+                    searchResults.map((item) => (
+                      <button
+                        key={item.path}
+                        type="button"
+                        className={styles.searchResultRow}
+                        onClick={() => {
+                          router.push(item.path);
+                          setSearchOpen(false);
+                          setSearchQuery('');
+                        }}
+                      >
+                        <div>
+                          <p className={styles.searchResultTitle}>{item.title}</p>
+                          <p className={styles.searchResultDesc}>{item.desc}</p>
+                        </div>
+                        <span className={styles.searchBadge}>
+                          {item.category}
+                        </span>
+                      </button>
+                    ))
+                  ) : (
+                    <div
+                      style={{
+                        padding: '18px 16px',
+                        textAlign: 'center',
+                        fontSize: 12,
+                        color: '#888888',
+                      }}
+                    >
+                      Tidak ditemukan menu yang cocok.
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {user && isAdmin && (
+              <div className={styles.dropdownWrap} ref={notifRef}>
+                <button
+                  type="button"
+                  className={styles.iconTriggerBtn}
+                  aria-label="Notifications"
+                  onClick={() => {
+                    setNotifOpen((prev) => !prev);
+                    setProfileOpen(false);
+                  }}
+                >
+                  <Bell size={20} strokeWidth={1.6} />
+                  {pendingOrPaidCount > 0 && (
+                    <span className={styles.notifBadge}>
+                      {pendingOrPaidCount}
+                    </span>
+                  )}
+                </button>
+
+                {notifOpen && (
+                  <div className={styles.popoverMenu}>
+                    <div className={styles.popoverHead}>
+                      <h4>Aktivitas Order</h4>
+                      <span style={{ fontSize: 11, color: '#874321', fontWeight: 600 }}>
+                        Terbaru
+                      </span>
+                    </div>
+                    <div className={styles.popoverList}>
+                      {recentOrders.length === 0 ? (
+                        <div className={styles.popoverItem}>
+                          Belum ada order terbaru.
+                        </div>
+                      ) : (
+                        recentOrders.map((order) => (
+                          <Link
+                            key={order.id}
+                            href="/admin/orders"
+                            className={styles.popoverItem}
+                            onClick={() => setNotifOpen(false)}
+                          >
+                            <div>
+                              <strong>{order.address.recipientName}</strong> ·{' '}
+                              {formatCurrency(order.totalAmount)}
+                              <div style={{ fontSize: 11, color: '#888888' }}>
+                                Status: {order.status} ·{' '}
+                                {order.paymentMethod.provider}
+                              </div>
+                            </div>
+                          </Link>
+                        ))
+                      )}
+                    </div>
+                    <Link
+                      href="/admin/orders"
+                      className={styles.popoverFooterLink}
+                      onClick={() => setNotifOpen(false)}
+                    >
+                      Lihat Semua Orders &amp; Payments
+                    </Link>
+                  </div>
+                )}
+              </div>
+            )}
+
+            <div className={styles.dropdownWrap} ref={profileRef}>
               <button
                 type="button"
-                className={styles.primaryBtn}
-                onClick={() => void handleSignOut()}
+                className={styles.profileTrigger}
+                onClick={() => {
+                  setProfileOpen((prev) => !prev);
+                  setNotifOpen(false);
+                }}
               >
-                Sign Out
+                <span className={styles.profileAvatar}>{initials || 'RF'}</span>
+                <div className={styles.profileMeta}>
+                  <span className={styles.profileName}>{displayName}</span>
+                  <span className={styles.profileRole}>
+                    {isAdmin ? 'Super Admin' : user ? 'Customer' : 'Guest'}
+                  </span>
+                </div>
+                <ChevronDown size={15} />
               </button>
+
+              {profileOpen && (
+                <div className={`${styles.popoverMenu} ${styles.profileMenu}`}>
+                  <Link
+                    href="/"
+                    className={styles.profileMenuItem}
+                    onClick={() => setProfileOpen(false)}
+                  >
+                    <Store size={15} />
+                    <span>Lihat Storefront</span>
+                  </Link>
+                  {user ? (
+                    <button
+                      type="button"
+                      className={`${styles.profileMenuItem} ${styles.profileMenuLogout}`}
+                      onClick={() => void handleSignOut()}
+                    >
+                      <LogOut size={15} />
+                      <span>Logout</span>
+                    </button>
+                  ) : (
+                    <Link
+                      href="/auth/signin"
+                      className={styles.profileMenuItem}
+                      onClick={() => setProfileOpen(false)}
+                    >
+                      <Lock size={15} />
+                      <span>Sign In</span>
+                    </Link>
+                  )}
+                </div>
+              )}
             </div>
           </div>
-        ) : (
-          children
-        )}
-      </main>
+        </header>
+
+        <main className={styles.pageWrapper}>
+          {loading ? (
+            <div className={styles.guardCard}>
+              <p className={styles.listSub}>Memverifikasi akses Admin RawFlower...</p>
+            </div>
+          ) : !user ? (
+            <div className={styles.guardCard}>
+              <span className={styles.guardIconWrap}>
+                <Lock size={24} />
+              </span>
+              <h2 className={styles.headerPageTitle}>Admin Portal Terkunci</h2>
+              <p className={styles.headerPageSub} style={{ maxWidth: 440 }}>
+                Silakan masuk menggunakan akun ber-role <strong>admin</strong> untuk
+                mengelola seluruh produk, gambar, user terdaftar, order, dan
+                pembayaran.
+              </p>
+              <div style={{ display: 'flex', gap: 10, marginTop: 6 }}>
+                <Link href="/auth/signin" className={styles.btnSolid}>
+                  Sign In Admin
+                </Link>
+                <Link href="/" className={styles.btnOutline}>
+                  Kembali ke Storefront
+                </Link>
+              </div>
+            </div>
+          ) : !isAdmin ? (
+            <div className={styles.guardCard}>
+              <span className={styles.guardIconWrap}>
+                <Lock size={24} />
+              </span>
+              <h2 className={styles.headerPageTitle}>Akses Khusus Admin</h2>
+              <p className={styles.headerPageSub} style={{ maxWidth: 460 }}>
+                Akun <strong>{user.email}</strong> saat ini berstatus{' '}
+                <strong>customer</strong>. Set field{' '}
+                <code>role: &quot;admin&quot;</code> pada dokumen{' '}
+                <code>users/{user.uid}</code> di Firestore untuk mengaktifkan akses
+                admin penuh.
+              </p>
+              <div style={{ display: 'flex', gap: 10, marginTop: 6 }}>
+                <Link href="/" className={styles.btnOutline}>
+                  Kembali ke Storefront
+                </Link>
+                <button
+                  type="button"
+                  className={styles.btnSolid}
+                  onClick={() => void handleSignOut()}
+                >
+                  Sign Out
+                </button>
+              </div>
+            </div>
+          ) : (
+            children
+          )}
+        </main>
+      </div>
     </div>
   );
 }
