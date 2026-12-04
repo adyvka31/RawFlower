@@ -141,7 +141,7 @@ export function ContactSection() {
                     </span>
                     <span className={styles.atelierMetaItem}>
                       <Mail size={14} className={styles.atelierIcon} />
-                      <span>hello@rawflower.id</span>
+                      <span>rawflower.id@gmail.com</span>
                     </span>
                   </div>
                 </div>

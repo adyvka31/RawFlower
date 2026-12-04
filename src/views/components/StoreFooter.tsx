@@ -110,7 +110,7 @@ export function StoreFooter() {
 
   const handleCopyEmail = async () => {
     try {
-      await navigator.clipboard.writeText('hello@rawflower.id');
+      await navigator.clipboard.writeText('rawflower.id@gmail.com');
       setCopiedEmail(true);
       setTimeout(() => setCopiedEmail(false), 2200);
     } catch {
@@ -236,10 +236,10 @@ export function StoreFooter() {
                   <LinktreeIcon size={16} />
                 </a>
                 <a
-                  href="mailto:hello@rawflower.id"
+                  href="mailto:rawflower.id@gmail.com"
                   className={styles.socialBtn}
                   aria-label="Email RawFlower"
-                  title="hello@rawflower.id"
+                  title="rawflower.id@gmail.com"
                 >
                   <Mail size={16} />
                 </a>
@@ -252,7 +252,7 @@ export function StoreFooter() {
                 title="Salin alamat email studio"
               >
                 {copiedEmail ? <Check size={12} /> : <Copy size={12} />}
-                <span>{copiedEmail ? 'Email Disalin!' : 'hello@rawflower.id'}</span>
+                <span>{copiedEmail ? 'Email Disalin!' : 'rawflower.id@gmail.com'}</span>
               </button>
             </div>
           </div>

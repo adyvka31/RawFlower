@@ -24,7 +24,7 @@ export const SITE_CONFIG = {
   language: 'id',
   defaultOgImage: '/og-image.webp',
   logo: '/logo.webp',
-  email: 'hello@rawflower.id',
+  email: 'rawflower.id@gmail.com',
   phone: '+62-812-0000-0000',
   address: {
     streetAddress: 'Jl. Kemang Raya No. 12',
