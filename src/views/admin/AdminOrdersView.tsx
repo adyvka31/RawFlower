@@ -6,7 +6,6 @@ import {
   Clock,
   DollarSign,
   Eye,
-  RefreshCw,
   Search,
   ShoppingBag,
   X,
@@ -430,17 +429,6 @@ export function AdminOrdersView() {
         <div className={styles.tableCardTop}>
           <div>
             <h2 className={styles.tableCardTitle}>Daftar Pesanan Pelanggan</h2>
-          </div>
-          <div className={styles.tableHeaderActions}>
-            <button
-              type="button"
-              className={styles.btnOutline}
-              onClick={fetchData}
-              disabled={isLoading}
-            >
-              <RefreshCw size={15} />
-              {isLoading ? 'Memuat...' : 'Refresh'}
-            </button>
           </div>
         </div>
         {feedback && (

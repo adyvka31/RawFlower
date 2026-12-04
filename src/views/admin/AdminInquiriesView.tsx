@@ -7,7 +7,6 @@ import {
   Mail,
   MailOpen,
   MessageSquare,
-  RefreshCw,
   Search,
   Trash2,
   X,
@@ -361,17 +360,6 @@ export function AdminInquiriesView() {
         <div className={styles.tableCardTop}>
           <div>
             <h2 className={styles.tableCardTitle}>Kotak Masuk Get In Touch</h2>
-          </div>
-          <div className={styles.tableHeaderActions}>
-            <button
-              type="button"
-              className={styles.btnOutline}
-              onClick={loadData}
-              disabled={isLoading}
-            >
-              <RefreshCw size={15} />
-              Refresh
-            </button>
           </div>
         </div>
         {feedback && (

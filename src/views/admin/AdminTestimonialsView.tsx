@@ -6,7 +6,6 @@ import {
   Edit3,
   MessageSquareQuote,
   Plus,
-  RefreshCw,
   Search,
   Sparkles,
   Trash2,
@@ -156,26 +155,6 @@ export function AdminTestimonialsView() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleSeedDefaults = async () => {
-    setIsSubmitting(true);
-    setStatusMessage('');
-    for (let i = 0; i < LANDING_TESTIMONIALS.length; i += 1) {
-      const sample = LANDING_TESTIMONIALS[i];
-      await TestimonialController.createTestimonial({
-        quote: sample.quote,
-        author: sample.author,
-        role: sample.role,
-        variant: sample.variant,
-        tiltDeg: sample.tiltDeg,
-        order: i + 1,
-        isActive: true,
-      });
-    }
-    setStatusMessage('Berhasil mengimpor testimoni default ke database.');
-    await loadData();
-    setIsSubmitting(false);
-  };
-
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
     setIsSubmitting(true);
@@ -264,7 +243,7 @@ export function AdminTestimonialsView() {
 
         <article className={styles.statCard}>
           <div className={`${styles.statIconCircle} ${styles.iconBlue}`}>
-            <RefreshCw size={21} />
+            <MessageSquareQuote size={21} />
           </div>
           <div className={styles.statInfo}>
             <span className={styles.statTitle}>Mode Sumber Data</span>
@@ -274,7 +253,7 @@ export function AdminTestimonialsView() {
             <span className={styles.statTrendMuted}>
               {testimonials.length > 0
                 ? 'Menggunakan data admin'
-                : 'Klik Import Default jika kosong'}
+                : 'Tersinkron otomatis'}
             </span>
           </div>
         </article>
@@ -462,29 +441,10 @@ export function AdminTestimonialsView() {
           </div>
           <div className={styles.tableHeaderActions}>
             <SeedStorefrontButton
-              visible={!isLoading && testimonials.length === 0}
+              visible={false}
               onSynced={() => loadData(false)}
               onMessage={setStatusMessage}
             />
-            {testimonials.length === 0 && (
-              <button
-                type="button"
-                className={styles.btnOutline}
-                onClick={handleSeedDefaults}
-                disabled={isSubmitting}
-              >
-                Import Default (6)
-              </button>
-            )}
-            <button
-              type="button"
-              className={styles.btnOutline}
-              onClick={() => void loadData(false)}
-              disabled={isLoading}
-            >
-              <RefreshCw size={15} />
-              Refresh
-            </button>
             <button
               type="button"
               className={styles.btnSolid}

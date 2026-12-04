@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import {
   Edit3,
-  RefreshCw,
   Search,
   ShieldCheck,
   ShoppingBag,
@@ -313,17 +312,6 @@ export function AdminUsersView() {
         <div className={styles.tableCardTop}>
           <div>
             <h2 className={styles.tableCardTitle}>Daftar User Terdaftar</h2>
-          </div>
-          <div className={styles.tableHeaderActions}>
-            <button
-              type="button"
-              className={styles.btnOutline}
-              onClick={loadData}
-              disabled={isLoading}
-            >
-              <RefreshCw size={15} />
-              {isLoading ? 'Memuat...' : 'Refresh'}
-            </button>
           </div>
         </div>
         {feedback && (

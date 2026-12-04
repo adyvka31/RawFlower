@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import {
   Edit3,
   Plus,
-  RefreshCw,
   Search,
   Trash2,
   X,
@@ -304,19 +303,10 @@ export function AdminColorsView() {
           </div>
           <div className={styles.tableHeaderActions}>
             <SeedStorefrontButton
-              visible={!isLoading && colors.length === 0}
+              visible={false}
               onSynced={loadColors}
               onMessage={setStatusMessage}
             />
-            <button
-              type="button"
-              className={styles.btnOutline}
-              onClick={loadColors}
-              disabled={isLoading}
-            >
-              <RefreshCw size={15} />
-              Refresh
-            </button>
             <button
               type="button"
               className={styles.btnSolid}

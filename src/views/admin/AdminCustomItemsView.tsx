@@ -8,7 +8,6 @@ import {
   Flower2,
   Gift,
   Plus,
-  RefreshCw,
   Ribbon,
   ScrollText,
   Search,
@@ -470,19 +469,10 @@ export function AdminCustomItemsView({ type }: AdminCustomItemsViewProps) {
           </div>
           <div className={styles.tableHeaderActions}>
             <SeedStorefrontButton
-              visible={!isLoading && items.length === 0}
+              visible={false}
               onSynced={loadItems}
               onMessage={setStatusMessage}
             />
-            <button
-              type="button"
-              className={styles.btnOutline}
-              onClick={loadItems}
-              disabled={isLoading}
-            >
-              <RefreshCw size={15} />
-              Refresh
-            </button>
             <button
               type="button"
               className={styles.btnSolid}

@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import {
   Edit3,
   Plus,
-  RefreshCw,
   Search,
   Trash2,
   X,
@@ -355,19 +354,10 @@ export function AdminBlogsView() {
           </div>
           <div className={styles.tableHeaderActions}>
             <SeedStorefrontButton
-              visible={!isLoading && blogs.length === 0}
+              visible={false}
               onSynced={loadBlogs}
               onMessage={setStatusMessage}
             />
-            <button
-              type="button"
-              className={styles.btnOutline}
-              onClick={loadBlogs}
-              disabled={isLoading}
-            >
-              <RefreshCw size={15} />
-              Refresh
-            </button>
             <button
               type="button"
               className={styles.btnSolid}

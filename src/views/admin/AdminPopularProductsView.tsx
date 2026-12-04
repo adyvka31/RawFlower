@@ -8,7 +8,6 @@ import {
   Edit3,
   LayoutTemplate,
   Plus,
-  RefreshCw,
   Search,
   Sparkles,
   Star,
@@ -707,15 +706,6 @@ export function AdminPopularProductsView() {
               onSynced={loadData}
               onMessage={setStatusMessage}
             />
-            <button
-              type="button"
-              className={styles.btnOutline}
-              onClick={loadData}
-              disabled={isLoading}
-            >
-              <RefreshCw size={15} />
-              Refresh
-            </button>
             <button
               type="button"
               className={styles.btnOutline}

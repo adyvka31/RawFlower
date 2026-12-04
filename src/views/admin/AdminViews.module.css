@@ -87,13 +87,13 @@
 }
 
 .brandLogo {
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
+  width: 50px;
+  height: 50px;
   object-fit: contain;
-  background-color: #fdf6e9;
-  border: 1px solid var(--kh-border);
-  padding: 2px;
+  background-color: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
 }
 
 .brandTitle {
@@ -1269,35 +1269,105 @@
 .tabsContainer {
   display: flex;
   align-items: center;
+  flex-wrap: nowrap;
   width: 100%;
   max-width: 100%;
   min-width: 0;
   background-color: var(--kh-surface);
   border: 1px solid var(--kh-border);
   border-radius: 12px;
-  padding: 5px;
-  gap: 6px;
+  padding: 6px;
+  gap: 8px;
   overflow-x: auto;
+  overflow-y: hidden;
   -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
   scrollbar-width: thin;
-  scrollbar-color: #dcd2c4 transparent;
+  scrollbar-color: #cfc2b2 transparent;
 }
 
-.tabsContainer::-webkit-scrollbar {
-  height: 5px;
+.tabsContainer::-webkit-scrollbar,
+.tabsScrollArea::-webkit-scrollbar {
+  height: 6px;
 }
 
-.tabsContainer::-webkit-scrollbar-thumb {
-  background-color: #dcd2c4;
+.tabsContainer::-webkit-scrollbar-track,
+.tabsScrollArea::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.tabsContainer::-webkit-scrollbar-thumb,
+.tabsScrollArea::-webkit-scrollbar-thumb {
+  background-color: #d6c8b6;
   border-radius: 999px;
+}
+
+.tabsBarShell {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  background-color: var(--kh-surface);
+  border: 1px solid var(--kh-border);
+  border-radius: 12px;
+  padding: 6px;
+  gap: 10px;
+}
+
+.tabsScrollArea {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: #cfc2b2 transparent;
+}
+
+.tabsPinnedAction {
+  flex-shrink: 0;
+  border-left: 1px solid var(--kh-divider);
+  padding-left: 10px;
+  display: flex;
+  align-items: center;
+}
+
+.pinnedTabBtn {
+  --btn-ripple: transparent;
+  padding: 11px 18px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--kh-primary);
+  background-color: #faf6f3;
+  border: 1px dashed #d6c8b6;
+  white-space: nowrap;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.pinnedTabBtn:hover {
+  background-color: var(--kh-primary-soft);
+  border-color: var(--kh-primary);
 }
 
 .tabBtn {
   --btn-ripple: transparent;
   flex: 1 0 auto;
   flex-shrink: 0;
+  min-width: 156px;
   text-align: center;
-  padding: 11px 18px;
+  padding: 12px 24px;
   border-radius: 8px;
   font-size: 13px;
   font-weight: 600;
@@ -1306,7 +1376,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 8px;
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 

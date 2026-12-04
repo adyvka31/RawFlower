@@ -14,7 +14,6 @@ import {
   MessageSquareQuote,
   Package,
   Palette,
-  RefreshCw,
   ShoppingBag,
   Star,
   Users,
@@ -30,7 +29,6 @@ import { TestimonialController } from '@/controllers/Testimonial.controller';
 import { UserController } from '@/controllers/User.controller';
 import { formatCurrency, formatDate } from '@/lib/format';
 import { OrderModel, type Order, type OrderStatus, type Product, type User } from '@/models';
-import { seedDefaultStorefrontData } from '@/services/seedStorefront';
 import styles from './AdminViews.module.css';
 
 type ChartRange = '7d' | '30d' | 'all';
@@ -104,8 +102,6 @@ export function AdminDashboardOverview() {
     orders: [],
   });
   const [isLoading, setIsLoading] = useState(true);
-  const [isSyncing, setIsSyncing] = useState(false);
-  const [syncMessage, setSyncMessage] = useState<string | null>(null);
   const [chartRange, setChartRange] = useState<ChartRange>('7d');
   const [hoveredBucketIndex, setHoveredBucketIndex] = useState<number | null>(null);
 
@@ -176,37 +172,6 @@ export function AdminDashboardOverview() {
       window.removeEventListener('rawflower:storefront-synced', handleSynced);
     };
   }, []);
-
-  const hasMissingSeedData =
-    !isLoading &&
-    (metrics.productsCount === 0 ||
-      metrics.categoriesCount === 0 ||
-      metrics.colorsCount === 0 ||
-      metrics.slidersCount === 0 ||
-      metrics.blogsCount === 0 ||
-      metrics.customItemsCount === 0 ||
-      metrics.testimonialsCount === 0);
-
-  const handleSyncStorefrontDefaults = async () => {
-    setIsSyncing(true);
-    setSyncMessage(null);
-    const res = await seedDefaultStorefrontData();
-    if (res.totalInserted > 0) {
-      setSyncMessage(
-        `Berhasil menyinkronkan ${res.totalInserted} data default (${res.seededCollections.join(', ')}) ke database.`
-      );
-      await loadDashboard();
-    } else if (res.failedCollections.length > 0) {
-      setSyncMessage(
-        `Sebagian koleksi gagal disinkronkan (${res.failedCollections
-          .map((f) => f.name)
-          .join(', ')}). Pastikan Firestore Rules sudah mengizinkan write untuk admin.`
-      );
-    } else {
-      setSyncMessage('Seluruh koleksi katalog & konten sudah terisi di database.');
-    }
-    setIsSyncing(false);
-  };
 
   const totalRevenue = useMemo(
     () =>
@@ -368,38 +333,6 @@ export function AdminDashboardOverview() {
 
   return (
     <div className={styles.pageStack}>
-      {(hasMissingSeedData || syncMessage) && (
-        <section className={styles.tableSectionCard}>
-          <div className={styles.tableCardTop} style={{ paddingBottom: 20, alignItems: 'center' }}>
-            <div>
-              <h2 className={styles.tableCardTitle}>
-                Sinkronisasi Data Storefront → Database Admin
-              </h2>
-            </div>
-            <div className={styles.tableHeaderActions}>
-              <button
-                type="button"
-                className={styles.btnSolid}
-                disabled={isSyncing}
-                onClick={handleSyncStorefrontDefaults}
-              >
-                <RefreshCw size={15} />
-                {isSyncing
-                  ? 'Menyinkronkan...'
-                  : 'Sinkronkan Data Storefront'}
-              </button>
-            </div>
-          </div>
-          {syncMessage && (
-            <div style={{ padding: '0 24px 18px' }}>
-              <p className={styles.statusMessage} style={{ marginTop: 0 }}>
-                {syncMessage}
-              </p>
-            </div>
-          )}
-        </section>
-      )}
-
       {/* Top 5 KPI Cards (Khayae Portal stats-grid style) */}
       <section className={styles.statsGrid5}>
         <article className={styles.statCard}>

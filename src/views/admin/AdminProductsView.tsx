@@ -8,7 +8,6 @@ import {
   FolderPlus,
   Layers,
   Plus,
-  RefreshCw,
   Search,
   Sparkles,
   Trash2,
@@ -394,61 +393,60 @@ export function AdminProductsView() {
         </article>
       </section>
 
-      {/* Dynamic Storefront Collection Tabs + "+ Tambah Tab" */}
-      <div className={styles.tabsContainer}>
-        <button
-          type="button"
-          className={`${styles.tabBtn} ${
-            activeTab === 'all' ? styles.tabBtnActive : ''
-          }`}
-          onClick={() => setActiveTab('all')}
-        >
-          All ({products.length})
-        </button>
-        <button
-          type="button"
-          className={`${styles.tabBtn} ${
-            activeTab === 'popular' ? styles.tabBtnActive : ''
-          }`}
-          onClick={() => setActiveTab('popular')}
-        >
-          Popular ({metrics.featuredCount})
-        </button>
-        {categories.map((cat) => (
+      {/* Dynamic Storefront Collection Tabs + Sticky/Pinned "+ Tambah Tab" */}
+      <div className={styles.tabsBarShell}>
+        <div className={styles.tabsScrollArea}>
           <button
-            key={cat.id}
             type="button"
             className={`${styles.tabBtn} ${
-              activeTab === cat.id ? styles.tabBtnActive : ''
+              activeTab === 'all' ? styles.tabBtnActive : ''
             }`}
-            onClick={() => setActiveTab(cat.id)}
+            onClick={() => setActiveTab('all')}
           >
-            {cat.name} ({countsByCategory.get(cat.id) ?? 0})
+            All ({products.length})
           </button>
-        ))}
-        <button
-          type="button"
-          className={`${styles.tabBtn} ${
-            activeTab === 'low_stock' ? styles.tabBtnActive : ''
-          }`}
-          onClick={() => setActiveTab('low_stock')}
-        >
-          Stok Menipis ({metrics.lowStockCount})
-        </button>
-        <button
-          type="button"
-          className={styles.tabBtn}
-          style={{
-            flex: '0 0 auto',
-            color: '#874321',
-            border: '1px dashed #d6c8b6',
-            marginLeft: 4,
-          }}
-          onClick={openCreateTabForm}
-        >
-          <FolderPlus size={14} />
-          <span>Tambah Tab</span>
-        </button>
+          <button
+            type="button"
+            className={`${styles.tabBtn} ${
+              activeTab === 'popular' ? styles.tabBtnActive : ''
+            }`}
+            onClick={() => setActiveTab('popular')}
+          >
+            Popular ({metrics.featuredCount})
+          </button>
+          {categories.map((cat) => (
+            <button
+              key={cat.id}
+              type="button"
+              className={`${styles.tabBtn} ${
+                activeTab === cat.id ? styles.tabBtnActive : ''
+              }`}
+              onClick={() => setActiveTab(cat.id)}
+            >
+              {cat.name} ({countsByCategory.get(cat.id) ?? 0})
+            </button>
+          ))}
+          <button
+            type="button"
+            className={`${styles.tabBtn} ${
+              activeTab === 'low_stock' ? styles.tabBtnActive : ''
+            }`}
+            onClick={() => setActiveTab('low_stock')}
+          >
+            Stok Menipis ({metrics.lowStockCount})
+          </button>
+        </div>
+
+        <div className={styles.tabsPinnedAction}>
+          <button
+            type="button"
+            className={styles.pinnedTabBtn}
+            onClick={openCreateTabForm}
+          >
+            <FolderPlus size={15} />
+            <span>Tambah Tab</span>
+          </button>
+        </div>
       </div>
 
       {/* Collapsible Tab / Category Manager Form */}
@@ -889,15 +887,6 @@ export function AdminProductsView() {
                 </button>
               </>
             )}
-            <button
-              type="button"
-              className={styles.btnOutline}
-              onClick={loadData}
-              disabled={isLoading}
-            >
-              <RefreshCw size={15} />
-              Refresh
-            </button>
             <button
               type="button"
               className={styles.btnSolid}
