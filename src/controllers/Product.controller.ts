@@ -14,12 +14,12 @@ import {
   type UpdateProductInput,
 } from '@/models';
 
-export interface ProductFilter {
+interface ProductFilter {
   categoryId?: string;
   search?: string;
 }
 
-export interface ProductDetailData {
+interface ProductDetailData {
   product: Product;
   availableColors: PaperColor[];
   additionalOptions: CustomItem[];

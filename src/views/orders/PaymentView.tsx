@@ -3,7 +3,6 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
-import { CheckoutController } from '@/controllers';
 import { formatCurrency } from '@/lib/format';
 import type { Order } from '@/models';
 import { StorefrontShell } from '@/views/components/StoreShell';
@@ -19,18 +18,29 @@ export function PaymentView({ orderId }: { orderId: string }) {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    CheckoutController.getOrderStatus(orderId).then((res) => {
-      if (res.success && res.data) {
-        setOrder(res.data);
+    let active = true;
+    void import('@/controllers/Checkout.controller').then(
+      async ({ CheckoutController }) => {
+        const res = await CheckoutController.getOrderStatus(orderId);
+        if (!active) return;
+        if (res.success && res.data) {
+          setOrder(res.data);
+        }
+        setLoading(false);
       }
-      setLoading(false);
-    });
+    );
+    return () => {
+      active = false;
+    };
   }, [orderId]);
 
   const handleConfirm = async () => {
     setError('');
     setSubmitting(true);
 
+    const { CheckoutController } = await import(
+      '@/controllers/Checkout.controller'
+    );
     const res = await CheckoutController.confirmPayment(orderId, {
       proofFile,
       userId: user?.uid,

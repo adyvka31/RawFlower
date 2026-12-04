@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, type FormEvent } from 'react';
-import { SliderController } from '@/controllers';
+import { SliderController } from '@/controllers/Slider.controller';
 import type { Slider } from '@/models';
 import styles from './AdminViews.module.css';
 

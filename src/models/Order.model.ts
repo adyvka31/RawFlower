@@ -7,7 +7,6 @@ import {
   orderBy,
   query,
   updateDoc,
-  where,
 } from 'firebase/firestore';
 import { COLLECTIONS } from '@/config/collections';
 import { getFirebaseDb } from '@/config/firebase';
@@ -49,28 +48,14 @@ export interface Order extends TimestampFields {
   paymentProofUrl?: string;
 }
 
-export type CreateOrderInput = Omit<Order, 'id' | 'createdAt' | 'updatedAt'>;
-export type UpdateOrderInput = Partial<Omit<Order, 'id' | 'createdAt' | 'updatedAt'>>;
+type CreateOrderInput = Omit<Order, 'id' | 'createdAt' | 'updatedAt'>;
+type UpdateOrderInput = Partial<Omit<Order, 'id' | 'createdAt' | 'updatedAt'>>;
 
 export const OrderModel = {
   async findAll(): Promise<Order[]> {
     const db = getFirebaseDb();
     const q = query(
       collection(db, COLLECTIONS.ORDERS),
-      orderBy('createdAt', 'desc')
-    );
-    const snapshot = await getDocs(q);
-    return snapshot.docs.map((item) => ({
-      id: item.id,
-      ...(item.data() as Omit<Order, 'id'>),
-    }));
-  },
-
-  async findByUserId(userId: string): Promise<Order[]> {
-    const db = getFirebaseDb();
-    const q = query(
-      collection(db, COLLECTIONS.ORDERS),
-      where('userId', '==', userId),
       orderBy('createdAt', 'desc')
     );
     const snapshot = await getDocs(q);

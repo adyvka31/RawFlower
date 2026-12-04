@@ -233,7 +233,7 @@ export function LandingView({
           <div className={styles.heroBottomGarden} aria-hidden="true">
             <BottomBotanicalSpray className={styles.heroBottomSproutLeft} />
             <Image
-              src={ASSETS.landing.heroPetals[3].image}
+              src={ASSETS.landing.heroPetals[1].image}
               alt=""
               className={styles.heroBottomBloomLeftPrimary}
               sizes="(max-width: 600px) 44px, 7vw"
@@ -253,7 +253,7 @@ export function LandingView({
               sizes="(max-width: 600px) 44px, 7vw"
             />
             <Image
-              src={ASSETS.landing.heroPetals[3].image}
+              src={ASSETS.landing.heroPetals[1].image}
               alt=""
               className={styles.heroBottomBloomRightSecondary}
               sizes="(max-width: 600px) 38px, 6vw"

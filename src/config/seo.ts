@@ -1,12 +1,25 @@
 import type { Metadata } from 'next';
 
+const DEFAULT_SITE_URL = 'https://rawflower.id';
+
+function resolveSiteUrl(): string {
+  const raw = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (!raw) return DEFAULT_SITE_URL;
+  const normalized = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
+  try {
+    return new URL(normalized).origin;
+  } catch {
+    return DEFAULT_SITE_URL;
+  }
+}
+
 export const SITE_CONFIG = {
   name: 'RawFlower',
   legalName: 'RawFlower Atelier',
   tagline: 'Handcrafted Floral Bouquets & Custom Bouquet Studio',
   description:
     'RawFlower menghadirkan buket bunga artisan, rangkaian custom bouquet interaktif, paket bunga wisuda & perayaan, serta inspirasi floral modern dengan pengiriman cepat.',
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? 'https://rawflower.id',
+  url: resolveSiteUrl(),
   locale: 'id_ID',
   language: 'id',
   defaultOgImage: '/og-image.webp',
@@ -36,7 +49,7 @@ export const SITE_CONFIG = {
   ],
 } as const;
 
-export interface PageMetadataOptions {
+interface PageMetadataOptions {
   title: string;
   description?: string;
   path?: string;
@@ -192,7 +205,7 @@ export function buildWebsiteSchema() {
   };
 }
 
-export interface BreadcrumbItem {
+interface BreadcrumbItem {
   name: string;
   path: string;
 }
@@ -210,7 +223,7 @@ export function buildBreadcrumbSchema(items: BreadcrumbItem[]) {
   };
 }
 
-export interface ProductSchemaInput {
+interface ProductSchemaInput {
   id: string;
   name: string;
   description: string;
@@ -248,7 +261,7 @@ export function buildProductSchema(product: ProductSchemaInput) {
   };
 }
 
-export interface ArticleSchemaInput {
+interface ArticleSchemaInput {
   slug: string;
   title: string;
   excerpt: string;

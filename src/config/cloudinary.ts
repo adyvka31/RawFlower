@@ -3,7 +3,7 @@ export const cloudinaryConfig = {
   uploadPreset: process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET ?? '',
 } as const;
 
-export const isCloudinaryConfigured: boolean = Boolean(
+const isCloudinaryConfigured: boolean = Boolean(
   cloudinaryConfig.cloudName
 );
 

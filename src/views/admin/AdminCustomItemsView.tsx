@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState, type FormEvent } from 'react';
 import { FolderOpen } from 'lucide-react';
-import { CustomBouquetController } from '@/controllers';
+import { CustomBouquetController } from '@/controllers/CustomBouquet.controller';
 import { formatCurrency } from '@/lib/format';
 import type { CustomItem, CustomItemType } from '@/models';
 import styles from './AdminViews.module.css';

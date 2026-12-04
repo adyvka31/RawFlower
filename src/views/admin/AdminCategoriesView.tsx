@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, type FormEvent } from 'react';
-import { CategoryController } from '@/controllers';
+import { CategoryController } from '@/controllers/Category.controller';
 import type { Category } from '@/models';
 import styles from './AdminViews.module.css';
 

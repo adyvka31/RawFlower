@@ -23,19 +23,6 @@ export const CategoryController = {
     }
   },
 
-  async listPopularCategories(): Promise<ActionResult<Category[]>> {
-    try {
-      const categories = await CategoryModel.findPopular();
-      return { success: true, data: categories };
-    } catch (error) {
-      return {
-        success: false,
-        error:
-          error instanceof Error ? error.message : 'Failed to fetch popular categories',
-      };
-    }
-  },
-
   async createCategory(
     input: Omit<CreateCategoryInput, 'slug'> & { slug?: string },
     imageFile?: File

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, type FormEvent } from 'react';
-import { ColorController } from '@/controllers';
+import { ColorController } from '@/controllers/Color.controller';
 import type { PaperColor } from '@/models';
 import styles from './AdminViews.module.css';
 

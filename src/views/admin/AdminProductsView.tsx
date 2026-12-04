@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useState, type FormEvent } from 'react';
-import { CategoryController, ProductController } from '@/controllers';
+import { CategoryController } from '@/controllers/Category.controller';
+import { ProductController } from '@/controllers/Product.controller';
 import { formatCurrency } from '@/lib/format';
 import type { Category, Product } from '@/models';
 import styles from './AdminViews.module.css';
@@ -27,13 +28,15 @@ export function AdminProductsView() {
     if (pRes.success && pRes.data) setProducts(pRes.data);
     if (cRes.success && cRes.data) {
       setCategories(cRes.data);
-      if (!categoryId && cRes.data[0]) setCategoryId(cRes.data[0].id);
+      const firstCategoryId = cRes.data[0]?.id;
+      if (firstCategoryId) {
+        setCategoryId((prev) => prev || firstCategoryId);
+      }
     }
   };
 
   useEffect(() => {
     void refresh();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const resetForm = () => {

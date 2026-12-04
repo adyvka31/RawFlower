@@ -3,7 +3,6 @@ import {
   collection,
   deleteDoc,
   doc,
-  getDoc,
   getDocs,
   orderBy,
   query,
@@ -36,16 +35,6 @@ export const ColorModel = {
       id: item.id,
       ...(item.data() as Omit<PaperColor, 'id'>),
     }));
-  },
-
-  async findById(id: string): Promise<PaperColor | null> {
-    const db = getFirebaseDb();
-    const snapshot = await getDoc(doc(db, COLLECTIONS.COLORS, id));
-    if (!snapshot.exists()) return null;
-    return {
-      id: snapshot.id,
-      ...(snapshot.data() as Omit<PaperColor, 'id'>),
-    };
   },
 
   async create(input: CreateColorInput): Promise<PaperColor> {

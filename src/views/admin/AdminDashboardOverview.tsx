@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { CheckoutController } from '@/controllers';
+import { CheckoutController } from '@/controllers/Checkout.controller';
 import { formatCurrency } from '@/lib/format';
 import {
   BlogModel,

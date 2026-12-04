@@ -307,31 +307,6 @@
   text-align: right;
 }
 
-/* Full Cart Page Table */
-.cartTable {
-  width: 100%;
-  border-collapse: collapse;
-  background-color: var(--color-bg-surface);
-  border: 1px solid var(--color-border-subtle);
-  border-radius: var(--radius-md);
-  overflow: hidden;
-}
-
-.cartTable th,
-.cartTable td {
-  padding: var(--space-4);
-  text-align: left;
-  border-bottom: 1px solid var(--color-border-subtle);
-  font-size: var(--text-sm);
-}
-
-.cartTable th {
-  background-color: var(--color-bg-secondary);
-  font-size: var(--text-xs);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
 @media (max-width: 820px) {
   .productSplit,
   .courierGrid,

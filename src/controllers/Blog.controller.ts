@@ -10,7 +10,7 @@ import {
   type UpdateBlogInput,
 } from '@/models';
 
-export interface BlogDetailData {
+interface BlogDetailData {
   article: Blog;
   relatedArticles: Blog[];
 }

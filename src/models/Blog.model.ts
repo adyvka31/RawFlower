@@ -3,7 +3,6 @@ import {
   collection,
   deleteDoc,
   doc,
-  getDoc,
   getDocs,
   limit,
   orderBy,
@@ -56,16 +55,6 @@ export const BlogModel = {
       id: item.id,
       ...(item.data() as Omit<Blog, 'id'>),
     }));
-  },
-
-  async findById(id: string): Promise<Blog | null> {
-    const db = getFirebaseDb();
-    const snapshot = await getDoc(doc(db, COLLECTIONS.BLOGS, id));
-    if (!snapshot.exists()) return null;
-    return {
-      id: snapshot.id,
-      ...(snapshot.data() as Omit<Blog, 'id'>),
-    };
   },
 
   async findBySlug(slug: string): Promise<Blog | null> {

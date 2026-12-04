@@ -3,7 +3,6 @@ import {
   collection,
   deleteDoc,
   doc,
-  getDoc,
   getDocs,
   orderBy,
   query,
@@ -54,16 +53,6 @@ export const SliderModel = {
       id: item.id,
       ...(item.data() as Omit<Slider, 'id'>),
     }));
-  },
-
-  async findById(id: string): Promise<Slider | null> {
-    const db = getFirebaseDb();
-    const snapshot = await getDoc(doc(db, COLLECTIONS.SLIDERS, id));
-    if (!snapshot.exists()) return null;
-    return {
-      id: snapshot.id,
-      ...(snapshot.data() as Omit<Slider, 'id'>),
-    };
   },
 
   async create(input: CreateSliderInput): Promise<Slider> {

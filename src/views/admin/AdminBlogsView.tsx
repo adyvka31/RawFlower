@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, type FormEvent } from 'react';
-import { BlogController } from '@/controllers';
+import { BlogController } from '@/controllers/Blog.controller';
 import type { Blog } from '@/models';
 import styles from './AdminViews.module.css';
 

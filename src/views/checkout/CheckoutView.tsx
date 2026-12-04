@@ -8,7 +8,6 @@ import { MapPin } from 'lucide-react';
 import { ASSETS } from '@/config/assets';
 import { useAuth } from '@/context/AuthContext';
 import { useCart } from '@/context/CartContext';
-import { CheckoutController } from '@/controllers';
 import { formatCurrency } from '@/lib/format';
 import type { PaymentMethod, ShippingAddress, ShippingOption } from '@/models';
 import styles from './CheckoutView.module.css';
@@ -75,6 +74,9 @@ export function CheckoutView() {
           ? { type: 'ewallet', provider: bankProvider }
           : { type: payType, provider: payType.toUpperCase() };
 
+    const { CheckoutController } = await import(
+      '@/controllers/Checkout.controller'
+    );
     const res = await CheckoutController.createOrder(user.uid, {
       items,
       address,

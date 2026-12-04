@@ -3,7 +3,6 @@ import {
   collection,
   deleteDoc,
   doc,
-  getDoc,
   getDocs,
   orderBy,
   query,
@@ -52,16 +51,6 @@ export const CustomItemModel = {
       id: item.id,
       ...(item.data() as Omit<CustomItem, 'id'>),
     }));
-  },
-
-  async findById(id: string): Promise<CustomItem | null> {
-    const db = getFirebaseDb();
-    const snapshot = await getDoc(doc(db, COLLECTIONS.CUSTOM_ITEMS, id));
-    if (!snapshot.exists()) return null;
-    return {
-      id: snapshot.id,
-      ...(snapshot.data() as Omit<CustomItem, 'id'>),
-    };
   },
 
   async create(input: CreateCustomItemInput): Promise<CustomItem> {

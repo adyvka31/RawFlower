@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, type FormEvent } from 'react';
-import { UserController } from '@/controllers';
+import { UserController } from '@/controllers/User.controller';
 import type { User, UserRole } from '@/models';
 import styles from './AdminViews.module.css';
 

@@ -95,6 +95,20 @@ export function StoreFooter() {
         sizes="100vw"
         className={styles.footerPaperTexture}
       />
+      <Image
+        src={ASSETS.textures.footerButterfly.image}
+        alt=""
+        aria-hidden="true"
+        sizes="(max-width: 600px) 130px, 240px"
+        className={styles.footerButterflyLeft}
+      />
+      <Image
+        src={ASSETS.textures.footerButterfly.image}
+        alt=""
+        aria-hidden="true"
+        sizes="(max-width: 600px) 150px, 280px"
+        className={styles.footerButterflyRight}
+      />
       <div className={`container ${styles.footerInner}`}>
         {/* Top Poetic Editorial Header */}
         <div className={styles.headlineWrap}>

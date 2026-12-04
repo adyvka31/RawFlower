@@ -3,12 +3,10 @@ import {
   collection,
   deleteDoc,
   doc,
-  getDoc,
   getDocs,
   orderBy,
   query,
   updateDoc,
-  where,
 } from 'firebase/firestore';
 import { COLLECTIONS } from '@/config/collections';
 import { getFirebaseDb } from '@/config/firebase';
@@ -38,29 +36,6 @@ export const CategoryModel = {
       id: item.id,
       ...(item.data() as Omit<Category, 'id'>),
     }));
-  },
-
-  async findPopular(): Promise<Category[]> {
-    const db = getFirebaseDb();
-    const q = query(
-      collection(db, COLLECTIONS.CATEGORIES),
-      where('isPopular', '==', true)
-    );
-    const snapshot = await getDocs(q);
-    return snapshot.docs.map((item) => ({
-      id: item.id,
-      ...(item.data() as Omit<Category, 'id'>),
-    }));
-  },
-
-  async findById(id: string): Promise<Category | null> {
-    const db = getFirebaseDb();
-    const snapshot = await getDoc(doc(db, COLLECTIONS.CATEGORIES, id));
-    if (!snapshot.exists()) return null;
-    return {
-      id: snapshot.id,
-      ...(snapshot.data() as Omit<Category, 'id'>),
-    };
   },
 
   async create(input: CreateCategoryInput): Promise<Category> {

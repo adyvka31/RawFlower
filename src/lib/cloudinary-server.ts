@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 
-export interface CloudinaryServerCredentials {
+interface CloudinaryServerCredentials {
   cloudName: string;
   apiKey: string;
   apiSecret: string;

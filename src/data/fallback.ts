@@ -6,9 +6,6 @@ import blogCover5 from '@/assets/images/catalog/blog-cover-5.webp';
 import blogCover6 from '@/assets/images/catalog/blog-cover-6.webp';
 import blogCover7 from '@/assets/images/catalog/blog-cover-7.webp';
 import blogCover8 from '@/assets/images/catalog/blog-cover-8.webp';
-import blogDetail1 from '@/assets/images/catalog/blog-detail-1.webp';
-import blogDetail2 from '@/assets/images/catalog/blog-detail-2.webp';
-import blogDetail3 from '@/assets/images/catalog/blog-detail-3.webp';
 import bouquetCart1 from '@/assets/images/catalog/bouquet-cart-sample-1.webp';
 import bouquetCart2 from '@/assets/images/catalog/bouquet-cart-sample-2.webp';
 import bouquetPopular from '@/assets/images/catalog/bouquet-popular-showcase.webp';
@@ -501,11 +498,3 @@ export const FALLBACK_BLOGS: Blog[] = [
     updatedAt: NOW,
   },
 ];
-
-export const BLOG_DETAIL_GALLERY = [
-  blogDetail1.src,
-  blogDetail2.src,
-  blogDetail3.src,
-];
-
-export { LANDING_TESTIMONIALS, type TestimonialEntry } from './testimonials';

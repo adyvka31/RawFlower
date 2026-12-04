@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react';
 import { Check } from 'lucide-react';
-import { CheckoutController } from '@/controllers';
 import { formatCurrency } from '@/lib/format';
 import type { Order, OrderStatus } from '@/models';
 import { StorefrontShell } from '@/views/components/StoreShell';
@@ -33,12 +32,20 @@ export function OrderStatusView({ orderId }: { orderId: string }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    CheckoutController.getOrderStatus(orderId).then((res) => {
-      if (res.success && res.data) {
-        setOrder(res.data);
+    let active = true;
+    void import('@/controllers/Checkout.controller').then(
+      async ({ CheckoutController }) => {
+        const res = await CheckoutController.getOrderStatus(orderId);
+        if (!active) return;
+        if (res.success && res.data) {
+          setOrder(res.data);
+        }
+        setLoading(false);
       }
-      setLoading(false);
-    });
+    );
+    return () => {
+      active = false;
+    };
   }, [orderId]);
 
   const currentStatus: OrderStatus = order?.status ?? 'delivered';

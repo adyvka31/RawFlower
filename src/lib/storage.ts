@@ -68,30 +68,6 @@ export async function uploadFile(folder: string, file: File): Promise<string> {
 }
 
 /**
- * Extracts Cloudinary public_id from a `res.cloudinary.com` delivery URL.
- */
-export function extractCloudinaryPublicId(url: string): string | null {
-  if (!url.includes('res.cloudinary.com')) return null;
-  const match = url.match(/\/upload\/(?:v\d+\/)?(.+)\.[a-zA-Z0-9]+$/);
-  return match ? match[1] : null;
-}
-
-/**
- * Requests server-side deletion of a Cloudinary asset.
- */
-export async function deleteFileByUrl(url: string): Promise<void> {
-  if (!url) return;
-  const publicId = extractCloudinaryPublicId(url);
-  if (!publicId) return;
-
-  await fetch('/api/storage/delete', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ publicId }),
-  });
-}
-
-/**
  * Injects Cloudinary automatic format (`f_auto`) and quality (`q_auto`) transforms
  * for lightweight AVIF/WebP delivery.
  */

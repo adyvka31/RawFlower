@@ -14,14 +14,14 @@ import {
 } from '@/models';
 import { CartController } from './Cart.controller';
 
-export interface CheckoutInput {
+interface CheckoutInput {
   items: CartItem[];
   address: ShippingAddress;
   shipping: ShippingOption;
   paymentMethod: PaymentMethod;
 }
 
-export interface PaymentConfirmationData {
+interface PaymentConfirmationData {
   proofFile?: File;
   userId?: string;
 }
@@ -107,18 +107,6 @@ export const CheckoutController = {
       return {
         success: false,
         error: error instanceof Error ? error.message : 'Failed to get order status',
-      };
-    }
-  },
-
-  async listUserOrders(userId: string): Promise<ActionResult<Order[]>> {
-    try {
-      const orders = await OrderModel.findByUserId(userId);
-      return { success: true, data: orders };
-    } catch (error) {
-      return {
-        success: false,
-        error: error instanceof Error ? error.message : 'Failed to list orders',
       };
     }
   },

@@ -28,7 +28,7 @@ function assertFirebaseConfigured(): void {
   }
 }
 
-export function getFirebaseApp(): FirebaseApp {
+function getFirebaseApp(): FirebaseApp {
   assertFirebaseConfigured();
   return getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
 }

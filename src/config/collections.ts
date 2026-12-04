@@ -17,6 +17,5 @@ export const STORAGE_PATHS = {
   BLOGS: 'blogs',
   SLIDERS: 'sliders',
   CUSTOM_ITEMS: 'customItems',
-  AVATARS: 'avatars',
   PAYMENT_PROOFS: 'paymentProofs',
 } as const;

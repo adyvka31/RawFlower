@@ -28,7 +28,6 @@ import {
 import { ASSETS } from '@/config/assets';
 import { useAuth } from '@/context/AuthContext';
 import { useCart } from '@/context/CartContext';
-import { CustomBouquetController } from '@/controllers/CustomBouquet.controller';
 import { formatCurrency } from '@/lib/format';
 import type { CustomItem, CustomItemType, DroppedCustomItem } from '@/models';
 import {
@@ -186,7 +185,7 @@ function StudioCanvas({
           </span>
 
           <span className={styles.stageStatusPill}>
-            {placed.length} {placed.length === 1 ? 'elemen' : 'elemen'} aktif
+            {placed.length} elemen aktif
           </span>
         </div>
 
@@ -678,7 +677,10 @@ export function CustomBouquetView({ items }: CustomBouquetViewProps) {
   };
 
   const basePrice = placed.length > 0 ? BASE_CRAFT_FEE : 0;
-  const itemsPrice = CustomBouquetController.calculateBouquetTotal(placed);
+  const itemsPrice = useMemo(
+    () => placed.reduce((sum, item) => sum + item.price, 0),
+    [placed]
+  );
   const totalPrice = basePrice + itemsPrice;
 
   const handleAddToCart = async (goCheckout = false) => {

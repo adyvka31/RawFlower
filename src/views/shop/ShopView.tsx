@@ -16,23 +16,17 @@ interface ShopViewProps {
   products: Product[];
   categories: Category[];
   sliders: Slider[];
-  initialCategory?: string;
-  initialSearch?: string;
-  initialView?: string;
 }
 
 export function ShopView({
   products,
   categories,
   sliders,
-  initialCategory = '',
-  initialSearch = '',
-  initialView = '',
 }: ShopViewProps) {
   const searchParams = useSearchParams();
-  const queryCategory = searchParams.get('category') ?? initialCategory;
-  const querySearch = searchParams.get('search') ?? initialSearch;
-  const queryView = searchParams.get('view') ?? initialView;
+  const queryCategory = searchParams.get('category') ?? '';
+  const querySearch = searchParams.get('search') ?? '';
+  const queryView = searchParams.get('view') ?? '';
 
   const { wishlistIds } = useWishlist();
   const [slideIdx, setSlideIdx] = useState(0);

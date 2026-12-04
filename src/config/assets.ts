@@ -1,5 +1,3 @@
-import type { StaticImageData } from 'next/image';
-
 import signInShowcase from '@/assets/images/auth/signin-floral-showcase.webp';
 import signUpShowcase from '@/assets/images/auth/signup-floral-showcase.webp';
 import rawFlowerLogo from '@/assets/images/brand/raw-flower-logo.webp';
@@ -8,10 +6,7 @@ import aboutStudio from '@/assets/images/landing/about-raw-flower-studio.webp';
 import contactAtelier from '@/assets/images/landing/contact-raw-flower-atelier.webp';
 import heroFloralArrangement from '@/assets/images/landing/hero-floral-arrangement.webp';
 import heroPetal1 from '@/assets/images/landing/hero-petal-1.webp';
-import heroPetal2 from '@/assets/images/landing/hero-petal-2.webp';
-import heroPetal3 from '@/assets/images/landing/hero-petal-3.webp';
 import heroPetal4 from '@/assets/images/landing/hero-petal-4.webp';
-import heroPetal5 from '@/assets/images/landing/hero-petal-5.webp';
 import heroRedBouquet from '@/assets/images/landing/hero-dried-red-rose.webp';
 import heroWhiteBouquet from '@/assets/images/landing/hero-dried-white-rose.webp';
 import packageGraduation from '@/assets/images/landing/package-graduation-bouquet.webp';
@@ -22,14 +17,10 @@ import testimonialCard3 from '@/assets/images/landing/testimonial-card-3.webp';
 import testimonialFloralLeft from '@/assets/images/landing/testimonial-floral-left.webp';
 import testimonialFloralRight from '@/assets/images/landing/testimonial-floral-right.webp';
 import floralHeaderStrip from '@/assets/images/textures/floral-header-strip.webp';
+import footerButterfly from '@/assets/images/landing/hero-petal-3.webp';
 import kraftBg from '@/assets/images/textures/kraft-cardboard-bg.webp';
 import parchmentBg from '@/assets/images/textures/parchment-paper-bg.webp';
 import popularCardFrame from '@/assets/images/textures/popular-card-frame.webp';
-
-export interface BundledImageAsset {
-  readonly image: StaticImageData;
-  readonly alt: string;
-}
 
 /**
  * Bundled static UI assets imported directly via ES modules (`src/assets/images/`).
@@ -62,20 +53,8 @@ export const ASSETS = {
         alt: 'Aksen kelopak bunga dekoratif RawFlower',
       },
       {
-        image: heroPetal2,
-        alt: 'Aksen daun dan kelopak dekoratif RawFlower',
-      },
-      {
-        image: heroPetal3,
-        alt: 'Aksen bunga musiman RawFlower',
-      },
-      {
         image: heroPetal4,
         alt: 'Aksen rangkaian kelopak pastel RawFlower',
-      },
-      {
-        image: heroPetal5,
-        alt: 'Aksen kelopak bunga artistik RawFlower',
       },
     ],
     aboutStudio: {
@@ -133,6 +112,10 @@ export const ASSETS = {
     popularCardFrame: {
       image: popularCardFrame,
       alt: 'Bingkai kartu produk populer RawFlower',
+    },
+    footerButterfly: {
+      image: footerButterfly,
+      alt: 'Ornamen kupu-kupu vintage dekoratif latar footer RawFlower',
     },
   },
   auth: {
