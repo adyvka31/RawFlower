@@ -1,7 +1,7 @@
 import { STORAGE_PATHS } from '@/config/collections';
 import { triggerStorefrontRevalidate } from '@/lib/revalidateClient';
 import { uploadFile } from '@/lib/storage';
-import { isNonEmpty } from '@/lib/validators';
+import { isNonEmpty, isSafeHttpOrRelativeUrl, sanitizeText } from '@/lib/validators';
 import {
   SliderModel,
   type ActionResult,
@@ -42,13 +42,20 @@ export const SliderController = {
     if (!isNonEmpty(input.title)) {
       return { success: false, error: 'Slider title is required.' };
     }
+    if (input.ctaLink && !isSafeHttpOrRelativeUrl(input.ctaLink)) {
+      return { success: false, error: 'CTA link URL is not allowed.' };
+    }
 
     try {
       const imageUrl = imageFile
         ? await uploadFile(STORAGE_PATHS.SLIDERS, imageFile)
         : input.imageUrl;
 
-      const created = await SliderModel.create({ ...input, imageUrl });
+      const created = await SliderModel.create({
+        ...input,
+        title: sanitizeText(input.title, 120),
+        imageUrl,
+      });
       triggerStorefrontRevalidate();
       return { success: true, data: created };
     } catch (error) {
@@ -64,6 +71,10 @@ export const SliderController = {
     input: UpdateSliderInput,
     imageFile?: File
   ): Promise<ActionResult> {
+    if (input.ctaLink && !isSafeHttpOrRelativeUrl(input.ctaLink)) {
+      return { success: false, error: 'CTA link URL is not allowed.' };
+    }
+
     try {
       const imageUrl = imageFile
         ? await uploadFile(STORAGE_PATHS.SLIDERS, imageFile)

@@ -26,6 +26,7 @@ import {
   X,
 } from 'lucide-react';
 import { ASSETS } from '@/config/assets';
+import { CUSTOM_BOUQUET_CRAFT_FEE } from '@/config/commerce';
 import { useAuth } from '@/context/AuthContext';
 import { useCart } from '@/context/CartContext';
 import { formatCurrency } from '@/lib/format';
@@ -49,7 +50,7 @@ const TABS: Array<{ key: CustomItemType; label: string }> = [
   { key: 'additional', label: 'Extra' },
 ];
 
-const BASE_CRAFT_FEE = 50000;
+const BASE_CRAFT_FEE = CUSTOM_BOUQUET_CRAFT_FEE;
 
 function clampStageCoord(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));

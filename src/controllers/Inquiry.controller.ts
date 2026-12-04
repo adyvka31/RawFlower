@@ -5,6 +5,7 @@ import {
   type Inquiry,
   type InquiryStatus,
 } from '@/models';
+import { isValidEmail, sanitizeText } from '@/lib/validators';
 
 export const InquiryController = {
   async listInquiries(): Promise<ActionResult<Inquiry[]>> {
@@ -40,16 +41,23 @@ export const InquiryController = {
     input: CreateInquiryInput
   ): Promise<ActionResult<Inquiry>> {
     try {
-      if (!input.firstName.trim() || !input.email.trim() || !input.message.trim()) {
-        return { success: false, error: 'Lengkapi nama, email, dan pesan Anda.' };
+      const firstName = sanitizeText(input.firstName, 80);
+      const lastName = sanitizeText(input.lastName, 80);
+      const email = input.email.trim().toLowerCase();
+      const message = sanitizeText(input.message, 2000);
+      const topic = sanitizeText(input.topic, 80) || 'Custom Bouquet';
+      const phone = sanitizeText(input.phone, 32);
+
+      if (!firstName || !isValidEmail(email) || !message) {
+        return { success: false, error: 'Lengkapi nama, email valid, dan pesan Anda.' };
       }
       const created = await InquiryModel.create({
-        topic: input.topic,
-        firstName: input.firstName.trim(),
-        lastName: input.lastName.trim(),
-        email: input.email.trim(),
-        phone: input.phone.trim(),
-        message: input.message.trim(),
+        topic,
+        firstName,
+        lastName,
+        email,
+        phone,
+        message,
         ...(input.userId ? { userId: input.userId } : {}),
       });
       return { success: true, data: created };

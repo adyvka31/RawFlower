@@ -29,6 +29,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { ASSETS } from '@/config/assets';
+import { COURIER_OPTIONS, type CourierChoice } from '@/config/commerce';
 import { useAuth } from '@/context/AuthContext';
 import { useCart } from '@/context/CartContext';
 import { formatCurrency } from '@/lib/format';
@@ -37,43 +38,10 @@ import type {
   CartItem,
   PaymentMethod,
   ShippingAddress,
-  ShippingOption,
 } from '@/models';
 import { ScrollReveal } from '@/views/components/ScrollReveal';
 import { StorefrontShell } from '@/views/components/StoreShell';
 import styles from './CheckoutView.module.css';
-
-interface CourierChoice extends ShippingOption {
-  badge: string;
-  icon: 'zap' | 'truck' | 'package';
-}
-
-const COURIER_OPTIONS: CourierChoice[] = [
-  {
-    courier: 'RawFlower Express',
-    service: 'Same-Day Hand Delivery',
-    cost: 10000,
-    estimatedDays: 'Hari ini · 2–4 jam',
-    badge: 'Rekomendasi Atelier',
-    icon: 'truck',
-  },
-  {
-    courier: 'GoSend Instant',
-    service: 'Instant Bike Courier',
-    cost: 22000,
-    estimatedDays: 'Kilat · 1–2 jam',
-    badge: 'Tercepat',
-    icon: 'zap',
-  },
-  {
-    courier: 'JNE Regular',
-    service: 'Boxed Bouquet Delivery',
-    cost: 15000,
-    estimatedDays: 'Reguler · 1–2 hari',
-    badge: 'Hemat',
-    icon: 'package',
-  },
-];
 
 const PAYMENT_CHANNELS = [
   {

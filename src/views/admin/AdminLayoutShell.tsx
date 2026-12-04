@@ -672,11 +672,9 @@ export function AdminLayoutShell({ children }: { children: ReactNode }) {
               </span>
               <h2 className={styles.headerPageTitle}>Akses Khusus Admin</h2>
               <p className={styles.headerPageSub} style={{ maxWidth: 460 }}>
-                Akun <strong>{user.email}</strong> saat ini berstatus{' '}
-                <strong>customer</strong>. Set field{' '}
-                <code>role: &quot;admin&quot;</code> pada dokumen{' '}
-                <code>users/{user.uid}</code> di Firestore untuk mengaktifkan akses
-                admin penuh.
+                Akun <strong>{user.email}</strong> tidak memiliki izin untuk
+                membuka portal admin. Silakan masuk menggunakan akun
+                administrator RawFlower atau hubungi pengelola sistem.
               </p>
               <div style={{ display: 'flex', gap: 10, marginTop: 6 }}>
                 <Link href="/" className={styles.btnOutline}>

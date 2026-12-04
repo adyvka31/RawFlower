@@ -601,7 +601,7 @@ export function AdminDashboardOverview() {
           </div>
         </div>
 
-        <div className={styles.dashboardCard}>
+        <div className={`${styles.dashboardCard} ${styles.glanceCard}`}>
           <div className={styles.cardHeader}>
             <h2 className={styles.cardHeaderTitle}>At a Glance</h2>
             <Link href="/admin/products" className={styles.viewAllLink}>
@@ -609,7 +609,8 @@ export function AdminDashboardOverview() {
             </Link>
           </div>
 
-          <div className={styles.glanceList}>
+          <div className={styles.glanceScrollShell}>
+            <div className={styles.glanceList}>
             <Link href="/admin/products" className={styles.glanceItem}>
               <span className={`${styles.glanceIcon} ${styles.iconOrange}`}>
                 <Layers size={16} />
@@ -689,6 +690,7 @@ export function AdminDashboardOverview() {
                   : metrics.inquiriesCount}
               </strong>
             </Link>
+            </div>
           </div>
         </div>
       </section>

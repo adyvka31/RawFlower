@@ -14,6 +14,15 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == userId;
     }
 
+    function isNonEmptyString(val, maxLen) {
+      return val is string && val.size() > 0 && val.size() <= maxLen;
+    }
+
+    function isSafeOptionalHttpsUrl(data, field) {
+      return !(field in data) ||
+        (data[field] is string && data[field].matches('^https://.*') && data[field].size() <= 1024);
+    }
+
     // Storefront public catalog & content
     match /products/{docId} {
       allow read: if true;
@@ -50,50 +59,109 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // Customer Get-In-Touch inquiries:
+    // - Prevent reply spoofing/injection on create (`adminReply`, `adminNote`, `repliedAt` forbidden)
+    // - Prevent `userId` impersonation on create
+    // - Customer can only read own inquiries and toggle `customerReadReply`
     match /inquiries/{docId} {
-      allow create: if true;
+      allow create: if
+        request.resource.data.status == 'unread' &&
+        !('adminReply' in request.resource.data) &&
+        !('adminNote' in request.resource.data) &&
+        !('repliedAt' in request.resource.data) &&
+        !('customerReadReply' in request.resource.data) &&
+        isNonEmptyString(request.resource.data.topic, 80) &&
+        isNonEmptyString(request.resource.data.firstName, 80) &&
+        request.resource.data.lastName is string &&
+        request.resource.data.lastName.size() <= 80 &&
+        isNonEmptyString(request.resource.data.email, 160) &&
+        request.resource.data.phone is string &&
+        request.resource.data.phone.size() <= 32 &&
+        isNonEmptyString(request.resource.data.message, 2000) &&
+        (
+          !('userId' in request.resource.data) ||
+          (isSignedIn() && request.resource.data.userId == request.auth.uid)
+        );
+
       allow read: if isAdmin() || (
         isSignedIn() && (
           ('userId' in resource.data && resource.data.userId == request.auth.uid) ||
           (request.auth.token.email != null && 'email' in resource.data && resource.data.email == request.auth.token.email)
         )
       );
+
       allow update: if isAdmin() || (
         isSignedIn() &&
         (
           ('userId' in resource.data && resource.data.userId == request.auth.uid) ||
           (request.auth.token.email != null && 'email' in resource.data && resource.data.email == request.auth.token.email)
         ) &&
-        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['customerReadReply', 'updatedAt'])
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['customerReadReply', 'updatedAt']) &&
+        request.resource.data.customerReadReply is bool
       );
+
       allow delete: if isAdmin();
     }
 
-    // Users: owners can read/create their customer profile and update non-role fields; admin has full control
+    // Users: owners can create/read/update own profile with immutable `role` & `createdAt`
     match /users/{userId} {
       allow read: if isOwner(userId) || isAdmin();
-      allow create: if isOwner(userId) && request.resource.data.role == 'customer';
+      allow create: if isOwner(userId) &&
+        request.resource.data.role == 'customer' &&
+        isNonEmptyString(request.resource.data.name, 120) &&
+        isNonEmptyString(request.resource.data.email, 160);
       allow update: if isAdmin() || (
         isOwner(userId) &&
-        request.resource.data.role == resource.data.role
+        request.resource.data.role == resource.data.role &&
+        request.resource.data.createdAt == resource.data.createdAt &&
+        isNonEmptyString(request.resource.data.name, 120)
       );
       allow delete: if isAdmin();
     }
 
-    // Carts: owned per user
+    // Carts: owned per user, bounded item count
     match /carts/{userId} {
-      allow read, write: if isOwner(userId) || isAdmin();
+      allow read: if isOwner(userId) || isAdmin();
+      allow write: if (
+        isOwner(userId) &&
+        request.resource.data.userId == userId &&
+        request.resource.data.items is list &&
+        request.resource.data.items.size() <= 50
+      ) || isAdmin();
     }
 
-    // Orders: user can read/create own orders, admin can read/update all
+    // Orders:
+    // - Customers can only create `'pending'` orders with valid positive totals matching `subtotal + shippingCost`
+    // - Customers can only update `'pending'` -> `'paid'` touching `status`, `paymentProofUrl`, `updatedAt`
+    // - Only admins can verify, ship, complete, cancel, or edit totals/notes
     match /orders/{orderId} {
       allow read: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
-      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+
+      allow create: if isSignedIn() &&
+        request.resource.data.userId == request.auth.uid &&
+        request.resource.data.status == 'pending' &&
+        !('trackingNumber' in request.resource.data) &&
+        !('adminNote' in request.resource.data) &&
+        !('paymentProofUrl' in request.resource.data) &&
+        request.resource.data.items is list &&
+        request.resource.data.items.size() > 0 &&
+        request.resource.data.items.size() <= 50 &&
+        request.resource.data.subtotal is number &&
+        request.resource.data.subtotal > 0 &&
+        request.resource.data.shippingCost is number &&
+        request.resource.data.shippingCost >= 0 &&
+        request.resource.data.totalAmount is number &&
+        request.resource.data.totalAmount == request.resource.data.subtotal + request.resource.data.shippingCost;
+
       allow update: if isAdmin() || (
         isSignedIn() &&
         resource.data.userId == request.auth.uid &&
-        request.resource.data.userId == resource.data.userId
+        resource.data.status == 'pending' &&
+        request.resource.data.status == 'paid' &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'paymentProofUrl', 'updatedAt']) &&
+        isSafeOptionalHttpsUrl(request.resource.data, 'paymentProofUrl')
       );
+
       allow delete: if isAdmin();
     }
   }

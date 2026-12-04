@@ -942,7 +942,7 @@
   display: grid;
   grid-template-columns: 2fr 1fr;
   gap: 20px;
-  align-items: start;
+  align-items: stretch;
 }
 
 .dashboardCard {
@@ -1129,13 +1129,24 @@
 }
 
 /* At a Glance List */
+.glanceCard {
+  overflow: hidden;
+}
+
+.glanceScrollShell {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 220px;
+  margin: 0 -24px -24px;
+}
+
 .glanceList {
+  position: absolute;
+  inset: 0;
   display: flex;
   flex-direction: column;
-  max-height: 260px;
   overflow-y: auto;
   overflow-x: hidden;
-  margin: 0 -24px -24px;
   padding: 0 0 8px;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: thin;
@@ -1913,6 +1924,15 @@
 @media (max-width: 1180px) {
   .dashboardMiddleGrid {
     grid-template-columns: 1fr;
+  }
+
+  .glanceScrollShell {
+    min-height: 0;
+  }
+
+  .glanceList {
+    position: static;
+    max-height: 280px;
   }
 
   .donutArea {

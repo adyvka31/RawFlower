@@ -1,7 +1,16 @@
 import { revalidatePath } from 'next/cache';
 import { NextResponse } from 'next/server';
+import { verifyFirebaseAdminUser } from '@/lib/firebase-server-auth';
 
-export async function POST() {
+export async function POST(request: Request) {
+  const adminUser = await verifyFirebaseAdminUser(request);
+  if (!adminUser) {
+    return NextResponse.json(
+      { revalidated: false, error: 'Admin authentication required.' },
+      { status: 401 }
+    );
+  }
+
   try {
     revalidatePath('/', 'layout');
     revalidatePath('/');

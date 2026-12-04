@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useCallback, useEffect, useState, type MouseEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
 import {
   ChevronDown,
   Heart,
@@ -41,6 +41,7 @@ export function StoreNavbar() {
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const userMenuRef = useRef<HTMLDivElement>(null);
   const [inboxOpen, setInboxOpen] = useState(false);
   const [inquiries, setInquiries] = useState<Inquiry[]>([]);
   const [inboxLoading, setInboxLoading] = useState(false);
@@ -80,6 +81,24 @@ export function StoreNavbar() {
       window.removeEventListener('rawflower:inquiries-updated', handleUpdated);
     };
   }, [loadCustomerInquiries]);
+
+  useEffect(() => {
+    if (!userMenuOpen) return;
+    const handlePointerDown = (e: globalThis.MouseEvent) => {
+      if (userMenuRef.current && !userMenuRef.current.contains(e.target as Node)) {
+        setUserMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setUserMenuOpen(false);
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [userMenuOpen]);
 
   useEffect(() => {
     if (!inboxOpen) return;
@@ -172,72 +191,97 @@ export function StoreNavbar() {
           </button>
 
           {user ? (
-            <div className={`${styles.userMenu} ${styles.desktopOnly}`}>
+            <div ref={userMenuRef} className={`${styles.userMenu} ${styles.desktopOnly}`}>
               <button
                 type="button"
                 className={styles.userBadge}
+                aria-expanded={userMenuOpen}
+                aria-haspopup="menu"
                 onClick={() => setUserMenuOpen((prev) => !prev)}
               >
                 <span className={styles.avatarCircle}>{initials || 'RF'}</span>
                 <span className={styles.userName}>{displayName}</span>
-                <ChevronDown size={14} />
+                <ChevronDown
+                  size={14}
+                  className={`${styles.userChevron} ${
+                    userMenuOpen ? styles.userChevronOpen : ''
+                  }`}
+                />
               </button>
 
-              {userMenuOpen && (
-                <div className={styles.userDropdown}>
+              <div
+                className={`${styles.userDropdown} ${
+                  userMenuOpen ? styles.userDropdownOpen : ''
+                }`}
+                role="menu"
+                aria-hidden={!userMenuOpen}
+              >
+                <Link
+                  href="/shop"
+                  role="menuitem"
+                  tabIndex={userMenuOpen ? 0 : -1}
+                  className={styles.dropdownItem}
+                  onClick={() => setUserMenuOpen(false)}
+                >
+                  Shop Collection
+                </Link>
+                <Link
+                  href="/custom-bouquet"
+                  role="menuitem"
+                  tabIndex={userMenuOpen ? 0 : -1}
+                  className={styles.dropdownItem}
+                  onClick={() => setUserMenuOpen(false)}
+                >
+                  Custom Bouquet Studio
+                </Link>
+                <Link
+                  href="/blog"
+                  role="menuitem"
+                  tabIndex={userMenuOpen ? 0 : -1}
+                  className={styles.dropdownItem}
+                  onClick={() => setUserMenuOpen(false)}
+                >
+                  Blog &amp; Stories
+                </Link>
+                <Link
+                  href="/cart"
+                  role="menuitem"
+                  tabIndex={userMenuOpen ? 0 : -1}
+                  className={styles.dropdownItem}
+                  onClick={() => setUserMenuOpen(false)}
+                >
+                  Shopping Cart ({itemCount})
+                </Link>
+                <Link
+                  href="/orders"
+                  role="menuitem"
+                  tabIndex={userMenuOpen ? 0 : -1}
+                  className={styles.dropdownItem}
+                  onClick={() => setUserMenuOpen(false)}
+                >
+                  Pesanan Saya
+                </Link>
+                {isAdmin && (
                   <Link
-                    href="/shop"
+                    href="/admin"
+                    role="menuitem"
+                    tabIndex={userMenuOpen ? 0 : -1}
                     className={styles.dropdownItem}
                     onClick={() => setUserMenuOpen(false)}
                   >
-                    Shop Collection
+                    Admin Dashboard
                   </Link>
-                  <Link
-                    href="/custom-bouquet"
-                    className={styles.dropdownItem}
-                    onClick={() => setUserMenuOpen(false)}
-                  >
-                    Custom Bouquet Studio
-                  </Link>
-                  <Link
-                    href="/blog"
-                    className={styles.dropdownItem}
-                    onClick={() => setUserMenuOpen(false)}
-                  >
-                    Blog & Stories
-                  </Link>
-                  <Link
-                    href="/cart"
-                    className={styles.dropdownItem}
-                    onClick={() => setUserMenuOpen(false)}
-                  >
-                    Shopping Cart ({itemCount})
-                  </Link>
-                  <Link
-                    href="/orders"
-                    className={styles.dropdownItem}
-                    onClick={() => setUserMenuOpen(false)}
-                  >
-                    Pesanan Saya
-                  </Link>
-                  {isAdmin && (
-                    <Link
-                      href="/admin"
-                      className={styles.dropdownItem}
-                      onClick={() => setUserMenuOpen(false)}
-                    >
-                      Admin Dashboard
-                    </Link>
-                  )}
-                  <button
-                    type="button"
-                    className={styles.dropdownItem}
-                    onClick={handleSignOut}
-                  >
-                    Sign Out
-                  </button>
-                </div>
-              )}
+                )}
+                <button
+                  type="button"
+                  role="menuitem"
+                  tabIndex={userMenuOpen ? 0 : -1}
+                  className={styles.dropdownItem}
+                  onClick={handleSignOut}
+                >
+                  Sign Out
+                </button>
+              </div>
             </div>
           ) : (
             <nav className={`${styles.navLeft} ${styles.desktopOnly}`} aria-label="Primary">

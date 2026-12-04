@@ -42,6 +42,24 @@ export function getFirebaseDb(): Firestore {
 }
 
 /**
+ * Returns the active Firebase Auth user's ID token when signed in on the client.
+ */
+export async function getCurrentUserIdToken(): Promise<string | null> {
+  if (typeof window === 'undefined' || !isFirebaseConfigured) {
+    return null;
+  }
+  const auth = getFirebaseAuth();
+  if (!auth.currentUser) {
+    return null;
+  }
+  try {
+    return await auth.currentUser.getIdToken();
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Initializes Firebase Analytics safely only in browser environments where supported.
  */
 export async function getFirebaseAnalytics(): Promise<Analytics | null> {

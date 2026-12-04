@@ -1,3 +1,4 @@
+import { calculateCustomBouquetPrice } from '@/config/commerce';
 import { STORAGE_PATHS } from '@/config/collections';
 import { triggerStorefrontRevalidate } from '@/lib/revalidateClient';
 import { uploadFile } from '@/lib/storage';
@@ -104,6 +105,6 @@ export const CustomBouquetController = {
   },
 
   calculateBouquetTotal(items: DroppedCustomItem[]): number {
-    return items.reduce((sum, item) => sum + item.price, 0);
+    return calculateCustomBouquetPrice(items);
   },
 };
