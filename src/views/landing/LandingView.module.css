@@ -30,6 +30,28 @@
   }
 }
 
+@keyframes heroFlowerEnterLeft {
+  from {
+    opacity: 0;
+    transform: translate3d(-44px, 14px, 0) rotate(-6deg) scale(0.92);
+  }
+  to {
+    opacity: var(--flower-opacity, 1);
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+}
+
+@keyframes heroFlowerEnterRight {
+  from {
+    opacity: 0;
+    transform: translate3d(44px, -10px, 0) rotate(6deg) scale(0.92);
+  }
+  to {
+    opacity: var(--flower-opacity, 1);
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+}
+
 /* 1. Hero Section */
 .heroSection {
   position: relative;
@@ -70,7 +92,10 @@
   z-index: 1;
   mix-blend-mode: multiply;
   pointer-events: none;
-  animation: floralSway 7s ease-in-out infinite;
+  --flower-opacity: 1;
+  animation:
+    heroFlowerEnterLeft 920ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both,
+    floralSway 7s ease-in-out 1.04s infinite;
 }
 
 .heroFlowerRight {
@@ -82,7 +107,10 @@
   z-index: 1;
   mix-blend-mode: multiply;
   pointer-events: none;
-  animation: floralSway 8s ease-in-out 0.6s infinite reverse;
+  --flower-opacity: 1;
+  animation:
+    heroFlowerEnterRight 920ms cubic-bezier(0.22, 1, 0.36, 1) 200ms both,
+    floralSway 8s ease-in-out 1.12s infinite reverse;
 }
 
 .heroTitle {
@@ -140,93 +168,6 @@
 
 .heroImageFrame:hover .heroImage {
   transform: scale(1.02);
-}
-
-/* Bottom Planted Botanical Border in Hero */
-@keyframes sproutRise {
-  from {
-    opacity: 0;
-    transform: translateY(22px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.heroBottomGarden {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 185px;
-  z-index: 3;
-  pointer-events: none;
-  animation: sproutRise 900ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
-}
-
-.heroBottomSproutLeft {
-  position: absolute;
-  left: -8px;
-  bottom: -4px;
-  width: clamp(135px, 15.5vw, 224px);
-  height: auto;
-  transform-origin: bottom left;
-}
-
-.heroBottomSproutRight {
-  position: absolute;
-  right: -8px;
-  bottom: -4px;
-  width: clamp(135px, 15.5vw, 224px);
-  height: auto;
-  transform: scaleX(-1);
-  transform-origin: center bottom;
-}
-
-.heroBottomBloomLeftPrimary {
-  position: absolute;
-  left: clamp(58px, 7.6vw, 128px);
-  bottom: -14px;
-  width: clamp(52px, 5.8vw, 86px);
-  height: auto;
-  transform: rotate(-10deg);
-}
-
-.heroBottomBloomLeftSecondary {
-  position: absolute;
-  left: clamp(104px, 12vw, 194px);
-  bottom: -16px;
-  width: clamp(44px, 4.8vw, 72px);
-  height: auto;
-  transform: rotate(12deg);
-}
-
-.heroBottomBloomRightPrimary {
-  position: absolute;
-  right: clamp(58px, 7.6vw, 128px);
-  bottom: -14px;
-  width: clamp(52px, 5.8vw, 86px);
-  height: auto;
-  transform: rotate(10deg);
-}
-
-.heroBottomBloomRightSecondary {
-  position: absolute;
-  right: clamp(104px, 12vw, 194px);
-  bottom: -16px;
-  width: clamp(44px, 4.8vw, 72px);
-  height: auto;
-  transform: rotate(-12deg);
-}
-
-.heroBottomStemsSvg {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  width: 100%;
-  height: 96px;
 }
 
 /* 2. Category Strip */
@@ -1041,6 +982,7 @@
     left: -14px;
     top: 6px;
     width: 108px;
+    --flower-opacity: 0.78;
     opacity: 0.78;
   }
 
@@ -1048,38 +990,13 @@
     right: -14px;
     top: 2px;
     width: 108px;
+    --flower-opacity: 0.78;
     opacity: 0.78;
   }
 
   .heroImageFrame {
     flex: none;
     aspect-ratio: 4 / 3;
-  }
-
-  .heroBottomGarden {
-    height: 110px;
-  }
-
-  .heroBottomSproutLeft,
-  .heroBottomSproutRight {
-    width: 78px;
-    bottom: -8px;
-  }
-
-  .heroBottomBloomLeftPrimary,
-  .heroBottomBloomRightPrimary {
-    width: 44px;
-    bottom: -10px;
-  }
-
-  .heroBottomBloomLeftSecondary,
-  .heroBottomBloomRightSecondary {
-    width: 36px;
-    bottom: -12px;
-  }
-
-  .heroBottomStemsSvg {
-    height: 54px;
   }
 
   .categoryStrip {
@@ -1127,8 +1044,7 @@
   .heroHeader,
   .heroImageFrame,
   .heroFlowerLeft,
-  .heroFlowerRight,
-  .heroBottomGarden {
+  .heroFlowerRight {
     animation: none;
   }
 
