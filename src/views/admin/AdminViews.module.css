@@ -1638,10 +1638,17 @@
 }
 
 .tdActions {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 6px;
+  text-align: right;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.tdActions > * {
+  vertical-align: middle;
+}
+
+.tdActions > * + * {
+  margin-left: 6px;
 }
 
 /* Collapsible Form Panel */
