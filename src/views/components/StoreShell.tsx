@@ -686,9 +686,6 @@ export function CartDrawer() {
 export function StorefrontShell({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <a href="#main-content" className={styles.skipLink}>
-        Langsung ke konten utama
-      </a>
       <AnnouncementBar />
       <StoreNavbar />
       {children}
