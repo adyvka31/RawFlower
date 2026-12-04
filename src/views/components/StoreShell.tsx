@@ -44,10 +44,12 @@ export function StoreNavbar() {
   const [inboxOpen, setInboxOpen] = useState(false);
   const [inquiries, setInquiries] = useState<Inquiry[]>([]);
   const [inboxLoading, setInboxLoading] = useState(false);
+  const [inboxError, setInboxError] = useState<string | null>(null);
 
   const loadCustomerInquiries = useCallback(async () => {
     if (!user) {
       setInquiries([]);
+      setInboxError(null);
       return;
     }
     setInboxLoading(true);
@@ -57,6 +59,13 @@ export function StoreNavbar() {
     );
     if (res.success && res.data) {
       setInquiries(res.data);
+      setInboxError(null);
+    } else if (!res.success && res.error) {
+      setInboxError(
+        res.error.includes('permissions')
+          ? 'Pesan tidak dapat dimuat karena aturan firestore.rules untuk customer belum di-Publish di Firebase Console.'
+          : res.error
+      );
     }
     setInboxLoading(false);
   }, [user]);
@@ -93,6 +102,7 @@ export function StoreNavbar() {
   const handleOpenInbox = async () => {
     setInboxOpen(true);
     if (!user) return;
+    setInboxLoading(true);
     const res = await InquiryController.listCustomerInquiries(
       user.uid,
       user.email ?? undefined
@@ -100,6 +110,7 @@ export function StoreNavbar() {
     if (res.success && res.data) {
       const list = res.data;
       setInquiries(list);
+      setInboxError(null);
       const unreadIds = list
         .filter((item) => Boolean(item.adminReply) && item.customerReadReply === false)
         .map((item) => item.id);
@@ -113,7 +124,14 @@ export function StoreNavbar() {
           )
         );
       }
+    } else if (!res.success && res.error) {
+      setInboxError(
+        res.error.includes('permissions')
+          ? 'Pesan tidak dapat dimuat karena aturan firestore.rules untuk customer belum di-Publish di Firebase Console.'
+          : res.error
+      );
     }
+    setInboxLoading(false);
   };
 
   const displayName =
@@ -411,6 +429,10 @@ export function StoreNavbar() {
             {inboxLoading && inquiries.length === 0 ? (
               <div className={styles.drawerEmpty}>
                 <p>Memuat pesan Anda...</p>
+              </div>
+            ) : inboxError ? (
+              <div className={styles.drawerEmpty}>
+                <p style={{ color: '#a43737', fontWeight: 600 }}>{inboxError}</p>
               </div>
             ) : inquiries.length === 0 ? (
               <div className={styles.drawerEmpty}>

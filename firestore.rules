@@ -54,13 +54,16 @@ service cloud.firestore {
       allow create: if true;
       allow read: if isAdmin() || (
         isSignedIn() && (
-          resource.data.userId == request.auth.uid ||
-          resource.data.email == request.auth.token.email
+          ('userId' in resource.data && resource.data.userId == request.auth.uid) ||
+          (request.auth.token.email != null && 'email' in resource.data && resource.data.email == request.auth.token.email)
         )
       );
       allow update: if isAdmin() || (
         isSignedIn() &&
-        (resource.data.userId == request.auth.uid || resource.data.email == request.auth.token.email) &&
+        (
+          ('userId' in resource.data && resource.data.userId == request.auth.uid) ||
+          (request.auth.token.email != null && 'email' in resource.data && resource.data.email == request.auth.token.email)
+        ) &&
         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['customerReadReply', 'updatedAt'])
       );
       allow delete: if isAdmin();

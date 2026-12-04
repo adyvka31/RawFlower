@@ -1507,13 +1507,16 @@
 .tableResponsive {
   width: 100%;
   max-width: 100%;
-  overflow-x: auto;
+  min-height: 280px;
+  max-height: clamp(380px, 56vh, 620px);
+  overflow: auto;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: thin;
   scrollbar-color: #dcd2c4 transparent;
 }
 
 .tableResponsive::-webkit-scrollbar {
+  width: 6px;
   height: 6px;
 }
 
@@ -1529,6 +1532,9 @@
 }
 
 .khayaeTable th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
   background-color: var(--kh-table-head);
   padding: 14px 20px;
   text-align: left;

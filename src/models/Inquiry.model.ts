@@ -67,12 +67,13 @@ export const InquiryModel = {
         query(collection(db, COLLECTIONS.INQUIRIES), where('userId', '==', userId))
       ),
     ];
-    if (email?.trim()) {
+    const normalizedEmail = email?.trim().toLowerCase();
+    if (normalizedEmail) {
       queries.push(
         getDocs(
           query(
             collection(db, COLLECTIONS.INQUIRIES),
-            where('email', '==', email.trim())
+            where('email', '==', normalizedEmail)
           )
         )
       );
@@ -80,18 +81,30 @@ export const InquiryModel = {
 
     const snapshots = await Promise.allSettled(queries);
     const map = new Map<string, Inquiry>();
+    let fulfilledCount = 0;
+    let firstError: unknown = null;
 
     snapshots.forEach((snapRes) => {
-      if (snapRes.status !== 'fulfilled') return;
-      snapRes.value.docs.forEach((item) => {
-        const raw = item.data() as Omit<Inquiry, 'id'>;
-        map.set(item.id, {
-          id: item.id,
-          ...raw,
-          status: raw.status ?? 'unread',
+      if (snapRes.status === 'fulfilled') {
+        fulfilledCount += 1;
+        snapRes.value.docs.forEach((item) => {
+          const raw = item.data() as Omit<Inquiry, 'id'>;
+          map.set(item.id, {
+            id: item.id,
+            ...raw,
+            status: raw.status ?? 'unread',
+          });
         });
-      });
+      } else if (!firstError) {
+        firstError = snapRes.reason;
+      }
     });
+
+    if (fulfilledCount === 0 && firstError) {
+      throw firstError instanceof Error
+        ? firstError
+        : new Error('Missing or insufficient permissions.');
+    }
 
     return Array.from(map.values()).sort((a, b) =>
       (b.createdAt ?? '').localeCompare(a.createdAt ?? '')
@@ -105,7 +118,7 @@ export const InquiryModel = {
       topic: input.topic,
       firstName: input.firstName,
       lastName: input.lastName,
-      email: input.email,
+      email: input.email.trim().toLowerCase(),
       phone: input.phone,
       message: input.message,
       ...(input.userId ? { userId: input.userId } : {}),
