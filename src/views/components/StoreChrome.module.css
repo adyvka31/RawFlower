@@ -553,3 +553,96 @@
     transition: none;
   }
 }
+
+/* Inbox Slide-Over Message Cards */
+.inboxList {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.inboxCard {
+  background-color: var(--color-bg-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  display: grid;
+  gap: var(--space-3);
+  box-shadow: var(--shadow-sm);
+}
+
+.inboxCardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.inboxTopic {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--color-text-heading);
+  background-color: var(--color-bg-secondary);
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+}
+
+.inboxDate {
+  font-size: 11px;
+  color: var(--color-text-muted);
+}
+
+.inboxQuestion {
+  font-size: var(--text-xs);
+  line-height: 1.6;
+  color: var(--color-text-primary);
+}
+
+.inboxReplyBox {
+  background-color: #faf4ea;
+  border: 1px solid var(--color-border-strong);
+  border-left: 3px solid var(--color-accent-primary);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3) var(--space-4);
+  display: grid;
+  gap: 4px;
+}
+
+.inboxReplyHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--color-accent-primary);
+}
+
+.inboxReplyText {
+  font-size: var(--text-xs);
+  line-height: 1.6;
+  color: var(--color-text-heading);
+  white-space: pre-wrap;
+}
+
+.inboxWaitingPill {
+  justify-self: start;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-status-warning);
+  background-color: #fff3dc;
+  border: 1px solid #ead1a0;
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+}
+
+.inboxRepliedPill {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-status-success);
+  background-color: #eaf5ed;
+  border: 1px solid rgba(47, 107, 72, 0.25);
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+}

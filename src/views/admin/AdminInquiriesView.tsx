@@ -8,6 +8,7 @@ import {
   MailOpen,
   MessageSquare,
   Search,
+  Send,
   Trash2,
   X,
 } from 'lucide-react';
@@ -15,6 +16,18 @@ import { InquiryController } from '@/controllers/Inquiry.controller';
 import { formatDate } from '@/lib/format';
 import type { Inquiry, InquiryStatus } from '@/models';
 import styles from './AdminViews.module.css';
+
+function toWhatsappUrl(phone?: string): string | null {
+  if (!phone) return null;
+  const digits = phone.replace(/[^\d]/g, '');
+  if (!digits) return null;
+  const normalized = digits.startsWith('0')
+    ? `62${digits.slice(1)}`
+    : digits.startsWith('62')
+    ? digits
+    : digits;
+  return `https://wa.me/${normalized}`;
+}
 
 const STATUS_LABELS: Record<InquiryStatus, string> = {
   unread: 'Belum Dibaca',
@@ -34,6 +47,7 @@ export function AdminInquiriesView() {
   const [statusFilter, setStatusFilter] = useState<'all' | InquiryStatus>('all');
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [replyDraft, setReplyDraft] = useState('');
   const [adminNote, setAdminNote] = useState('');
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState('');
@@ -92,6 +106,7 @@ export function AdminInquiriesView() {
 
   const openInquiry = async (item: Inquiry) => {
     setSelectedId(item.id);
+    setReplyDraft(item.adminReply ?? '');
     setAdminNote(item.adminNote ?? '');
     if (item.status === 'unread') {
       const res = await InquiryController.updateInquiryStatus(item.id, 'read');
@@ -103,6 +118,39 @@ export function AdminInquiriesView() {
         );
       }
     }
+  };
+
+  const handleSendReplyToCustomer = async (item: Inquiry) => {
+    setUpdatingId(item.id);
+    setFeedback('');
+    const res = await InquiryController.sendCustomerReply(
+      item.id,
+      replyDraft,
+      adminNote
+    );
+    if (res.success) {
+      const now = new Date().toISOString();
+      setInquiries((prev) =>
+        prev.map((row) =>
+          row.id === item.id
+            ? {
+                ...row,
+                adminReply: replyDraft.trim(),
+                repliedAt: now,
+                status: 'replied',
+                customerReadReply: false,
+                adminNote,
+              }
+            : row
+        )
+      );
+      setFeedback(
+        `Balasan untuk ${item.firstName} telah dikirim ke Inbox pelanggan.`
+      );
+    } else {
+      setFeedback(res.error || 'Gagal mengirim balasan.');
+    }
+    setUpdatingId(null);
   };
 
   const handleStatusUpdate = async (
@@ -293,6 +341,16 @@ export function AdminInquiriesView() {
                 >
                   Balas via Email
                 </a>
+                {toWhatsappUrl(selectedInquiry.phone) && (
+                  <a
+                    href={toWhatsappUrl(selectedInquiry.phone) ?? '#'}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={styles.btnOutline}
+                  >
+                    Balas via WhatsApp
+                  </a>
+                )}
                 <select
                   className={styles.selectInput}
                   value={selectedInquiry.status}
@@ -330,12 +388,33 @@ export function AdminInquiriesView() {
             </div>
 
             <div className={`${styles.field} ${styles.fieldFull}`}>
-              <label className={styles.label}>Catatan Follow-up Admin</label>
+              <label className={styles.label}>
+                Balasan untuk Pelanggan (Tampil di Inbox Navbar Pelanggan)
+              </label>
               <textarea
                 className={styles.textarea}
+                value={replyDraft}
+                onChange={(e) => setReplyDraft(e.target.value)}
+                placeholder="Tulis balasan resmi dari RawFlower Atelier yang akan dibaca pelanggan di ikon Inbox navbar..."
+              />
+              {selectedInquiry.repliedAt && (
+                <span className={styles.itemSecondary}>
+                  Terakhir dibalas pada {formatDate(selectedInquiry.repliedAt)} •{' '}
+                  {selectedInquiry.customerReadReply
+                    ? 'Sudah dibaca pelanggan'
+                    : 'Belum dibuka pelanggan'}
+                </span>
+              )}
+            </div>
+
+            <div className={`${styles.field} ${styles.fieldFull}`}>
+              <label className={styles.label}>Catatan Internal Admin (Opsional)</label>
+              <textarea
+                className={styles.textarea}
+                style={{ minHeight: 74 }}
                 value={adminNote}
                 onChange={(e) => setAdminNote(e.target.value)}
-                placeholder="Contoh: Sudah dihubungi via WhatsApp, request buket wisuda..."
+                placeholder="Catatan internal tim florist (tidak dilihat pelanggan)..."
               />
             </div>
           </div>
@@ -345,11 +424,20 @@ export function AdminInquiriesView() {
               type="button"
               className={styles.btnSolid}
               disabled={updatingId === selectedInquiry.id}
+              onClick={() => void handleSendReplyToCustomer(selectedInquiry)}
+            >
+              <Send size={15} />
+              <span>Kirim Balasan ke Inbox Pelanggan</span>
+            </button>
+            <button
+              type="button"
+              className={styles.btnOutline}
+              disabled={updatingId === selectedInquiry.id}
               onClick={() =>
-                handleStatusUpdate(selectedInquiry.id, 'replied', adminNote)
+                handleStatusUpdate(selectedInquiry.id, selectedInquiry.status, adminNote)
               }
             >
-              Simpan Catatan &amp; Tandai Sudah Dibalas
+              Simpan Catatan Internal
             </button>
           </div>
         </section>

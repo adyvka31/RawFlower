@@ -52,7 +52,18 @@ service cloud.firestore {
 
     match /inquiries/{docId} {
       allow create: if true;
-      allow read, update, delete: if isAdmin();
+      allow read: if isAdmin() || (
+        isSignedIn() && (
+          resource.data.userId == request.auth.uid ||
+          resource.data.email == request.auth.token.email
+        )
+      );
+      allow update: if isAdmin() || (
+        isSignedIn() &&
+        (resource.data.userId == request.auth.uid || resource.data.email == request.auth.token.email) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['customerReadReply', 'updatedAt'])
+      );
+      allow delete: if isAdmin();
     }
 
     // Users: owners can read/create their customer profile and update non-role fields; admin has full control

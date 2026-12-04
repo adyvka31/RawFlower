@@ -7,6 +7,7 @@ import {
   orderBy,
   query,
   updateDoc,
+  where,
 } from 'firebase/firestore';
 import { COLLECTIONS } from '@/config/collections';
 import { getFirebaseDb } from '@/config/firebase';
@@ -16,6 +17,7 @@ export type InquiryStatus = 'unread' | 'read' | 'replied';
 
 export interface Inquiry extends TimestampFields {
   id: string;
+  userId?: string;
   topic: string;
   firstName: string;
   lastName: string;
@@ -24,6 +26,9 @@ export interface Inquiry extends TimestampFields {
   message: string;
   status: InquiryStatus;
   adminNote?: string;
+  adminReply?: string;
+  repliedAt?: string;
+  customerReadReply?: boolean;
 }
 
 export type CreateInquiryInput = Omit<
@@ -31,7 +36,10 @@ export type CreateInquiryInput = Omit<
   'id' | 'status' | 'createdAt' | 'updatedAt'
 >;
 export type UpdateInquiryInput = Partial<
-  Pick<Inquiry, 'status' | 'adminNote'>
+  Pick<
+    Inquiry,
+    'status' | 'adminNote' | 'adminReply' | 'repliedAt' | 'customerReadReply'
+  >
 >;
 
 export const InquiryModel = {
@@ -52,11 +60,55 @@ export const InquiryModel = {
     });
   },
 
+  async findByCustomer(userId: string, email?: string): Promise<Inquiry[]> {
+    const db = getFirebaseDb();
+    const queries = [
+      getDocs(
+        query(collection(db, COLLECTIONS.INQUIRIES), where('userId', '==', userId))
+      ),
+    ];
+    if (email?.trim()) {
+      queries.push(
+        getDocs(
+          query(
+            collection(db, COLLECTIONS.INQUIRIES),
+            where('email', '==', email.trim())
+          )
+        )
+      );
+    }
+
+    const snapshots = await Promise.allSettled(queries);
+    const map = new Map<string, Inquiry>();
+
+    snapshots.forEach((snapRes) => {
+      if (snapRes.status !== 'fulfilled') return;
+      snapRes.value.docs.forEach((item) => {
+        const raw = item.data() as Omit<Inquiry, 'id'>;
+        map.set(item.id, {
+          id: item.id,
+          ...raw,
+          status: raw.status ?? 'unread',
+        });
+      });
+    });
+
+    return Array.from(map.values()).sort((a, b) =>
+      (b.createdAt ?? '').localeCompare(a.createdAt ?? '')
+    );
+  },
+
   async create(input: CreateInquiryInput): Promise<Inquiry> {
     const db = getFirebaseDb();
     const now = new Date().toISOString();
     const payload: Omit<Inquiry, 'id'> = {
-      ...input,
+      topic: input.topic,
+      firstName: input.firstName,
+      lastName: input.lastName,
+      email: input.email,
+      phone: input.phone,
+      message: input.message,
+      ...(input.userId ? { userId: input.userId } : {}),
       status: 'unread',
       createdAt: now,
       updatedAt: now,

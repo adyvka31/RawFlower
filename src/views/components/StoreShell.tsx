@@ -3,10 +3,11 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useState, type MouseEvent } from 'react';
+import { useCallback, useEffect, useState, type MouseEvent } from 'react';
 import {
   ChevronDown,
   Heart,
+  Inbox,
   Menu,
   ShoppingCart,
   X,
@@ -15,7 +16,9 @@ import { ASSETS } from '@/config/assets';
 import { useAuth } from '@/context/AuthContext';
 import { useCart } from '@/context/CartContext';
 import { useWishlist } from '@/context/WishlistContext';
-import { formatCurrency } from '@/lib/format';
+import { InquiryController } from '@/controllers/Inquiry.controller';
+import { formatCurrency, formatDate } from '@/lib/format';
+import type { Inquiry } from '@/models';
 import { StoreFooter } from './StoreFooter';
 import styles from './StoreChrome.module.css';
 
@@ -38,6 +41,80 @@ export function StoreNavbar() {
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [inboxOpen, setInboxOpen] = useState(false);
+  const [inquiries, setInquiries] = useState<Inquiry[]>([]);
+  const [inboxLoading, setInboxLoading] = useState(false);
+
+  const loadCustomerInquiries = useCallback(async () => {
+    if (!user) {
+      setInquiries([]);
+      return;
+    }
+    setInboxLoading(true);
+    const res = await InquiryController.listCustomerInquiries(
+      user.uid,
+      user.email ?? undefined
+    );
+    if (res.success && res.data) {
+      setInquiries(res.data);
+    }
+    setInboxLoading(false);
+  }, [user]);
+
+  useEffect(() => {
+    void loadCustomerInquiries();
+    const handleUpdated = () => {
+      void loadCustomerInquiries();
+    };
+    window.addEventListener('rawflower:inquiries-updated', handleUpdated);
+    return () => {
+      window.removeEventListener('rawflower:inquiries-updated', handleUpdated);
+    };
+  }, [loadCustomerInquiries]);
+
+  useEffect(() => {
+    if (!inboxOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setInboxOpen(false);
+    };
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [inboxOpen]);
+
+  const unreadRepliesCount = inquiries.filter(
+    (item) => Boolean(item.adminReply) && item.customerReadReply === false
+  ).length;
+
+  const handleOpenInbox = async () => {
+    setInboxOpen(true);
+    if (!user) return;
+    const res = await InquiryController.listCustomerInquiries(
+      user.uid,
+      user.email ?? undefined
+    );
+    if (res.success && res.data) {
+      const list = res.data;
+      setInquiries(list);
+      const unreadIds = list
+        .filter((item) => Boolean(item.adminReply) && item.customerReadReply === false)
+        .map((item) => item.id);
+      if (unreadIds.length > 0) {
+        await InquiryController.markCustomerRepliesRead(unreadIds);
+        setInquiries((prev) =>
+          prev.map((item) =>
+            unreadIds.includes(item.id)
+              ? { ...item, customerReadReply: true }
+              : item
+          )
+        );
+      }
+    }
+  };
 
   const displayName =
     profile?.name || user?.displayName || user?.email?.split('@')[0] || 'Guest';
@@ -62,7 +139,8 @@ export function StoreNavbar() {
   };
 
   return (
-    <header className={styles.navbarWrap}>
+    <>
+      <header className={styles.navbarWrap}>
       <div className={`container ${styles.navbarInner}`}>
         {/* Left: User pill (signed in) OR Guest nav links */}
         <div className={styles.navLeft}>
@@ -192,6 +270,18 @@ export function StoreNavbar() {
         <div className={styles.navRight}>
           {user ? (
             <>
+              <button
+                type="button"
+                className={styles.iconBtn}
+                aria-label="Pesan Saya (Inbox)"
+                title="Pesan Saya"
+                onClick={() => void handleOpenInbox()}
+              >
+                <Inbox size={20} strokeWidth={1.7} />
+                {unreadRepliesCount > 0 && (
+                  <span className={styles.badgeCount}>{unreadRepliesCount}</span>
+                )}
+              </button>
               <Link
                 href="/shop?view=wishlist"
                 className={styles.iconBtn}
@@ -291,7 +381,97 @@ export function StoreNavbar() {
           )}
         </nav>
       )}
-    </header>
+      </header>
+
+      {/* Customer Inbox Slide-Over Drawer */}
+      <div
+        className={`${styles.drawerBackdrop} ${
+          inboxOpen ? styles.drawerBackdropOpen : ''
+        }`}
+        role="dialog"
+        aria-modal="true"
+        aria-hidden={!inboxOpen}
+        aria-label="Inbox Pesan Saya"
+        onClick={() => setInboxOpen(false)}
+      >
+        <aside className={styles.drawerPanel} onClick={(e) => e.stopPropagation()}>
+          <div className={styles.drawerHeader}>
+            <h2 className={styles.drawerTitle}>Pesan Saya ({inquiries.length})</h2>
+            <button
+              type="button"
+              className={styles.drawerCloseBtn}
+              aria-label="Tutup inbox"
+              onClick={() => setInboxOpen(false)}
+            >
+              <X size={18} />
+            </button>
+          </div>
+
+          <div className={styles.drawerBody}>
+            {inboxLoading && inquiries.length === 0 ? (
+              <div className={styles.drawerEmpty}>
+                <p>Memuat pesan Anda...</p>
+              </div>
+            ) : inquiries.length === 0 ? (
+              <div className={styles.drawerEmpty}>
+                <p>Belum ada pesan yang dikirim melalui Get In Touch.</p>
+                <p style={{ marginTop: 8 }}>
+                  Tanyakan kebutuhan buket atau konsultasi pesanan Anda di bagian Hubungi Kami.
+                </p>
+              </div>
+            ) : (
+              <div className={styles.inboxList}>
+                {inquiries.map((item) => (
+                  <article key={item.id} className={styles.inboxCard}>
+                    <div className={styles.inboxCardTop}>
+                      <span className={styles.inboxTopic}>{item.topic}</span>
+                      <span
+                        className={
+                          item.adminReply
+                            ? styles.inboxRepliedPill
+                            : styles.inboxWaitingPill
+                        }
+                      >
+                        {item.adminReply ? 'Dibalas Admin' : 'Menunggu Balasan'}
+                      </span>
+                    </div>
+                    <span className={styles.inboxDate}>
+                      {formatDate(item.createdAt)}
+                    </span>
+                    <p className={styles.inboxQuestion}>{item.message}</p>
+
+                    {item.adminReply && (
+                      <div className={styles.inboxReplyBox}>
+                        <div className={styles.inboxReplyHeader}>
+                          <span>Balasan RawFlower Atelier</span>
+                          {item.repliedAt && (
+                            <span className={styles.inboxDate}>
+                              {formatDate(item.repliedAt)}
+                            </span>
+                          )}
+                        </div>
+                        <p className={styles.inboxReplyText}>{item.adminReply}</p>
+                      </div>
+                    )}
+                  </article>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className={styles.drawerFooter}>
+            <Link
+              href="/#contact"
+              className={styles.btnSolid}
+              style={{ width: '100%' }}
+              onClick={() => setInboxOpen(false)}
+            >
+              Kirim Pertanyaan Baru
+            </Link>
+          </div>
+        </aside>
+      </div>
+    </>
   );
 }
 

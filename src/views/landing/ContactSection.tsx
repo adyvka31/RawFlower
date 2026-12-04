@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import {
   ArrowRight,
   Check,
@@ -12,6 +12,7 @@ import {
   User,
 } from 'lucide-react';
 import { ASSETS } from '@/config/assets';
+import { useAuth } from '@/context/AuthContext';
 import { InquiryController } from '@/controllers/Inquiry.controller';
 import { isNonEmpty, isValidEmail } from '@/lib/validators';
 import { PaperPlane3DIcon } from '@/views/components/PaperPlane3DIcon';
@@ -34,11 +35,28 @@ const INITIAL_FORM = {
 };
 
 export function ContactSection() {
+  const { user, profile } = useAuth();
   const [topic, setTopic] = useState<string>(TOPICS[0]);
   const [form, setForm] = useState(INITIAL_FORM);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
   const [submitted, setSubmitted] = useState(false);
+
+  useEffect(() => {
+    if (!user && !profile) return;
+    const fullName = (profile?.name || user?.displayName || '').trim();
+    const parts = fullName ? fullName.split(/\s+/) : [];
+    const defaultFirst = parts[0] || '';
+    const defaultLast = parts.slice(1).join(' ') || (parts[0] ? '' : '');
+
+    setForm((prev) => ({
+      ...prev,
+      firstName: prev.firstName || defaultFirst,
+      lastName: prev.lastName || defaultLast,
+      email: prev.email || profile?.email || user?.email || '',
+      phone: prev.phone || profile?.phone || '',
+    }));
+  }, [user, profile]);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -68,11 +86,15 @@ export function ContactSection() {
           email: form.email,
           phone: form.phone,
           message: form.message,
+          ...(user?.uid ? { userId: user.uid } : {}),
         });
         if (!res.success) {
           setError(res.error || 'Terjadi kendala saat mengirim pesan. Silakan coba lagi.');
           setSending(false);
           return;
+        }
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('rawflower:inquiries-updated'));
         }
       }
       setSubmitted(true);
